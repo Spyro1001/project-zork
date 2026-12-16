@@ -290,22 +290,22 @@ R-006 deserves special attention: distinguish genuine environmental reasoning fr
 
 ## 10. Decisions pending
 
-| ID | Decision                                    | Answer                             |
-|---|---------------------------------------------|------------------------------------|
-| D-001 | Exact original source repository and commit | See PROVENANCE.md                  |
-| D-002 | Java version                                | Java 25 LTS                        |
-| D-003 | Maven versus Gradle | Maven                              |
-| D-004 | Single-module versus multi-module project   | Single Maven module with logical package boundaries |
-| D-005 | World content representation                |                                    |
-| D-006 | Persistence and serialization strategy      |                                    |
-| D-007 | Parser architecture                         |                                    |
-| D-008 | Agent communication protocol                |                                    |
-| D-009 | Telemetry storage format                    |                                    |
-| D-010 | AI model competition methodology            |                                    |
-| D-011 | Public versus private repository boundaries |                                    |
-| D-012 | Final project name                          |                                    |
-| D-013 | Application framework | Spring Boot |
-| D-014 | Framework coupling | Framework-independent simulation core |
+| ID | Decision                                    | Answer                                                                                   |
+|---|---------------------------------------------|------------------------------------------------------------------------------------------|
+| D-001 | Exact original source repository and commit | See PROVENANCE.md                                                                        |
+| D-002 | Java version                                | Java 25 LTS                                                                              |
+| D-003 | Maven versus Gradle | Maven                                                                                    |
+| D-004 | Single-module versus multi-module project   | Single Maven module with logical package boundaries                                      |
+| D-005 | World content representation                | Function stays true to original, but with modifications for instrumentation and controls |
+| D-006 | Persistence and serialization strategy      |                                                                                          |
+| D-007 | Parser architecture                         |                                                                                          |
+| D-008 | Agent communication protocol                |                                                                                          |
+| D-009 | Telemetry storage format                    |                                                                                          |
+| D-010 | AI model competition methodology            |                                                                                          |
+| D-011 | Public versus private repository boundaries |                                                                                          |
+| D-012 | Final project name                          | project-zork                                                                             |
+| D-013 | Application framework | Spring Boot                                                                              |
+| D-014 | Framework coupling | Framework-independent simulation core                                                    |
 
 **Provisional assumptions:** Zork I is the initial target; the ACF implementation remains separate from the simulation engine. The broader project vision includes a unified testbed for Zork I, II and III; sequencing and release scope remain to be confirmed. Delivery dates, source repository audit, and implementation effort estimates remain outstanding.
 
