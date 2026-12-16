@@ -2,17 +2,17 @@
 
 **Draft v0.1 — December 16, 2026**
 
-| Project attribute | Value |
-|---|---|
-| Project name | Project Zork (working title) |
-| Project owner | Ray |
-| Current phase | Project definition |
-| Primary language | Java |
-| Development methodology | Incremental, feature-driven |
+| Project attribute | Value                                                        |
+|---|--------------------------------------------------------------|
+| Project name | Project Zork (working title)                                 |
+| Project owner | Raymond Hedgecock                                            |
+| Current phase | Project definition                                           |
+| Primary language | Java 25                                                      |
+| Development methodology | Incremental, feature-driven                                  |
 | Project type | Legacy software modernization and AI research infrastructure |
-| Source license | MIT, subject to repository verification |
-| Research framework | Affective Constellation Framework (ACF) |
-| Current status | Pre-development |
+| Source license | MIT, subject to repository verification                      |
+| Research framework | Affective Constellation Framework (ACF)                      |
+| Current status | Pre-development                                              |
 
 Planning hierarchy: **Epic → Features → Stories → Tasks**. Each work item will have a unique identifier, dependencies, acceptance criteria and completion status. Use rolling-wave planning: elaborate features as they approach implementation rather than specifying every task upfront.
 
@@ -142,6 +142,17 @@ The canonical roadmap should live in the Git repository so progress is version-c
 | M5 | First ACF research experiment | An ACF-controlled agent participates in a controlled, instrumented, repeatable cognitive experiment. | 4 |
 | M6 | Research platform v1.0 | A documented, validated, extensible research environment ready for continued experimentation. | 5 |
 
+### 4.1 Minor project milestones
+
+| ID | Milestone | Completion criteria | Phase |
+|---|---|---|---|
+| M1.1 | First world representation | Rooms, spatial relationships, and connectivity. | 1 |
+| M1.2 | First world interaction | Player movement and environmental observation. | 1 |
+| M1.3 | First object manipulation | Object properties, containment, inventory, and affordances. | 1 |
+| M1.4 | First state-dependent interaction | Actions whose outcomes depend on existing world conditions. | 1 |
+| M1.5 | First autonomous environmental event | Turn processing and events independent of direct player actions. | 1 |
+| M1.6 | First validated gameplay sequence | A complete interaction sequence compared against the original Zork I. | 1 |
+
 ## 5. Conceptual system architecture
 
 ![Figure 1 — Conceptual system architecture](figure1.svg)
@@ -153,6 +164,10 @@ The player abstraction layer supports human, baseline AI, and ACF players throug
 **Zork itself should be a content implementation of the simulation engine, not the simulation engine itself.** This allows future environments unrelated to Zork to retain the same experimental infrastructure.
 
 ## 6. Project scope
+
+Project Zork encompasses the faithful implementation of the original Zork trilogy within a unified Java simulation environment. Zork I shall serve as the initial implementation target and architectural reference. Zork II and III shall be incorporated incrementally, leveraging the common simulation infrastructure established during the implementation of Zork I.
+
+Differences in game mechanics and behavior shall inform the evolution of the simulation engine where appropriate. The introduction of subsequent games shall also serve as a practical evaluation of the engine's extensibility and domain independence.
 
 ### In scope
 

@@ -1,7 +1,351 @@
-Zork I: https://github.com/historicalsource/zork1
-Zork II: https://github.com/historicalsource/zork2
-Zork III: https://github.com/historicalsource/zork3
-MIT mainframe original (1977, MDL): https://github.com/MITDDC/zork
+# Project Zork — Provenance
 
-Microsoft's announcement is at https://opensource.microsoft.com/blog/2025/11/20/preserving-code-that-shaped-generations-zork-i-ii-and-iii-go-open-source/. 
-The MIT license was added through upstream pull requests to those historical repositories.
+## 1. Purpose and Scope
+
+Project Zork is an independent software engineering and artificial intelligence research project intended to produce a faithful, unified Java implementation of the original Zork trilogy:
+
+- Zork I: The Great Underground Empire
+- Zork II: The Wizard of Frobozz
+- Zork III: The Dungeon Master
+
+The project seeks to preserve the narrative, environmental semantics, game mechanics, and observable behavior of the original games while establishing a modern, extensible software architecture suitable for artificial intelligence and cognitive architecture research.
+
+The resulting environment is intended to support research in areas including biologically inspired cognitive architectures, world modeling, memory, planning, causal reasoning, exploration, and decision-making under uncertainty.
+
+This document establishes the provenance of the project's source material, intellectual property, derived implementations, development methodology, and research-specific extensions. It is maintained as a living document throughout the project's development.
+
+## 2. Historical Origins and Acknowledgments
+
+Zork originated in 1977 as a mainframe-based interactive fiction game developed at the Massachusetts Institute of Technology (MIT). The original game was implemented in MDL and developed principally by Tim Anderson, Marc Blank, Bruce Daniels, and Dave Lebling.
+
+The original mainframe game was subsequently adapted and expanded into a trilogy of commercial interactive fiction games published by Infocom:
+
+| Game | Original commercial release |
+|---|---|
+| Zork I: The Great Underground Empire | 1980 |
+| Zork II: The Wizard of Frobozz | 1981 |
+| Zork III: The Dungeon Master | 1982 |
+
+The commercial games were implemented using the Zork Implementation Language (ZIL) and executed through the Z-Machine, a virtual machine designed to support interactive fiction across multiple computing platforms.
+
+On November 20, 2025, Microsoft announced the open-source release of the source code for the original Zork trilogy under the MIT License.
+
+The announcement is available at:
+
+[Preserving code that shaped generations: Zork I, II, and III go open source](https://opensource.microsoft.com/blog/2025/11/20/preserving-code-that-shaped-generations-zork-i-ii-and-iii-go-open-source/)
+
+Project Zork acknowledges the original authors, Infocom, subsequent contributors, Microsoft, and the historical preservation community for their respective contributions to the creation, preservation, and availability of these works.
+
+## 3. Upstream Repositories and Source Baselines
+
+### 3.1 Primary Upstream Sources
+
+The following repositories constitute the primary upstream source material for Project Zork.
+
+| Game | Repository |
+|---|---|
+| Zork I | [historicalsource/zork1](https://github.com/historicalsource/zork1) |
+| Zork II | [historicalsource/zork2](https://github.com/historicalsource/zork2) |
+| Zork III | [historicalsource/zork3](https://github.com/historicalsource/zork3) |
+
+These repositories contain historical ZIL source code representing the original commercial games and serve as the primary references for the implementation and behavioral fidelity of Project Zork.
+
+### 3.2 Historical and Comparative Sources
+
+The original MIT mainframe implementation of Zork is available at:
+
+[MITDDC/zork — Original MDL implementation](https://github.com/MITDDC/zork)
+
+This repository represents the historical mainframe game from which the commercial trilogy evolved.
+
+It is retained as a historical and comparative reference to support investigation of:
+
+- The original unified game world.
+- Historical relationships between locations, objects, puzzles, and narrative elements.
+- Differences between the mainframe implementation and the commercial trilogy.
+- Architectural and behavioral decisions associated with the division of the original game into separate commercial releases.
+- Potential approaches to integrating the commercial trilogy into a unified research environment.
+
+The mainframe implementation is not presumed to be an authoritative behavioral specification for the commercial trilogy. Where historical implementations differ, the applicable commercial game serves as the primary reference unless an alternative decision is explicitly documented.
+
+The inclusion of this repository as a historical reference does not imply that its source code is covered by the same licensing terms as the commercial trilogy. Its applicable licensing and usage conditions must be evaluated independently before incorporating material into Project Zork.
+
+### 3.3 Source Baseline Identification
+
+To support reproducibility and traceability, Project Zork shall establish explicit source baselines for the primary upstream repositories.
+
+Each baseline shall identify, where available:
+
+- Repository URL.
+- Git commit SHA.
+- Original game release number.
+- Original game serial number.
+- Date of baseline establishment.
+- Applicable license.
+- Relevant historical or technical qualifications.
+
+Initial baseline registry:
+
+| Source | Commit SHA | Game release | Serial number | Baseline date |
+|---|---|---|---|---|
+| Zork I | Pending | Pending | Pending | Pending |
+| Zork II | Pending | Pending | Pending | Pending |
+| Zork III | Pending | Pending | Pending | Pending |
+| MIT mainframe Zork | Pending | N/A | N/A | Pending |
+
+Changes to established source baselines shall be documented and justified. Previous baselines shall remain identifiable through the project's version history.
+
+## 4. Licensing and Intellectual Property
+
+### 4.1 Original Zork Source Code
+
+The original commercial Zork trilogy source code was released under the MIT License, as announced by Microsoft on November 20, 2025.
+
+The MIT License was incorporated into the historical source repositories through upstream pull requests.
+
+Project Zork retains the upstream license and copyright notice in the repository's root [LICENSE](LICENSE) file.
+
+Applicable upstream copyright and permission notices shall be preserved in accordance with the licensing terms governing the original source material.
+
+### 4.2 Project Zork Contributions
+
+Original contributions to Project Zork are intended to be distributed under the MIT License, subject to the applicable licensing obligations associated with incorporated upstream material and third-party dependencies.
+
+Original project contributions may include:
+
+- Java source code and software architecture.
+- Research interfaces and instrumentation.
+- Testing and validation infrastructure.
+- Project documentation.
+- Experimental configurations and supporting tools.
+
+Original contributions do not supersede or invalidate existing upstream copyright notices.
+
+### 4.3 Third-Party Material
+
+Additional source code, libraries, documentation, datasets, or other materials incorporated into Project Zork shall be evaluated for licensing compatibility.
+
+Where applicable, additional attribution, copyright notices, and licensing requirements shall be documented and preserved.
+
+Historical reference materials shall not be assumed to be freely redistributable solely because they are publicly accessible.
+
+### 4.4 Trademarks and Affiliation
+
+The open-source release of the original Zork source code does not constitute a general grant of rights to associated trademarks, commercial packaging, marketing materials, or other intellectual property outside the scope of the applicable license.
+
+Project Zork is an independent research project and is not affiliated with, sponsored by, or endorsed by Microsoft, Activision, Infocom, or the original developers.
+
+References to Zork and related names are used for historical attribution and identification of the works upon which this project is based.
+
+## 5. Derivation and Porting Methodology
+
+### 5.1 Porting Philosophy
+
+Project Zork prioritizes behavioral, narrative, and semantic fidelity to the original Zork trilogy rather than implementation-level fidelity to the original ZIL source code or Z-Machine architecture.
+
+The project seeks to preserve the externally observable characteristics of the original games while allowing their internal representations and implementation mechanisms to be redesigned using modern Java software engineering practices.
+
+Architectural changes shall be guided by maintainability, extensibility, testability, and suitability for artificial intelligence research.
+
+Significant architectural decisions and their rationale shall be documented through Architecture Decision Records (ADRs).
+
+### 5.2 Classification of Derived Work
+
+To distinguish original source material from adaptations and newly developed functionality, Project Zork establishes the following provenance classifications.
+
+| Classification | Description |
+|---|---|
+| Direct Translation | Translation of original source logic into Java while substantially preserving its algorithmic structure. |
+| Data Transcription | Representation of original game data, including locations, objects, descriptions, vocabulary, and relationships, in a new format. |
+| Behavioral Reimplementation | Independently structured implementation intended to reproduce the observable behavior of an original game mechanism. |
+| Architectural Adaptation | Modification necessary to accommodate the Java architecture without intentionally changing original game semantics. |
+| Integration Adaptation | Modification necessary to integrate the three commercial games into a unified environment. |
+| Original Extension | Newly developed functionality not present in the original games. |
+| Research Instrumentation | Functionality introduced to support observation, measurement, experimentation, and reproducibility. |
+
+These classifications are not necessarily mutually exclusive. A component may incorporate multiple forms of derivation.
+
+### 5.3 Source Traceability
+
+Where practical, significant derived implementations shall identify their relationship to upstream source material.
+
+Traceability information may include:
+
+- Original game and upstream repository.
+- Established source baseline.
+- Original source file, routine, object, or data definition.
+- Applicable derivation classification.
+- Relevant architectural decisions.
+- Known behavioral differences.
+
+Traceability may be maintained through source code documentation, supporting documentation, automated tests, ADRs, or other appropriate project artifacts.
+
+The level of traceability should be proportional to the significance and complexity of the derived implementation.
+
+## 6. AI-Assisted Development
+
+### 6.1 Role of Artificial Intelligence in Development
+
+Project Zork employs generative artificial intelligence as a collaborative software engineering and research development tool.
+
+AI-assisted activities may include:
+
+- Analysis and interpretation of historical source code.
+- Software architecture and design exploration.
+- Translation and reimplementation of original game logic.
+- Source code generation and refactoring.
+- Test design and implementation.
+- Documentation development.
+- Literature exploration and research methodology development.
+
+AI-generated contributions are subject to human evaluation, review, and acceptance. AI-generated interpretations of historical source material shall not be considered authoritative without appropriate verification.
+
+The project maintainer retains responsibility for architectural decisions, accepted implementations, research methodology, and published conclusions.
+
+### 6.2 Development Provenance
+
+Where practical and relevant, significant AI-assisted contributions shall be accompanied by records identifying:
+
+- AI provider and model identifier, where available.
+- Date or development period.
+- Nature and scope of the contribution.
+- Relevant source material or development context.
+- Human review and subsequent modifications.
+- Applicable verification and validation activities.
+
+Such records may be maintained through Git commits, pull requests, ADRs, development logs, or dedicated supporting documentation.
+
+The objective is to establish meaningful traceability of AI-assisted development without requiring exhaustive preservation of every development interaction.
+
+### 6.3 Development AI and Experimental AI
+
+Project Zork distinguishes between two roles for artificial intelligence:
+
+**Development AI:** Artificial intelligence systems employed in the design, implementation, documentation, and validation of the research environment.
+
+**Experimental AI:** Artificial intelligence systems or cognitive architectures interacting with the research environment as subjects of scientific investigation.
+
+These roles shall be distinguished in experimental design and reporting.
+
+Prior exposure to Zork source code, walkthroughs, puzzle solutions, development conversations, or other relevant information may influence experimental outcomes.
+
+Such exposure, including possible exposure through model training data, shall be considered a potential experimental confound and documented or controlled where practical.
+
+## 7. Fidelity, Validation, and Research Extensions
+
+### 7.1 Fidelity Objectives
+
+Project Zork seeks to preserve the following characteristics of the original commercial games:
+
+| Dimension | Objective |
+|---|---|
+| Narrative and descriptions | Preserve original narrative content and environmental descriptions. |
+| Spatial topology | Preserve locations, connectivity, and spatial relationships. |
+| Object semantics | Preserve object properties, relationships, and affordances. |
+| Puzzle mechanics | Preserve puzzle requirements, dependencies, and solutions. |
+| State transitions | Preserve the consequences of player actions and environmental events. |
+| Scoring | Preserve original scoring behavior within the applicable game context. |
+| NPC behavior | Preserve observable non-player character behavior. |
+| Parser semantics | Preserve the observable interpretation of player commands. |
+| Temporal behavior | Preserve turn-dependent events and environmental processes. |
+| Internal architecture | Redesign as appropriate for Java and research requirements. |
+| Z-Machine compatibility | Not an explicit project requirement. |
+| Trilogy integration | Adapt as necessary and document resulting deviations. |
+| Research capabilities | Extend without introducing undocumented changes to original behavior. |
+
+These objectives define intended fidelity and do not constitute a claim that behavioral equivalence has already been achieved.
+
+### 7.2 Verification and Validation
+
+Where suitable executable reference implementations are available, Project Zork intends to employ differential testing against the original games.
+
+Validation activities may include:
+
+- Comparison of game transcripts.
+- Execution of equivalent command sequences.
+- Verification of room connectivity and object placement.
+- Comparison of puzzle behavior and state transitions.
+- Verification of scoring and completion conditions.
+- Evaluation of parser behavior.
+- Verification of autonomous and time-dependent events.
+- Regression testing against previously established behavior.
+
+Where practical, comparisons shall account for initial conditions, random number generation, game version differences, and other factors affecting reproducibility.
+
+Validation results shall distinguish between demonstrated behavioral equivalence, known deviations, unverified behavior, and intentionally introduced extensions.
+
+### 7.3 Intentional Deviations
+
+Intentional deviations from original game behavior shall be explicitly identified and documented.
+
+Documentation should include:
+
+- Affected game or subsystem.
+- Original behavior.
+- Modified behavior.
+- Rationale for the modification.
+- Potential impact on behavioral fidelity.
+- Potential impact on experimental validity.
+- Relevant architectural decisions and validation evidence.
+
+Particular attention shall be given to deviations introduced through the integration of the three commercial games into a unified environment.
+
+### 7.4 Research-Specific Extensions
+
+Project Zork may introduce capabilities that were not present in the original games to support artificial intelligence and cognitive architecture research.
+
+Potential extensions include:
+
+- Programmatic agent interaction interfaces.
+- World-state inspection and serialization.
+- Experimental state initialization.
+- Controlled random number generation.
+- Deterministic replay.
+- Event tracing and telemetry.
+- State trajectory recording.
+- Experimental configuration and control.
+- Alternative observation and action representations.
+
+Research-specific extensions shall be distinguishable from original game behavior.
+
+Where practical, privileged research instrumentation shall be separated from the observations and actions available to experimental agents.
+
+Any experimental configuration that exposes information or capabilities beyond those available through the original game interface shall be explicitly documented.
+
+### 7.5 Experimental Reproducibility
+
+Experiments conducted using Project Zork should identify sufficient information to permit independent evaluation and, where practical, reproduction.
+
+Relevant information may include:
+
+- Project Zork version and Git commit.
+- Applicable upstream source baselines.
+- Experimental configuration.
+- Initial world state.
+- Random seeds and sources of nondeterminism.
+- Enabled research extensions.
+- Agent architecture and model identifiers.
+- Observation and action interfaces.
+- Evaluation criteria and termination conditions.
+- Known deviations from original game behavior.
+
+Detailed experimental methodology and results shall be maintained separately from this provenance document.
+
+## Document Maintenance
+
+This document shall evolve alongside Project Zork.
+
+Significant changes to source baselines, licensing, derivation methodology, development practices, fidelity objectives, and research-specific extensions shall be reflected in subsequent revisions.
+
+The project's Git history shall serve as the authoritative version history for this document.
+
+Supporting documentation, Architecture Decision Records, source code, tests, and research records collectively establish the broader provenance of Project Zork.
+
+The guiding objective is to ensure that future developers and researchers can determine:
+
+- Where the research environment originated.
+- Which historical source material was used.
+- What was preserved, translated, adapted, or independently developed.
+- Why significant modifications were introduced.
+- How behavioral fidelity was evaluated.
+- Under what conditions experimental results were obtained.
