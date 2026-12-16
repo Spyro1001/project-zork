@@ -13,7 +13,7 @@ target/
 *.iws
 *.iml
 *.ipr
-reference
+reference/
 
 ### Eclipse ###
 .apt_generated
