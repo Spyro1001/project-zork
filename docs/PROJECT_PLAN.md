@@ -1,0 +1,318 @@
+# Project Zork — Development and Research Runbook
+
+**Draft v0.1 — December 16, 2026**
+
+| Project attribute | Value |
+|---|---|
+| Project name | Project Zork (working title) |
+| Project owner | Ray |
+| Current phase | Project definition |
+| Primary language | Java |
+| Development methodology | Incremental, feature-driven |
+| Project type | Legacy software modernization and AI research infrastructure |
+| Source license | MIT, subject to repository verification |
+| Research framework | Affective Constellation Framework (ACF) |
+| Current status | Pre-development |
+
+Planning hierarchy: **Epic → Features → Stories → Tasks**. Each work item will have a unique identifier, dependencies, acceptance criteria and completion status. Use rolling-wave planning: elaborate features as they approach implementation rather than specifying every task upfront.
+
+## 1. Epic definition
+
+### EPIC-001 — Interactive Cognitive Research Environment
+
+#### Epic statement
+
+Design and implement a faithful, modern Java port of the original Zork interactive fiction game, establishing an extensible, lightweight, reproducible virtual environment for human gameplay and experimental artificial intelligence research.
+
+The resulting platform shall support the integration, evaluation, and refinement of experimental cognitive architectures, including the Affective Constellation Framework (ACF) and its constituent subsystems.
+
+#### Vision
+
+Create a virtual laboratory in which artificial agents can interact with a persistent, dynamic, partially observable environment, enabling controlled investigation of cognition, alignment, affectation, memory, deliberation, decision-making, and agency.
+
+#### Primary objectives
+
+1. Preserve the original Zork gameplay experience.
+2. Modernize the original implementation using idiomatic Java and appropriate object-oriented design principles.
+3. Establish an extensible, domain-independent interactive simulation engine.
+4. Support interchangeable human and artificial player implementations.
+5. Provide controlled mechanisms for experimental scenario creation and environmental manipulation.
+6. Enable reproducible experiments through deterministic execution, state management, and replay.
+7. Provide instrumentation for observing agent behavior and cognitive subsystem interactions.
+8. Maintain source provenance, licensing compliance, and comprehensive technical documentation.
+
+#### Definition of done
+
+- [ ] The original Zork game is playable from beginning to end.
+- [ ] Original gameplay behavior has been validated against a reference implementation.
+- [ ] The simulation engine operates independently of its player interface.
+- [ ] An external artificial agent can observe and interact with the environment.
+- [ ] Researchers can construct, execute, and repeat controlled experimental scenarios.
+- [ ] Environmental and agent-provided telemetry can be captured for subsequent analysis.
+- [ ] At least one ACF integration experiment demonstrates the platform's intended research capabilities.
+- [ ] The implementation, architecture, licensing, and research interfaces are documented.
+
+## 2. Architectural guiding principles
+
+| ID | Principle | Description |
+|---|---|---|
+| GP-01 | Fidelity | Preserve original game content and behavior within the licensed scope. |
+| GP-02 | Separation of concerns | Decouple the simulation, presentation, player, and research layers. |
+| GP-03 | Extensibility | New scenarios and world elements should not require engine redesign. |
+| GP-04 | Determinism | Support reproducible environmental execution. |
+| GP-05 | Observability | Make relevant system behavior measurable and traceable. |
+| GP-06 | Agent neutrality | Avoid coupling the engine to any particular cognitive architecture. |
+| GP-07 | Epistemic boundaries | Separate player-accessible observations from privileged world state. |
+| GP-08 | Testability | Make components independently testable. |
+| GP-09 | Provenance | Maintain traceability to original source material. |
+| GP-10 | Simplicity | Avoid architectural complexity that does not serve gameplay or research. |
+| GP-11 | Experimental isolation | Prevent research instrumentation from inadvertently influencing experimental results. |
+
+GP-07 and GP-11 are particularly important: the experimental agent must not obtain omniscience through an API or be influenced by instrumentation intended to measure it.
+
+## 3. High-level feature roadmap
+
+**Initial completion: 0 of 36 features (0%).** Update the checkboxes and completion count as features are accepted.
+
+### Phase 0 — Foundation
+
+- [ ] F-001 — Project planning and governance (in progress)
+- [ ] F-002 — Source acquisition and license verification
+- [ ] F-003 — Original source analysis
+- [ ] F-004 — Development environment and tooling
+
+### Phase 1 — Core architecture
+
+- [ ] F-005 — Simulation engine architecture
+- [ ] F-006 — World and spatial model
+- [ ] F-007 — Object and entity model
+- [ ] F-008 — World state and lifecycle management
+- [ ] F-009 — Action and event processing
+- [ ] F-010 — Parser and natural language command processing
+- [ ] F-011 — Simulation clock and randomization
+
+### Phase 2 — Faithful Zork port
+
+- [ ] F-012 — Original world geography and room content
+- [ ] F-013 — Original objects and inventory
+- [ ] F-014 — Game mechanics and puzzle implementation
+- [ ] F-015 — NPCs and autonomous world entities
+- [ ] F-016 — Scoring, progression and game completion
+- [ ] F-017 — Human player interface
+- [ ] F-018 — Original game behavioral validation
+
+### Phase 3 — Research infrastructure
+
+- [ ] F-019 — External agent integration interface
+- [ ] F-020 — Observation and epistemic boundary management
+- [ ] F-021 — Experimental scenario definition
+- [ ] F-022 — Environmental event injection
+- [ ] F-023 — State snapshots and branching
+- [ ] F-024 — Deterministic replay
+- [ ] F-025 — Telemetry and event instrumentation
+- [ ] F-026 — Experiment orchestration
+
+### Phase 4 — Cognitive architecture integration
+
+- [ ] F-027 — Baseline artificial player
+- [ ] F-028 — ACF integration adapter
+- [ ] F-029 — Cognitive subsystem instrumentation
+- [ ] F-030 — Controlled cognitive experiments
+- [ ] F-031 — Ablation and comparative experiments
+- [ ] F-032 — Research results collection and analysis
+
+### Phase 5 — Documentation and release
+
+- [ ] F-033 — Technical and architectural documentation
+- [ ] F-034 — Researcher and developer documentation
+- [ ] F-035 — Licensing and provenance audit
+- [ ] F-036 — Packaging and distribution
+
+The canonical roadmap should live in the Git repository so progress is version-controlled.
+
+## 4. Major project milestones
+
+| ID | Milestone | Completion criteria | Phase |
+|---|---|---|---|
+| M0 | Project foundation established | Source baseline selected, requirements documented, development environment configured, architectural direction established. | 0 |
+| M1 | First playable vertical slice | A player can navigate a small collection of rooms, examine objects, manipulate inventory, and interact with the simulation. | 1 |
+| M2 | Zork gameplay parity | The original game can be completed using the Java implementation, with validated behavioral fidelity. | 2 |
+| M3 | Operational virtual laboratory | Researchers can define scenarios, manipulate environmental conditions, restore snapshots, and execute reproducible experiments. | 3 |
+| M4 | First artificial inhabitant | An external artificial agent independently observes and interacts with the environment. | 4 |
+| M5 | First ACF research experiment | An ACF-controlled agent participates in a controlled, instrumented, repeatable cognitive experiment. | 4 |
+| M6 | Research platform v1.0 | A documented, validated, extensible research environment ready for continued experimentation. | 5 |
+
+## 5. Conceptual system architecture
+
+![Figure 1 — Conceptual system architecture](figure1.svg)
+
+*Figure 1. Proposed logical architecture, not a finalized implementation design.*
+
+The player abstraction layer supports human, baseline AI, and ACF players through observations, intentions and actions. The simulation engine manages world state, entities, rules and events. Original Zork content and custom research scenarios provide environment definitions; persistence, telemetry and experiment records support research operations.
+
+**Zork itself should be a content implementation of the simulation engine, not the simulation engine itself.** This allows future environments unrelated to Zork to retain the same experimental infrastructure.
+
+## 6. Project scope
+
+### In scope
+
+| Area | Scope |
+|---|---|
+| Original game | Faithful Java implementation of Zork I, provisionally |
+| Simulation | Text-based, stateful interactive environments |
+| Players | Human, scripted, conventional AI and ACF agents |
+| Research | Controlled cognitive and alignment experiments |
+| Extensibility | Custom rooms, entities, behaviors, events and scenarios |
+| Instrumentation | Environmental state, observations, actions and agent-provided telemetry |
+| Persistence | Save, restore, branch and replay |
+| Documentation | Development, architecture, research and provenance |
+
+### Out of scope for version 1.0
+
+- Graphical or three-dimensional rendering.
+- Physics simulation.
+- Multiplayer networking.
+- Commercial game distribution.
+- Porting the entire Zork franchise.
+- Training foundational language models.
+- Implementing the entirety of the ACF within the game engine.
+- Proving the theoretical validity of the ACF itself.
+
+The project builds the research instrument; successful validation of the ACF theories is not a prerequisite for completing it.
+
+## 7. Project runbook structure
+
+Proposed Git repository documentation hierarchy:
+
+```text
+project-zork/
+├── README.md
+├── LICENSE
+├── PROVENANCE.md
+└── docs/
+    ├── PROJECT_PLAN.md       # Epic, scope and milestones
+    ├── RUNBOOK.md            # Current progress and next actions
+    ├── BACKLOG.md            # Features, stories and tasks
+    ├── REQUIREMENTS.md       # Functional and non-functional requirements
+    ├── ARCHITECTURE.md       # System design
+    ├── SOURCE_ANALYSIS.md    # Original ZIL implementation analysis
+    ├── TEST_STRATEGY.md      # Validation and testing approach
+    ├── RESEARCH_PROTOCOL.md  # Experimental methodology
+    ├── RISK_REGISTER.md      # Risks and mitigations
+    ├── CHANGELOG.md          # Project evolution
+    ├── figure1.svg           # Conceptual architecture drawing
+    ├── adr/
+    │   └── ADR-0001-*.md
+    └── experiments/
+        └── EXP-0001-*.md
+```
+
+Architecture Decision Records (ADRs) capture the context, alternatives considered, rationale, and consequences of consequential design decisions.
+
+## 8. Standard work item template
+
+### STORY-XXX — Story title
+
+**Parent feature:** F-XXX  
+**Status:** Not started  
+**Priority:** TBD  
+**Dependencies:** None identified
+
+#### Description
+
+What capability is being implemented and why it is necessary.
+
+#### Requirements
+
+- Specific functional requirements.
+- Applicable non-functional requirements.
+- Relevant architectural constraints.
+
+#### Implementation tasks
+
+- [ ] TASK-XXX — First implementation task.
+- [ ] TASK-XXX — Second implementation task.
+- [ ] TASK-XXX — Unit testing.
+- [ ] TASK-XXX — Integration testing.
+- [ ] TASK-XXX — Documentation.
+
+#### Acceptance criteria
+
+- Observable, measurable completion criteria.
+- Expected behavior and edge cases.
+- Required test results.
+
+#### Source references
+
+Original source files, routines, documentation, or research references.
+
+#### Architectural decisions
+
+Associated ADR identifiers.
+
+#### Completion notes
+
+Implementation observations, deviations, unresolved issues, and lessons learned.
+
+## 9. Initial risk register
+
+| ID | Risk | Proposed mitigation |
+|---|---|---|
+| R-001 | Loss of original game semantics during translation | Reference implementation and behavioral regression tests |
+| R-002 | Overengineering the simulation engine | Incremental vertical slices |
+| R-003 | Coupling the engine to ACF | Stable, architecture-neutral player interface |
+| R-004 | Non-reproducible experiments | Seeded randomness, snapshots and event recording |
+| R-005 | Agent access to privileged information | Explicit observation boundaries |
+| R-006 | LLM familiarity with Zork puzzles contaminates experiments | Novel scenarios and modified environments |
+| R-007 | Uncontrolled scope expansion | Feature backlog and milestone reviews |
+| R-008 | Licensing or provenance issues | Source baseline and license audit |
+| R-009 | Disclosure of potentially patentable ACF mechanisms | Separate repositories and controlled disclosure |
+| R-010 | AI-assisted implementation inconsistencies | Coding standards, ADRs and automated testing |
+| R-011 | Instrumentation influencing agent behavior | Separate researcher and player interfaces |
+| R-012 | Non-deterministic LLM behavior | Record model versions, configurations, inputs and outputs |
+
+R-006 deserves special attention: distinguish genuine environmental reasoning from retrieval of previously learned solutions by constructing novel scenarios.
+
+## 10. Decisions pending
+
+| ID | Decision |
+|---|---|
+| D-001 | Exact original source repository and commit |
+| D-002 | Java version |
+| D-003 | Maven versus Gradle |
+| D-004 | Single-module versus multi-module project |
+| D-005 | World content representation |
+| D-006 | Persistence and serialization strategy |
+| D-007 | Parser architecture |
+| D-008 | Agent communication protocol |
+| D-009 | Telemetry storage format |
+| D-010 | AI model competition methodology |
+| D-011 | Public versus private repository boundaries |
+| D-012 | Final project name |
+
+**Provisional assumptions:** Zork I is the initial target; the ACF implementation remains separate from the simulation engine. The broader project vision includes a unified testbed for Zork I, II and III; sequencing and release scope remain to be confirmed. Delivery dates, source repository audit, and implementation effort estimates remain outstanding.
+
+## 11. Current project checkpoint
+
+### CHECKPOINT-0001 — Project inception — December 16, 2026
+
+#### Completed planning activities
+
+- [x] Research purpose established
+- [x] High-level project objectives identified
+- [x] Initial licensing discussion completed
+- [x] Draft epic created
+- [x] Preliminary feature roadmap created
+- [x] Initial risks identified
+
+#### Current activity
+
+F-001 — Project planning and governance (in progress).
+
+#### Next activity
+
+Review and approve EPIC-001. Decompose Phase 0 into features, stories, tasks, dependencies and acceptance criteria. Establish development workflow, documentation conventions, definition of ready, definition of done, testing expectations, and AI model comparison methodology before original source analysis.
+
+#### Implementation status
+
+No new implementation work started.
