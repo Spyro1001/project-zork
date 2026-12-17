@@ -68,7 +68,7 @@ It is retained as a historical and comparative reference to support investigatio
 
 The mainframe implementation is not presumed to be an authoritative behavioral specification for the commercial trilogy. Where historical implementations differ, the applicable commercial game serves as the primary reference unless an alternative decision is explicitly documented.
 
-The inclusion of this repository as a historical reference does not imply that its source code is covered by the same licensing terms as the commercial trilogy. Its applicable licensing is MIT-0 and so fits within the project's usage and distribution framework.
+The inclusion of this repository as a historical reference does not imply that its source code is covered by the same licensing terms as the commercial trilogy. The repository is made available under the MIT-0 License to the extent that MIT holds rights to the included files. Its licensing is compatible with Project Zork's intended usage and distribution framework, subject to that qualification.
 
 ### 3.3 Source Baseline Identification
 
@@ -78,11 +78,16 @@ Each baseline shall identify, where available:
 
 - Repository URL.
 - Git commit SHA.
-- Original game release number.
-- Original game serial number.
+- Git commit timestamp, including time zone offset.
+- Upstream default branch.
+- Original commercial release year.
+- Represented historical game release number.
+- Historical game serial number.
+- Historical compilation date.
 - Date of baseline establishment.
-- Applicable license.
-- Relevant historical or technical qualifications.
+- Applicable license and SPDX identifier.
+- Relevant commercial and developer release versions.
+- Supporting evidence and relevant historical or technical qualifications.
 
 Initial baseline registry:
 
@@ -96,6 +101,16 @@ Initial baseline registry:
 Changes to established source baselines shall be documented and justified. Previous baselines shall remain identifiable through the project's version history.
 
 The MIT mainframe implementation of Zork predates the commercial Infocom trilogy and does not have a corresponding Infocom release number or serial number. Consequently, these attributes are designated as not applicable (N/A). The authoritative source identity for this historical reference is its pinned Git commit SHA.
+
+#### Historical Version Identification
+
+The historical release numbers of the commercial trilogy were established through examination of the archived compilation diagnostic files contained within the respective upstream source repositories.
+
+Serial numbers were corroborated against historical Infocom release catalogs. Compilation dates were derived from the corresponding date-encoded serial numbers which were retrieved from the Infocom fan archive at https://eblong.com/infocom/.
+
+Examination of the `V-VERSION` routine in `gverbs.zil` confirms that the displayed release and serial numbers are retrieved from the compiled Z-Machine story file header rather than being embedded directly in the version banner text.
+
+The identification of these historical versions does not, by itself, establish equivalence between the archived source code and a corresponding compiled story file. Such equivalence remains subject to separate verification.
 
 ## 4. Licensing and Intellectual Property
 
