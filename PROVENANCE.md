@@ -68,7 +68,7 @@ It is retained as a historical and comparative reference to support investigatio
 
 The mainframe implementation is not presumed to be an authoritative behavioral specification for the commercial trilogy. Where historical implementations differ, the applicable commercial game serves as the primary reference unless an alternative decision is explicitly documented.
 
-The inclusion of this repository as a historical reference does not imply that its source code is covered by the same licensing terms as the commercial trilogy. Its applicable licensing and usage conditions must be evaluated independently before incorporating material into Project Zork.
+The inclusion of this repository as a historical reference does not imply that its source code is covered by the same licensing terms as the commercial trilogy. Its applicable licensing is MIT-0 and so fits within the project's usage and distribution framework.
 
 ### 3.3 Source Baseline Identification
 
@@ -86,12 +86,12 @@ Each baseline shall identify, where available:
 
 Initial baseline registry:
 
-| Source             | Commit SHA                               | Represented game release | Serial number | Baseline date | Default branch | SPDX identifier | Masterpieces commercial version | Latest developer version |
-|--------------------|------------------------------------------|--------------------------|---------------|---------------|----------------|-----------------|---------------------------------|--------------------------|
-| Zork I             | 97b7b3d68c075dd9af7da499c3e9690ada3471fd | Release 119              | 880429        | 2026-12-16    | master         | MIT             | Release 88                      | Release 119              |
-| Zork II            | 3da9661098809788a99cef00f00c865c6c204f96 | Release 63               | Pending       | 2026-12-16    | master         | MIT             | Release 48                      | Release 63               |
-| Zork III           | 3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8 | Release 25               | Pending       | 2026-12-16    | master         | MIT             | Release 17                      | Release 25               |
-| MIT mainframe Zork | d94501340842e006791fce0757dc0043b8ec8916 | N/A                      | N/A           | 2026-12-16    | master         | MIT-0           | N/A                             | N/A                      |
+| Source             | Commit SHA                               | Commit date | Represented game release | Serial number | Baseline date | Default branch | SPDX identifier | Masterpieces commercial version | Latest developer version |
+|--------------------|------------------------------------------|-------------|--------------------------|---------------|---------------|----------------|-----------------|---------------------------------|--------------------------|
+| Zork I             | 97b7b3d68c075dd9af7da499c3e9690ada3471fd | Pending     | Release 119              | 880429        | 2026-12-16    | master         | MIT             | Release 88                      | Release 119              |
+| Zork II            | 3da9661098809788a99cef00f00c865c6c204f96 | Pending     | Release 63               | Pending       | 2026-12-16    | master         | MIT             | Release 48                      | Release 63               |
+| Zork III           | 3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8 | Pending     | Release 25               | Pending       | 2026-12-16    | master         | MIT             | Release 17                      | Release 25               |
+| MIT mainframe Zork | d94501340842e006791fce0757dc0043b8ec8916 | Pending     | N/A                      | N/A           | 2026-12-16    | master         | MIT-0           | N/A                             | N/A                      |
 
 Changes to established source baselines shall be documented and justified. Previous baselines shall remain identifiable through the project's version history.
 
