@@ -86,12 +86,12 @@ Each baseline shall identify, where available:
 
 Initial baseline registry:
 
-| Source | Commit SHA | Game release | Serial number | Baseline date |
-|---|---|---|---|---|
-| Zork I | Pending | Pending | Pending | Pending |
-| Zork II | Pending | Pending | Pending | Pending |
-| Zork III | Pending | Pending | Pending | Pending |
-| MIT mainframe Zork | Pending | N/A | N/A | Pending |
+| Source             | Commit SHA                               | Represented game release | Serial number | Baseline date | Default branch | SPDX identifier | Masterpieces commercial version | Latest developer version |
+|--------------------|------------------------------------------|--------------------------|---------------|---------------|----------------|-----------------|---------------------------------|--------------------------|
+| Zork I             | 97b7b3d68c075dd9af7da499c3e9690ada3471fd | Release 119              | 880429        | 2026-12-16    | master         | MIT             | Release 88                      | Release 119              |
+| Zork II            | 3da9661098809788a99cef00f00c865c6c204f96 | Release 63               | Pending       | 2026-12-16    | master         | MIT             | Release 48                      | Release 63               |
+| Zork III           | 3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8 | Release 25               | Pending       | 2026-12-16    | master         | MIT             | Release 17                      | Release 25               |
+| MIT mainframe Zork | d94501340842e006791fce0757dc0043b8ec8916 | N/A                      | N/A           | 2026-12-16    | master         | MIT-0           | N/A                             | N/A                      |
 
 Changes to established source baselines shall be documented and justified. Previous baselines shall remain identifiable through the project's version history.
 
