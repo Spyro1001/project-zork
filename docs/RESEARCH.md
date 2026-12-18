@@ -1042,3 +1042,275 @@ All references use the project-pinned revisions.
 - Zork III: [3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
 
 **Qualification:** These are static comparative source findings and conceptual research interpretations. Counts of direct source sites and routine names are not runtime event counts, and shared code does not guarantee identical execution under different initial conditions or compilation settings. No historical binaries were compiled, inspected, or executed for this analysis. The proposed abstractions and agent-model analogies are research recommendations, not approved implementation decisions or formal demonstrations of active inference.
+
+---
+
+# Trilogy — Parser and Contextual Language Resolution
+
+**Analysis date:** 2026-12-17  
+**Scope:** Static comparative analysis of the project-pinned primary ZIL sources, focusing on lexical processing, declarative grammar, contextual reference resolution, conversational state, actor-directed language, and the boundary between interpretation and behavior execution. The architectural implications concern an original general-purpose interactive simulation testbed for AI research.
+
+## Shared source and conditional specialization
+
+The primary parser-related modules were retrieved at the three baselines in [PROVENANCE.md](../PROVENANCE.md). Comparison confirms the earlier generic-module findings.
+
+| Module | Zork I versus Zork II | Zork II versus Zork III |
+|---|---|---|
+| `gparser.zil` | 39 added lines, exclusively disabled expressions, commentary, or whitespace | Identical |
+| `gsyntax.zil` | 11 added lines, exclusively disabled expressions or whitespace | Identical |
+| `gmain.zil` | Identical | Identical |
+| `gglobals.zil` | 33 added lines, exclusively disabled expressions, commentary, or whitespace | Identical |
+| `gverbs.zil` | 54 added lines, exclusively disabled expressions, commentary, or whitespace | Identical |
+
+The shared active source does not establish equivalent language behavior: compilation-time conditions based on `ZORK-NUMBER`, vocabulary associated with game-specific entities, and behavior routines that interpret parser state introduce differences.
+
+| Historical compilation vocabulary metric | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| Vocabulary entries | 684 | 689 | 600 |
+
+These figures are from the historical compilation reports recorded earlier in this document. They include game-specific vocabulary and are not counts of distinct supported commands, nor measures of linguistic sophistication.
+
+The active compilation units use the generic parser and grammar rather than the earlier standalone parser and syntax modules preserved in Zork III's archive. Historical disabled routines and comparison artifacts are not evidence of enabled runtime capabilities.
+
+## Language-processing pipeline
+
+The historical architecture separates several conceptual stages:
+
+1. Input acquisition and dictionary-based lexical processing.
+2. Identification of verbs, prepositions, directions, and noun clauses.
+3. Selection of a declared grammatical pattern.
+4. Contextual binding of references and inference of omitted arguments.
+5. Validation of argument multiplicity and grammar-specific possession requirements.
+6. Handoff to the action-dispatch framework.
+
+World state and conversational history participate in interpretation. The parser cannot be characterized as a context-independent conversion of a string into an action identifier. These are conceptual stages, not fully isolated software components; the historical implementation uses shared globals and some stages have observable side effects.
+
+## Lexical analysis and declarative grammar
+
+The Z-Machine `READ` operation supplies the initial input and lexical information. The parser maintains a raw input buffer (`P-INBUF`), lexical table (`P-LEXV`), dictionary identities, token positions and lengths, and part-of-speech information. Original input remains available for diagnostics and specialized language processing.
+
+The same word can occupy multiple grammatical roles. Its interpretation depends on its lexical classifications and position within the utterance. The parser also recognizes numerical arguments, punctuation, command delimiters, and direction shorthand.
+
+The shared `gsyntax.zil` module defines command forms declaratively, rather than implementing their effects. A grammar entry can describe:
+
+- A verb and alternative words or synonyms.
+- Prepositions and the number of noun clauses (zero, one, or two).
+- Object-search scope and location preferences.
+- Flags relevant to inference of missing arguments.
+- Whether multiple entities can be referenced by an argument.
+- Possession requirements or implicit acquisition.
+- An action identifier and, where applicable, a preliminary behavior handler.
+
+The same linguistic verb can map to different internal action identifiers according to its grammatical structure. This is analogous to overload resolution in programming languages, although the signatures in this case are linguistic and semantic rather than Java method signatures.
+
+The grammar's object flags must not be confused with universal semantic validation constraints: the `FIND` information, for example, participates in the inference of omitted arguments, while other feasibility checks are performed elsewhere.
+
+Relevant routines include `PARSER`, `WT?`, `CLAUSE`, `NUMBER?`, `SYNTAX-CHECK`, and `SYNTAX-FOUND`.
+
+## Contextual object resolution
+
+Words identifying an entity are not themselves entity identities. Binding a noun phrase to a world entity requires both lexical matching and contextual evidence. Multiple entities can share vocabulary without sharing identity.
+
+| Historical routine | Responsibility |
+|---|---|
+| `SNARF-OBJECTS` | Resolve direct and indirect noun clauses into candidate collections |
+| `SNARFEM` | Interpret noun and adjective references, quantification, enumeration, and exclusions |
+| `GET-OBJECT` | Obtain candidate entities and handle successful, ambiguous, or unsuccessful resolution |
+| `SEARCH-LIST` | Traverse relevant containment relationships |
+| `THIS-IT?` | Match lexical descriptors and applicable flags against an entity |
+| `GLOBAL-CHECK` | Examine locally applicable, pseudo, and universally available object representations |
+| `ACCESSIBLE?` | Check physical accessibility |
+| `LIT?` | Evaluate the illumination relevant to an interpretation context |
+
+Resolution draws on the current location, player inventory, synonyms, adjectives, containment, illumination, visibility, and container openness or transparency. Grammar-specific search scope can help distinguish candidates that share lexical descriptions. The resolver can initially search broadly and narrow competing matches according to those scope preferences.
+
+The room's local-global and pseudo-object relationships extend the set of possible referents beyond ordinary containment. This is not evidence of an unrestricted search across all world entities. Disabled historical whole-world search routines should not be treated as active capabilities. A known dictionary word with no suitable referent can also be represented by a special missing-object placeholder, allowing subsequent processing to report contextual failure rather than treating every such case as an unknown word.
+
+### Existence, perception, accessibility, and feasibility
+
+Visibility and physical accessibility are not equivalent: a closed transparent container can permit identification of its contents while preventing direct manipulation.
+
+For example, consider an original laboratory environment in which a sensor is visible inside a sealed transparent enclosure. These questions have different answers and require different information:
+
+1. Does the sensor exist?
+2. Can the participant currently observe it?
+3. Can the participant identify it from an utterance or observation?
+4. Is it physically reachable?
+5. Is a proposed action feasible under its current state and the participant's capabilities?
+
+This reinforces the earlier architectural distinction between persistent entity identity and present environmental availability. The simulation's privileged world knowledge is also distinct from a participant's perceptual or epistemic state.
+
+## Ambiguity, implicit arguments, and dialogue state
+
+The parser is stateful across interactions. A clarification response need not constitute a complete sentence or command in isolation.
+
+| Historical routine | Responsibility |
+|---|---|
+| `ORPHAN` | Preserve an incomplete or ambiguous grammatical structure |
+| `ORPHAN-MERGE` | Integrate subsequent input into a pending interpretation when appropriate |
+| `WHICH-PRINT` | Request clarification among competing referents |
+| `ACLAUSE-WIN` | Incorporate an adjective clarification |
+| `NCLAUSE-WIN` | Incorporate a replacement noun clause |
+| `GWIM` | Seek an implicit argument using relevant grammar information and world context |
+
+For example, in an original laboratory scenario, a participant requests that a sensor be examined while two sensors are available. A clarification identifying the wall-mounted sensor can resolve the pending intent without requiring the entire command to be repeated.
+
+This is a resumable intent-resolution interaction: a system preserves incomplete interpretation state and solicits additional information when needed. Implicit argument inference and explicit clarification are different responses to incomplete information. A unique suitable inferred candidate can permit continuation, whereas competing candidates or missing information may require a question.
+
+The original mechanism is bounded by its grammar and parser tables, and does not amount to arbitrary natural-language dialogue or unrestricted probabilistic inference.
+
+## Referential memory and command history
+
+The shared special-object definitions include a pronoun placeholder associated with several pronoun words. The `P-IT-OBJECT` reference supplies limited referential memory. Action dispatch, descriptive routines, and some game-specific routines update this reference; accessibility is checked when relevant during binding and execution.
+
+This is a limited form of anaphora resolution rather than a general model of linguistic gender, plurality, or discourse. Remembering a referent does not establish that the entity is still accessible.
+
+The parser also retains input and interpretation state for repetition and lexical correction. Repetition reuses prior command information rather than unconditionally replaying a previously resolved action against stale world state. Correction can replace a previously unrecognized token. These are explicit stateful command-processing operations, not a general natural-language correction model.
+
+## Collections, quantification, and sequential processing
+
+The generic parser supports enumerated references, universal selection, exclusions, and indefinite selection. Direct and indirect object tables (`P-PRSO` and `P-PRSI`) may contain multiple candidate or resolved entities. `MANY-CHECK` constrains multiplicity according to the grammar; the execution loop subsequently handles the selected entities, with additional action-specific filtering.
+
+Indefinite selection can use randomness when multiple candidates are available. The symbolic interpretation mechanism is therefore not universally deterministic independent of random-generator state.
+
+Multiple instructions can also be separated within the same input. The continuation state (`P-CONT`) allows later instructions to be processed after the earlier instruction has changed the environment. Some errors and behaviors can discard the remaining input.
+
+A multi-instruction utterance is not necessarily an atomic simulation transaction. Candidate resolution, temporal advancement, and state transition boundaries are pertinent when instrumenting or reproducing interactions.
+
+## Actor-directed language
+
+The shared source distinguishes the player-controlled entity from the actor associated with an addressed command.
+
+| Historical state | Responsibility |
+|---|---|
+| `PLAYER` | Player-controlled entity |
+| `WINNER` | Actor interpreting or performing the current action |
+| `HERE` | Current location context |
+| `QUOTE-FLAG` | Quoted-command interpretation state |
+| `P-CONT` | Remaining command input |
+
+The generic `V-TELL` behavior can change the executing actor and location context before the remaining instruction is processed. Game-specific actor behaviors can accept, reject, or further constrain the interpreted instruction.
+
+The historical parser is not a complete per-actor perceptual or epistemic model. Some shared search mechanisms still explicitly use `PLAYER`, and some clarification paths differ for addressed actors. Actor-relative interpretation is therefore a useful conceptual extension for a general research environment, not a capability established in full by the historical sources.
+
+## Differences across the trilogy
+
+| Observed capability | Zork I | Zork II | Zork III |
+|---|---|---|---|
+| Shared lexical processing and grammatical pattern matching | Present | Present | Present |
+| Contextual object binding and clarification | Present | Present | Present |
+| Limited pronoun memory | Present | Present | Present |
+| Numerical arguments | Present | Present | Present |
+| Directional movement | Present | Present | Present |
+| Conditional direction-as-object resolution path | Absent | Absent | Present |
+| Specialized behavior consumers of parser state | Present | Present | Present |
+
+- **Zork I:** Certain environment-specific behaviors temporarily bypass the ordinary parser and consume lexical input themselves. Game-specific behavior also uses the shared numerical argument representation.
+- **Zork II:** Conditional grammar definitions enable additional command forms involving omitted weapon arguments. The vocabulary includes additional magical terminology. Some behavior routines inspect remaining lexical input for spoken content, and some actor handlers constrain argument multiplicity independently of grammar.
+- **Zork III:** The conditional branch in `GET-OBJECT` explicitly supports a direction as an object-position argument through a dedicated placeholder (`INTDIR`) and direction state (`P-DIRECTION`), which are consumed by game-specific behavior. Numerical arguments also support specialized interactions. A conditional grammar declaration omits at least one synonym available in Zork I and II.
+
+The strongest evidence for structural variation in the generic resolver is the Zork III conditional direction branch. The differences support a shared general-purpose language-processing architecture with extensible grammar, vocabulary, argument types, and interpretation policies, rather than three separate parser architectures.
+
+## Provisional architectural responsibilities
+
+For an original interactive simulation engine, interpretation may be conceptualized as:
+
+```text
+I = R(U, W, C, G)
+```
+
+| Symbol | Meaning |
+|---|---|
+| U | Utterance or command |
+| W | Relevant world and relational state |
+| C | Actor and conversational context |
+| G | Grammar, vocabulary, and interpretation rules |
+| I | Interpretation outcome, including a resolved or unresolved intent |
+
+A complete stochastic interpretation model may also need relevant random state. The formulation represents a dependency relationship; it is not a formal inference algorithm.
+
+| Conceptual responsibility | Candidate name |
+|---|---|
+| Lexical and grammatical analysis | `LanguageParser` |
+| Configurable vocabulary and grammar | `GrammarRegistry` |
+| Reference binding and contextual inference | `ContextualResolver` |
+| Relevant relationships and state queries | `WorldQueryService` |
+| Actor-specific observations | `PerceptionService` |
+| Referents, pending questions, and discourse state | `DialogueContext` |
+| Inference and clarification policy | `InterpretationPolicy` |
+| Structured interpretation output | `ActionIntent` |
+| Unresolved interpretation outcome | `ClarificationRequest` |
+
+These names describe possible responsibilities, not approved Java classes, packages, interfaces, or implementation decisions.
+
+Typed arguments can represent such concepts as entity references, entity collections, numeric values, directions, utterances, and unresolved references without treating every possible value as a physical world entity.
+
+### Interpretation versus state mutation
+
+An important historical coupling is that the parser's `TAKE-CHECK` and `ITAKE-CHECK` routines can initiate implicit acquisition operations to satisfy grammar-associated possession requirements. Consequently, the original parser is not entirely free of simulation side effects.
+
+For a general-purpose research engine, distinguish the responsibilities of parsing (linguistic structure), resolution (intended referents), validation (feasibility), planning (prerequisite operations), and execution (state transitions). Explicit separation would allow the research trace to distinguish failures of comprehension from failures of action feasibility and expose any implicitly performed actions.
+
+This is a proposed architectural improvement, not a claim that the historical parser has such isolated stages.
+
+## Interaction-state persistence and reproducibility
+
+Conversational state has temporal continuity and may influence future world transitions. Two simulations with identical physical world state can interpret the same next utterance differently if their prior conversational histories differ.
+
+The temporal-state decomposition discussed earlier should include relevant distinctions among:
+
+- World state: actual entities, attributes, and relationships.
+- Actor state: location, capabilities, and internal conditions.
+- Epistemic state: participant knowledge or beliefs.
+- Dialogue state: discourse referents, pending clarification, and command history.
+- Execution state: pending actions, remaining input, scheduled events, and logical temporal state.
+- Stochastic state: random-generator state and relevant ordering information.
+
+These categories are conceptual and may overlap. A reproducible continuation requires sufficient relevant state, not simply a snapshot of the physical entity graph. A persistent entity reference must not imply that the entity is visible, accessible, or currently present.
+
+## Symbol grounding and AI research implications
+
+The parser illustrates a constrained symbol-grounding problem: a linguistic symbol corresponds to a candidate set whose members must be distinguished using contextual evidence. The grounding mechanism links vocabulary to world identities through perceptual and environmental relationships and limited discourse history.
+
+This creates a useful comparison point for AI research. An agent confronted by ambiguous observations may have multiple compatible hypotheses. Further evidence can reduce ambiguity; where existing evidence is insufficient, the agent may actively solicit another observation. The historical clarification mechanism is an example of information acquisition in a bounded symbolic system.
+
+This conceptual parallel does not establish that the historical routines implement active inference, variational free energy, expected free energy minimization, or a formal generative model. A controlled symbolic interpretation baseline could nevertheless support comparisons with alternative approaches to reference resolution, perception, and inference.
+
+For research instrumentation, distinguish raw utterance, selected grammatical interpretation, candidate reference set, contextual evidence, inferred arguments, clarification outcomes, action feasibility, actual state transitions, and observations available to the participant. Privileged world inspection must remain distinct from participant-visible information.
+
+## Integration risks identified early
+
+| Premature assumption | Comparative finding |
+|---|---|
+| The three games need independent parsers. | Shared active parser and grammar source, with conditional and data-driven variation. |
+| The same noun always identifies one entity. | Resolution depends on context and can be ambiguous. |
+| Entity existence guarantees visibility or accessibility. | Existence, perception, reachability, and feasibility differ. |
+| Every input is a complete standalone command. | Clarification fragments and command history affect interpretation. |
+| Every action argument must be a physical entity. | Numeric and directional representations also participate. |
+| Interpretation is necessarily free of world-state effects. | Historical implicit acquisition may occur during parsing. |
+| A multi-instruction utterance is atomic. | Continuation and subsequent resolution may observe modified state. |
+| Player and executing actor are identical. | Addressed commands can alter actor and location context. |
+| Symbolic resolution is always deterministic. | Indefinite selection can involve randomness. |
+| Restoring physical state suffices to resume dialogue. | Referent memory, pending interpretation, and remaining input also matter. |
+
+## Conclusions and recommended next research activity
+
+Contextual language resolution is a first-class architectural subsystem connecting linguistic representation, persistent entity identity, environmental state, actor perspective, and conversational memory. The principal differences across the historical trilogy concern vocabulary, conditional grammar, specialized argument types, and game-specific consumers of parser state.
+
+The shared machinery demonstrates the importance of separating action intent from execution and recognizing clarification as an information-gathering interaction.
+
+Recommended remaining research:
+
+1. Observation and presentation — the boundary between simulated state and participant-visible information.
+2. State persistence and reproducibility — the relevant state required to continue or repeat controlled experiments.
+
+## Source references
+
+All references use the project-pinned historical revisions.
+
+- Generic parser: [Zork I gparser.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gparser.zil), [Zork II gparser.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gparser.zil), [Zork III gparser.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gparser.zil).
+- Grammar: [Zork I gsyntax.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gsyntax.zil), [Zork II gsyntax.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gsyntax.zil), [Zork III gsyntax.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gsyntax.zil).
+- Interpretation and dispatch integration: [gmain.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmain.zil), [gglobals.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gglobals.zil), [gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil).
+- Game-specific consumers: [Zork I 1actions.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil), [Zork II 2actions.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil), [Zork III 3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [Zork III 3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
+
+**Qualification:** The common-source comparison and conditional branches were verified through static source inspection. The hypothetical laboratory examples illustrate general concepts and are not historical gameplay transcripts. The original sources were not compiled or executed for this analysis, and identical shared code does not establish identical runtime behavior. The proposed conceptual boundaries and AI research connections are recommendations, not finalized design decisions or formal demonstrations of active inference.
