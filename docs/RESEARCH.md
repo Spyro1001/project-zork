@@ -1594,3 +1594,212 @@ All links refer to the historical source baselines identified in Project Zork's 
 - Data and description properties: [Zork I 1dungeon.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil), [Zork II 2dungeon.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil), [Zork III 3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil).
 
 **Qualification:** These findings are based on static inspection and direct source-body comparison of selected routines. No story binaries were executed, runtime transcripts compared, or interpreter-level status-bar rendering examined. The architecture diagrams, original examples, pattern analogies, and proposed experimental boundaries are conceptual analysis, not historical gameplay reproductions or approved implementation decisions.
+
+
+---
+
+# Zork Trilogy — State Persistence and Reproducibility
+
+**Analysis date:** 2026-12-18  
+**Scope:** Static comparison of persistence commands, execution-state boundaries, initialization, scheduler state, and testing facilities in the three pinned historical source repositories; interpretation using the Z-Machine Standard; provisional implications for an original interactive simulation research framework.
+
+## Comparative findings
+
+The three pinned source baselines share the same active persistence architecture. Game-specific code defines the mutable state and initialization of each environment; common command routines delegate the actual checkpoint and restoration operations to the Z-Machine interpreter.
+
+| Capability | Zork I | Zork II | Zork III |
+|---|---|---|---|
+| Save, restore, and restart primitives | VM-managed | VM-managed | VM-managed |
+| Generic persistence command handlers | Shared | Shared | Shared |
+| Persistence and replay grammar | Shared | Shared | Shared |
+| Scheduler representation | Identical | Identical | Identical |
+| Random-generator control routines | Shared | Shared | Shared |
+| Command recording and playback routines | Shared | Shared | Shared |
+| World initialization | Game-specific | Game-specific | Game-specific |
+| Game-specific save-file serialization | None identified | None identified | None identified |
+
+Direct comparison confirms that lines 1–147 of `gverbs.zil`, including the relevant persistence, recording, and randomization routines, are identical across all three source trees. The first 77 lines of `gsyntax.zil`, containing their grammar declarations, are likewise identical. The complete `gmain.zil` and `gclock.zil` files are byte-identical across the trilogy. The complete `gverbs.zil` and `gsyntax.zil` files match between Zork II and III; Zork I differs elsewhere in those files, as documented in the earlier comparative inventory.
+
+| Module | Zork I blob SHA | Zork II/III blob SHA |
+|---|---|---|
+| `gverbs.zil` | `309103ac9f351b4d0e3abdd3ad4b24bd8a470ada` | `642b11fea8bc6eb74fca1bad1d396d5c44733e99` |
+| `gsyntax.zil` | `d5681ab185105ab41118dc28ffed34af270e6ad7` | `d3efab5cb48dd716f9aac4ab0d48606706504e08` |
+| `gmain.zil` | `965fe1dce3699488ac6f6a1dde37a5082bbfaf9a` | Same |
+| `gclock.zil` | `3bc1f0d6f339be6d5d6bf8d1341131dc32f5b2d8` | Same |
+
+Shared source does not imply identical runtime behavior. Game-specific content, conditional compilation, and interpreter capabilities can affect the state and execution paths being persisted.
+
+## Persistence at the virtual-machine boundary
+
+The common handlers in `gverbs.zil` provide the application-level interaction around the underlying VM operations.
+
+| Routine | Responsibility |
+|---|---|
+| `V-SAVE` | Invoke the VM save primitive and report its result |
+| `V-RESTORE` | Invoke restoration and handle the continuation/failure path |
+| `V-RESTART` | Confirm and request reinitialization |
+| `V-QUIT` | Confirm and request termination |
+| `FINISH` | Offer restart, restoration, or termination after play concludes |
+
+There is no separate game-level traversal of object graphs, scheduled events, global variables, or individual state records for ordinary save operations. The VM owns the state checkpointing mechanism.
+
+Section 6 of the Z-Machine Standard defines the persisted execution state in terms of four components: dynamic memory, the evaluation stack, the program counter, and routine-call context including local variables. Restore reconstructs this state with specified exceptions for interpreter-managed header settings. In version 3, successful restoration resumes at the earlier save location rather than ordinarily returning to the later restore caller. This is closer to VM checkpointing than application-level data loading. The concrete save-file format is not defined by the core state contract; portable formats such as Quetzal are a separate concern.
+
+Restart resets execution to the initial story state under the applicable VM rules and runs the game's startup logic. The game-specific `GO` routines initialize actor state, environmental references, parser context, and scheduled behavior differently for each content set. These differences affect the initial state, not the underlying persistence primitive.
+
+The distinction illustrates separation of concerns: game code communicates intent while the interpreter provides persistence and execution-state services. This is an architectural analogy, not a claim about the original developers' use of later SOLID terminology.
+
+## What is captured and what is not
+
+The memory-based approach captures mutable object attributes, containment links, mutable properties, global variables, parser buffers, references, tables, and scheduler data insofar as they reside in the VM's saved dynamic memory or execution state.
+
+| State domain | Examples |
+|---|---|
+| Entity state | Identity references, mutable flags, properties, and conditions |
+| Spatial and relational state | Containment, object location, inventory links, and other relationships |
+| Actor state | Location, health or condition, autonomous behavior variables |
+| Temporal state | Move count, pending events, activation flags, countdowns, ordering |
+| Language context | Pronoun referents, previous input, clarification and pending clauses |
+| Presentation-related state | Description settings and visitation/observation flags |
+| Execution state | Active routine frames, local variables, evaluation stack, instruction position |
+
+This is not an exhaustive application schema and does not establish that all interpreter-private state, external files, output streams, terminal state, or host interactions are rolled back. Saving mutable world state does not undo an already-emitted transcript or an external side effect.
+
+The scheduler is particularly significant. In the shared `gclock.zil`, the mutable interrupt table `C-TABLE` includes enabled status, countdown, and callback references (`C-ENABLED?`, `C-TICK`, `C-RTN`). The table boundary variables `C-INTS`, `C-DEMONS`, and the clock-suppression flag `CLOCK-WAIT` also participate in mutable game state. Consequently, the VM mechanism can preserve pending events without a distinct game-level scheduler serializer.
+
+Entity identity and containment are separate concepts. Removal from an active environment need not destroy the entity's persisted identity. Referential integrity matters when restoring relationships involving objects that are not currently visible, active, or contained.
+
+## Administrative interactions and logical time
+
+The shared main loop excludes SAVE, RESTORE, and RESTART from the ordinary `CLOCKER` invocation. These are administrative interactions rather than ordinary simulation actions.
+
+However, an interaction that does not advance the usual logical clock is not necessarily a read-only operation. Parsing, interaction context, and end-of-action processing can still modify state. The Zork III conditional initialization path in `gmain.zil` lines 164–168 can schedule a randomized event before the ordinary clock gate. The main loop also contains a commented-out history-update expression; commented expressions should not be mistaken for active command-history behavior.
+
+Specialized interaction paths can call the common persistence routines directly rather than proceeding through the ordinary command dispatch. The Zork I special input loop and dead-actor handler in `1actions.zil` are examples of context-specific administrative command handling, not alternative save formats.
+
+For a research framework, distinguish agent actions, explicit observation actions, administrative operations, and read-only privileged inspection. Define their effects on logical time, random-number consumption, discourse, event scheduling, and observation history independently.
+
+## Reproducibility facilities
+
+All three versions share command grammar and handlers for random-number control, player-input recording, and file-based input playback.
+
+| Command | Routine | Function |
+|---|---|---|
+| `#RANDOM` | `V-RANDOM` | Pass a negated numeric seed argument to the VM random primitive |
+| `#RECORD` | `V-RECORD` | Select command-recording output stream 4 |
+| `#UNRECORD` | `V-UNRECORD` | Deselect command-recording output stream 4 |
+| `#COMMAND` | `V-COMMAND-FILE` | Select file-based input stream 1 |
+
+The standard distinguishes positive random ranges, negative seed requests, and a zero argument requesting nondeterministic reseeding. Starting or restarting a game normally returns the generator to nondeterministic operation. The standard also describes repeatable sequences in predictable mode and explicitly mentions comparable debugging functionality in Enchanter.
+
+Input recording differs from a narrative transcript: command recording captures player input, while ordinary transcription includes output. File-based input can substitute for keyboard input during a test. This is conceptually similar to modern record-and-replay testing, including Selenium IDE, though it does not establish a complete assertion framework or how extensively these tools were used historically. Interpreter support and behavior should be validated independently.
+
+These debugging commands are not all included in the main loop's no-clock exclusion list. They should not be assumed to be entirely free of simulation effects.
+
+## Persistence, determinism, and reproducibility
+
+These concepts should be treated as independent requirements.
+
+- **Persistence:** Recover a previously captured state.
+- **Determinism:** Equivalent relevant state and inputs produce equivalent transitions under fixed execution rules.
+- **Reproducibility:** Reconstruct an experiment under documented conditions and repeat it to the required standard of equivalence.
+
+The VM's required saved execution state does not explicitly include the interpreter's private random-generator state. Thus restoring an equivalent historical game position is not by itself evidence of identical future stochastic choices. The generator algorithm and implementation may also vary between interpreters. A seed is useful for reproducing a sequence from its beginning; restoring a checkpoint partway through a sequence may require capturing its current internal generator state or an equivalent continuation mechanism.
+
+An abstract research simulation can be described by:
+
+```text
+S[t + 1] = F(S[t], A[t], Xi[t])
+O[t]     = H(S[t], C[t])
+```
+
+Here S is relevant simulation state, A is an action, Xi represents stochastic/external influences, F is the transition function, O is an observation, and C is observer context. If observation itself changes the state, it must be represented as an appropriate transition rather than assumed pure. To guarantee exact continuation, relevant stochastic and external state must be captured or controlled. Engine/content versions, stable ordering, numeric behavior, scheduler semantics, and experiment configuration are also relevant.
+
+Agent-visible observation must remain distinct from privileged ground truth. Replaying an experiment is not the same as disclosing its hidden state to the agent.
+
+## Provisional Java architecture
+
+Rather than serializing the JVM execution stack or persisting arbitrary live objects, an original simulation framework could define explicit versioned snapshots at supported, well-defined boundaries. A snapshot at an input or turn boundary can avoid capturing transient call frames if pending interactions and continuation phases are explicitly represented. Arbitrary mid-action checkpointing is a different and more demanding requirement.
+
+| Conceptual state responsibility | Representative contents |
+|---|---|
+| World state | Stable entity identities, mutable attributes, spatial and other relations |
+| Actor state | Conditions and internal behavior state, where modeled |
+| Scheduler state | Pending events, callback identifiers, logical time, ordering, enablement |
+| Interaction state | Parser context, referents, pending clarification and commands |
+| Stochastic state | Algorithm identity and state necessary for the next draw |
+| Session/observation state | Relevant execution phase, observation history, disclosure preferences |
+| Snapshot metadata | Schema version, content identity, engine version, logical time, configuration |
+
+Java records are promising for snapshot value representations, but a record containing mutable collections or mutable objects is not deeply immutable. Explicit defensive copying or appropriate immutable/persistent collections may be required. Callback identifiers and their data should be distinguishable from executable closures or live runtime references. Restore should validate identities, schema compatibility, and graph consistency before publishing the restored state.
+
+Keep checkpoint creation, storage format, content definitions, action execution, and observation policy conceptually separate. Static content/assets need not be duplicated in every checkpoint; dynamic state may be represented as a complete logical snapshot or as validated deviations from a pinned baseline. Physical storage and logical snapshot semantics are separate concerns.
+
+Potential patterns include Memento for checkpoints, Command for replayable actions, Strategy for stochastic and storage policies, State for explicit interaction phases, Factory Method for environment creation, and Facade for administrative operations. These are candidates, not selected implementation requirements.
+
+## Broader architectural discussion: evolving graphs, Git, and Event Sourcing
+
+A simulated world can be conceptualized as a dynamic typed attributed graph. Entities have persistent identities; relationships such as containment, ownership, location, knowledge, dependency, and social connections may be mutable and may themselves carry attributes. A containment relationship can change without modifying an entity's intrinsic identity. This makes referential consistency a central persistence concern.
+
+Distinguish two levels:
+
+1. A world-state graph represents entities and relationships at a particular logical instant.
+2. A history or transition graph relates configurations of the complete world. A branching checkpoint history may be represented as a directed acyclic graph even if the underlying space of possible simulation transitions contains cycles.
+
+These models do not mandate using a literal graph database. Object references, identifier-indexed data structures, relational storage, and entity-component representations can all encode graph relationships.
+
+Git provides a useful analogy for versioned logical snapshots, stable content identifiers, parent links, branches, and restoring earlier configurations. Unchanged immutable content may potentially be shared between snapshots rather than duplicated. Stable entity identity should not be conflated with content hashes: entity identity persists as its state changes, whereas a content hash identifies a particular representation/version. Simulation branches are not necessarily meaningfully mergeable as source-code branches are; merging independent histories would require domain-specific semantics and consistency rules.
+
+Recorded commands and event sourcing are also distinct. Commands describe requested actions, while events describe accepted domain changes or outcomes. A hybrid system could use periodic checkpoints and replay between them, provided the relevant event or input semantics, stochastic outcomes, versions, and external dependencies are sufficiently captured. Replay from commands re-executes behavior; replay from authoritative events reconstructs changes under an event interpretation contract. Neither automatically implies reproducibility without appropriate guarantees.
+
+The broader discussion drew connections to contract versioning, persistent data structures, and cognitive decomposition. A large world state is difficult to reason about as an undifferentiated whole; well-chosen boundaries, invariants, and composable abstractions make local reasoning practical. Game states can include discrete and continuous variables, constraints, and changing structures; describing such a state space as a hybrid state space is more precise than assuming it is a smooth manifold.
+
+## Multiparadigm design
+
+Functional, object-oriented, and imperative techniques can be complementary at different abstraction levels. A state-transition function can have a pure externally observable contract even when its private implementation uses local mutation or imperative loops. Java functional interfaces describe a callable type, not a guarantee of purity or deep immutability.
+
+A generic transition pipeline can compose domain transformations while preserving explicit identity and relationships in the world model. For deterministic operation, inputs must include or control every relevant dependency, and intermediate mutable state must not leak across checkpoints or independent branches. Functional composition is therefore a candidate for locally manageable and testable behavior, not a requirement to write every implementation in a purely functional style.
+
+## Research capabilities and verification goals
+
+A research-grade implementation could branch independent experiments from one checkpoint, compare policies under equivalent conditions, repeat trials with controlled seeds, reproduce failures, and investigate counterfactual trajectories. These possibilities are proposed applications, not verified capabilities of the historical games.
+
+| Verification goal | Expected invariant |
+|---|---|
+| Snapshot round trip | Restored relevant state is equivalent to captured state |
+| Continuation | Restore and continue produces the expected subsequent trajectory |
+| Deterministic replay | Same initial state, controlled inputs, and versions yield equivalent results |
+| Random-state restoration | Subsequent draws match uninterrupted execution |
+| Scheduler restoration | Pending events retain identity, ordering, and due times |
+| Branch isolation | Changes in one restored environment do not affect another |
+| Identity preservation | Entity identity and relationships remain valid across restoration |
+| Snapshot independence | Later updates cannot mutate an earlier checkpoint |
+| Restart reproducibility | Controlled initialization yields equivalent initial configuration |
+| Observation isolation | Privileged inspection and rendering do not unintentionally change state or leak information |
+| Version compatibility | Incompatible checkpoints fail explicitly or undergo validated migration |
+
+Select the equivalence standard appropriate to each experiment: logical world equivalence, observation equivalence, or exact deterministic trajectory equivalence. Canonical state hashes may be useful for detecting divergences if serialization is deterministic and excludes irrelevant host artifacts; a matching hash is not a complete behavioral proof.
+
+## Conclusions
+
+1. The three pinned historical repositories use shared VM-delegated persistence and restart machinery.
+2. Mutable relationships, scheduled events, parser context, and execution frames are important parts of saved state, beyond immediate actor inventory or position.
+3. The shared random-control and input-recording facilities provide ingredients for repeatable testing, but do not establish comprehensive historical reproducibility.
+4. Administrative operations and logical time must be modeled separately; zero-turn does not imply no mutation.
+5. Checkpointed state and controlled stochastic continuation are separate requirements.
+6. Versioned immutable snapshots, stable entity identities, explicit continuation boundaries, and independent experimental branches warrant evaluation for a general-purpose research framework.
+7. Git, record-and-replay testing, and event sourcing provide useful complementary analogies, but none alone establishes a complete persistence architecture.
+
+## Source references
+
+All repository links point to the pinned historical baselines in PROVENANCE.md.
+
+- Persistence and replay handlers: [Zork I gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil#L33-L147), [Zork II gverbs.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gverbs.zil#L33-L147), [Zork III gverbs.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gverbs.zil#L33-L147).
+- Command declarations: [Zork I gsyntax.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gsyntax.zil#L52-L77), [Zork II gsyntax.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gsyntax.zil#L52-L77), [Zork III gsyntax.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gsyntax.zil#L52-L77).
+- Main-loop clock gate: [Zork III gmain.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gmain.zil#L151-L172) (identical blob in all three repositories).
+- Scheduler representation: [Zork I gclock.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gclock.zil) (identical blob in all three repositories).
+- Specialized administrative paths: [Zork I 1actions.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil#L1689-L1710), [dead-actor handling](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil#L3113-L3127).
+- Initialization: [Zork I 1dungeon.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil#L2637-L2661), [Zork II 2dungeon.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil#L7-L31), [Zork III 3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil#L921-L960).
+- Z-Machine Standard: [section 2 — numbers and random generators](https://www.inform-fiction.org/zmachine/standards/z1point1/sect02.html), [section 6 — game state](https://inform-fiction.ifarchive.org/zmachine/standards/z1point0/sect06.html), [section 7 — output streams](https://www.inform-fiction.org/zmachine/standards/z1point1/sect07.html), [section 10 — input streams](https://www.inform-fiction.org/zmachine/standards/current/sect10.html), [section 15 — operation semantics](https://www.inform-fiction.org/zmachine/standards/current/sect15.html).
+
+**Qualification:** This is a static source comparison interpreted using the published VM specification. No historical story binaries were executed, save files decoded, interpreter-specific behavior verified, or replay experiments performed. The suggested snapshot architecture, graph analogies, Java design considerations, and verification goals are provisional research recommendations, not finalized implementation decisions.
