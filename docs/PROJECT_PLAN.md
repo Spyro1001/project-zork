@@ -6,13 +6,13 @@
 |---|--------------------------------------------------------------|
 | Project name | Project Zork (working title)                                 |
 | Project owner | Raymond Hedgecock                                            |
-| Current phase | Project definition                                           |
+| Current phase | Phase 1 — Core architecture                                  |
 | Primary language | Java 25                                                      |
 | Development methodology | Incremental, feature-driven                                  |
 | Project type | Legacy software modernization and AI research infrastructure |
 | Source license | MIT, subject to repository verification                      |
 | Research framework | Affective Constellation Framework (ACF)                      |
-| Current status | Pre-development                                              |
+| Current status | Architecture design in progress                              |
 
 Planning hierarchy: **Epic → Features → Stories → Tasks**. Each work item will have a unique identifier, dependencies, acceptance criteria and completion status. Use rolling-wave planning: elaborate features as they approach implementation rather than specifying every task upfront.
 
@@ -72,18 +72,18 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 
 ## 3. High-level feature roadmap
 
-**Initial completion: 0 of 36 features (0%).** Update the checkboxes and completion count as features are accepted.
+**Current completion: 4 of 36 features (11.1%).** Update the checkboxes and completion count as features are accepted.
 
 ### Phase 0 — Foundation
 
-- [ ] F-001 — Project planning and governance (in progress)
-- [ ] F-002 — Source acquisition and license verification
-- [ ] F-003 — Original source analysis
-- [ ] F-004 — Development environment and tooling
+- [x] F-001 — Project planning and governance
+- [x] F-002 — Source acquisition and license verification
+- [x] F-003 — Original source analysis
+- [x] F-004 — Development environment and tooling
 
 ### Phase 1 — Core architecture
 
-- [ ] F-005 — Simulation engine architecture
+- [ ] F-005 — Simulation engine architecture (in progress)
 - [ ] F-006 — World and spatial model
 - [ ] F-007 — Object and entity model
 - [ ] F-008 — World state and lifecycle management
@@ -309,7 +309,7 @@ R-006 deserves special attention: distinguish genuine environmental reasoning fr
 
 **Provisional assumptions:** Zork I is the initial target; the ACF implementation remains separate from the simulation engine. The broader project vision includes a unified testbed for Zork I, II and III; sequencing and release scope remain to be confirmed. Delivery dates, source repository audit, and implementation effort estimates remain outstanding.
 
-## 11. Current project checkpoint
+## 11. Project checkpoints
 
 ### CHECKPOINT-0001 — Project inception — December 16, 2026
 
@@ -333,3 +333,23 @@ Review and approve EPIC-001. Decompose Phase 0 into features, stories, tasks, de
 #### Implementation status
 
 No new implementation work started.
+
+### CHECKPOINT-0002 — Foundation complete; core architecture begins — December 18, 2026
+
+#### Completed features
+
+- [x] F-001 — Project planning and governance
+- [x] F-002 — Source acquisition and license verification
+- [x] F-003 — Original source analysis
+- [x] F-004 — Development environment and tooling
+
+#### Current activity
+
+F-005 — Simulation engine architecture (in progress).
+
+Establish system boundaries, architectural drivers, engine and content responsibilities, simulation instance boundaries, fundamental state and behavior abstractions, and guarantees for AI experimentation. Record the evolving architecture in `ARCHITECTURE.md`.
+
+#### Next activity
+
+Complete F-005 before proceeding to F-006 — World and spatial model.
+
