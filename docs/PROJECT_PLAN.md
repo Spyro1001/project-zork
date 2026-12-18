@@ -155,7 +155,16 @@ The canonical roadmap should live in the Git repository so progress is version-c
 
 ## 5. Conceptual system architecture
 
-![Figure 1 — Conceptual system architecture](figure1.svg)
+```mermaid
+flowchart TB
+    H["Human<br/>Player"] --- A["Player abstraction layer<br/>Observations · intentions · actions"]
+    B["Baseline AI<br/>Player"] --- A
+    C["ACF<br/>Player"] --- A
+    A <--> E["Simulation engine<br/>World · entities · rules · events · state"]
+    E --- Z["Zork content<br/>Original game definition"]
+    E --- R["Research content<br/>Custom scenarios"]
+    E -.- P["Persistence · telemetry · experiment records"]
+```
 
 *Figure 1. Proposed logical architecture, not a finalized implementation design.*
 
@@ -215,7 +224,6 @@ project-zork/
     ├── RESEARCH_PROTOCOL.md  # Experimental methodology
     ├── RISK_REGISTER.md      # Risks and mitigations
     ├── CHANGELOG.md          # Project evolution
-    ├── figure1.svg           # Conceptual architecture drawing
     ├── adr/
     │   └── ADR-0001-*.md
     └── experiments/
