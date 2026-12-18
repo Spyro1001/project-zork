@@ -360,3 +360,334 @@ The following remain candidates or open questions rather than committed implemen
 
 **Status:** Engine responsibility boundary established at the architectural level. Content responsibilities, the simulation instance, fundamental state and behavior abstractions, and AI experimentation guarantees remain to be refined in subsequent sections.
 
+### 2. Content Layer Responsibilities
+
+**Decision:** The content layer defines the semantics of a particular simulated world, while the engine supplies the reusable mechanisms by which that world operates. Content is defined by its responsibility, not by whether it is represented as data or executable code.
+
+Independent worlds should be peers of one another, rather than inheriting from a previously developed world merely because of its chronological precedence. Introducing another world should not require modifying established engine mechanisms when the new requirements fit their contracts.
+
+#### 2.1. High-level content boundary
+
+```mermaid
+flowchart TB
+    W1["World content A"] --> C["Content contracts"]
+    W2["World content B"] --> C
+    X["Experimental world content"] --> C
+    C <--> E["Simulation engine"]
+    E <--> S["Runtime world state"]
+    E --> O["Observations and execution outcomes"]
+    O --> I["Consumer-specific interfaces"]
+```
+
+The diagram describes conceptual runtime relationships, not compile-time dependencies or a predetermined Java module structure. Content packages supply definitions and domain behavior through established contracts. The engine initializes and executes independent simulation instances; presentation and privileged research instrumentation remain distinct concerns.
+
+#### 2.2. Core content responsibilities
+
+The following twelve areas identify logical responsibilities. They do not prescribe twelve classes, services, or packages.
+
+##### A. World topology
+
+Content defines initial locations, spatial connections, directional exits, conditional passages, environmental characteristics, containment relationships, and special transportation rules.
+
+The engine provides relationship and traversal mechanisms; content determines which connections exist and under what circumstances movement is permitted. For example, a conditional passage can declare an access predicate evaluated by the execution machinery rather than requiring a location-specific branch in the engine.
+
+Initial topology is distinct from current topology. A simulation may create, remove, or alter locations and connections at runtime. A future research UI may inspect or visualize either the initial definitions or current world graph, subject to its access privileges. Dynamic map visualization must not assume that all locations existed at initialization.
+
+##### B. Entity definitions
+
+Content defines particular entities, their stable identities, initial attributes, capabilities, vocabulary, descriptions, relationships, and associated behavior.
+
+Locations, actors, portable items, containers, environmental objects, vehicles, mechanisms, and abstract environmental entities are illustrative categories. They do not imply a specific inheritance hierarchy or component representation. Entity representation remains an open design decision.
+
+##### C. Initial world state
+
+Content supplies the initial configuration from which the engine constructs runtime world state, including initial entity presence, location, relationships, condition, resources, and other applicable domain attributes.
+
+Entity definitions and initial state are conceptually separate, even if a future representation places both in the same declaration.
+
+```mermaid
+flowchart LR
+    C["Content definitions"] --> I["World initialization"]
+    I --> S0["Initial state"]
+    S0 --> S1["State 1"]
+    S1 --> S2["State 2"]
+    S2 --> SN["State N"]
+```
+
+Conceptually, with $C$ denoting a selected content version:
+
+$$
+S_0=\operatorname{Initialize}(C)
+$$
+
+$$
+S_{t+1}=T_C(S_t,A_t,R_t)
+$$
+
+Here, $T_C$ is the engine's transition mechanism parameterized by content-defined rules, $A_t$ is an input or action, and $R_t$ represents controlled randomness. Initialization itself may also use controlled configuration and randomness. Other simulation-affecting inputs and execution ordering must be captured as discussed in Section 1.
+
+##### D. Vocabulary and linguistic definitions
+
+Content supplies entity names, nouns, synonyms, adjectives, world-specific verbs, phrases, vocabulary extensions, and applicable semantic resolution rules.
+
+Tokenization, grammatical processing, ambiguity handling, and action construction are reusable language-processing concerns. Consistent with Section 1.2.D, the parser is provisionally an interaction subsystem rather than a required dependency of the simulation core. Content may extend supported vocabulary or grammatical patterns through defined contracts without replacing the parser.
+
+Structured actions and language-derived actions must be subject to equivalent simulation constraints.
+
+##### E. Entity-specific action behaviors
+
+Content specifies how particular entities respond to actions, including selecting reusable default behavior, specializing behavior, and composing behaviors where appropriate.
+
+```mermaid
+flowchart TD
+    A["Action: open"] --> D["Dispatch applicable behavior"]
+    D --> B["Ordinary container"]
+    D --> L["Locked mechanism"]
+    D --> P["Conditional passage"]
+    B --> X["Default container behavior"]
+    L --> Y["Evaluate access rule"]
+    P --> Z["Apply passage-specific consequences"]
+    X --> S["Engine-controlled outcome and transition"]
+    Y --> S
+    Z --> S
+```
+
+The engine owns execution and state integrity; content owns the domain-specific meaning and consequences of the behavior. Predicates, functions, composable effects, strategies, and functional interfaces are candidate implementation techniques, not selected interfaces.
+
+##### F. Game-specific rules and environmental logic
+
+Content defines domain rules that may span multiple entities, locations, or the entire world, including environmental hazards, conditional access, physical or magical systems, and multi-entity puzzle conditions.
+
+Not all domain behavior naturally belongs to an individual entity. Rules may instead characterize relationships or environmental conditions. The architecture should accommodate these without requiring artificial ownership by a single object or embedding world-specific exceptions in the engine.
+
+##### G. Autonomous entity behavior
+
+Content defines actor objectives, decision policies, available domain actions, and actor-specific behavior. The engine provides scheduling, execution context, enforcement of applicable constraints, and execution of resulting actions.
+
+```mermaid
+flowchart TD
+    S["Engine schedules an actor"] --> C["Provide applicable observation and context"]
+    C --> P["Content-defined decision policy"]
+    P --> A["Selected action or no action"]
+    A --> E["Engine execution and validation"]
+    E --> W["Resulting world state"]
+```
+
+The execution contract should not intrinsically depend on whether a decision policy is deterministic, stochastic, state-machine-based, or externally supplied. Experimental policies may eventually be substituted at an appropriate boundary without modifying canonical domain behavior. Policy state and simulation-affecting external inputs must be accounted for in reproducibility, and information access must respect observer restrictions.
+
+##### H. Temporal events and scheduled behavior
+
+Content defines events, eligibility conditions, domain-specific timing, recurrence, cancellation conditions, turn-consumption rules, and scheduled consequences (for example, depletion of a portable resource or a changing environmental condition).
+
+The engine owns the logical clock, scheduler, execution ordering, and event lifecycle mechanisms. Content must use controlled timing and randomness; the scheduler need not know the domain significance of a particular event.
+
+##### I. Narrative and descriptive content
+
+Content supplies descriptive and narrative definitions, including state-dependent descriptions, dialogue, action feedback, and lifecycle narratives.
+
+Descriptions may be computed rather than stored as static strings. Conceptually,
+
+$$
+D=f_C(S,O)
+$$
+
+where $S$ denotes world state and $O$ denotes relevant observer context. The engine and observation subsystem enforce the appropriate information boundary; the content supplies domain-specific descriptive and perceptual semantics.
+
+**Narrative output is a projection of world state, not authoritative world state.** The simulation must never need to parse its own narrative output to determine what occurred. Passive description and observation must not mutate simulation state or advance simulated time.
+
+Presentation adapters determine how observations are rendered. Privileged diagnostics may expose additional structured information without disclosing it to restricted observers.
+
+##### J. Progression, puzzles, and scoring
+
+Content defines puzzle prerequisites, accomplishments, progress metrics, scoring rules, point values, deductions, repeatability constraints, and any domain-specific achievements. A world may have a conventional numerical score, a different progression model, or no scoring mechanism at all.
+
+The engine supplies execution, state, and outcome mechanisms. It does not require any particular scoring representation as a built-in engine feature.
+
+Canonical game progression must remain distinct from experimental reward. A researcher may compute rewards for novelty, exploration, or uncertainty reduction without changing the domain's ordinary scoring policy.
+
+```mermaid
+flowchart TD
+    T["Simulation transition"] --> G["Content-defined progression and scoring"]
+    T --> R["Independent experimental reward policy"]
+    T --> I["Research instrumentation"]
+    G --> S["Domain progression state"]
+    R --> E["Experimental reward signal"]
+    I --> O["Diagnostic observations"]
+```
+
+##### K. Game lifecycle and termination conditions
+
+Content defines starting conditions, opening and ending narratives, death consequences, recovery or resurrection rules, victory and defeat conditions, and other domain-specific lifecycle semantics.
+
+The engine manages initialization, session execution, supported resets, and terminal state transitions. A domain-level death or entity removal does not necessarily terminate the session or destroy the entity's identity. Research worlds may have no intrinsic terminal condition.
+
+##### L. Content identity, metadata, and provenance
+
+Content packages must have stable identities, independent versions, compatibility information, and sufficient provenance to identify their origins and experimental modifications. Where applicable, this includes references to relevant source revisions and attribution or licensing information.
+
+Research records must distinguish the content version, engine version, and experiment configuration. Two sessions described as running the same world do not necessarily constitute equivalent experimental conditions if their content, initialization, rules, or other simulation-affecting inputs differ.
+
+Metadata fields and serialization formats remain open implementation decisions.
+
+#### 2.3. Declarative and executable content
+
+**Decision:** Content may comprise both declarative definitions and executable behavior. Data-driven architecture does not imply configuration-file-driven architecture.
+
+| Declarative responsibilities | Executable responsibilities |
+| --- | --- |
+| Identity and initial entity definitions | Entity-specific action behavior |
+| Initial topology and relationships | Conditional traversal and environmental rules |
+| Vocabulary and static descriptions | Context-dependent narrative |
+| Initial configuration and metadata | Autonomous decision policies |
+| Event definitions and parameters | Event execution and domain consequences |
+| Progression definitions | Scoring and termination policies |
+
+These groupings are illustrative; complex definitions may combine both approaches. A hybrid model, in which declarations refer to composable executable behavior, is a promising candidate. Java 25 is available for executable behavior rather than inventing a domain-specific language prematurely. Java declarations, JSON, YAML, a DSL, or other representation choices remain open.
+
+#### 2.4. Content definitions and runtime state isolation
+
+**Requirement:** Content must not own mutable session-specific state. Content definitions should be immutable after loading wherever practical, and reusable behavior definitions must not retain mutable simulation state shared between sessions.
+
+```mermaid
+flowchart TD
+    C["Shared content definitions"]
+    C --> A["Simulation instance A"]
+    C --> B["Simulation instance B"]
+    C --> D["Simulation instance C"]
+    A --> S1["Independent runtime state A"]
+    B --> S2["Independent runtime state B"]
+    D --> S3["Independent runtime state C"]
+```
+
+Multiple simulations may share the same immutable content package while maintaining independent world states. This enables concurrency, isolation, reproducible continuation, and future experimental branching without requiring duplicate copies of every definition.
+
+Any content-specific mutable state that affects simulation behavior belongs to the simulation instance and must participate in its state capture and reconstruction contracts. A Java lambda that captures mutable session-specific state cannot safely be treated as a shared stateless content definition. Records, immutable collections, explicit execution contexts, and stateless behavior implementations are candidates; records alone do not guarantee deep immutability.
+
+#### 2.5. Content validation
+
+Content integrity should be checked before execution, using reusable validation mechanisms supplied by the engine or a dedicated component and domain-specific constraints supplied by content.
+
+Validation should consider duplicate identifiers, unresolved references, invalid initial relationships, missing behavior implementations, unknown action definitions, invalid event registrations, compatibility constraints, and required vocabulary or descriptions.
+
+Distinguish structural errors from potentially intentional characteristics. For example, a location that is inaccessible in the initial state may become accessible later. Static reachability checks should not reject such worlds automatically.
+
+Build-time validation and Maven-integrated content tests are candidate techniques. Validation mechanisms and loading lifecycle remain open.
+
+#### 2.6. Compile-time dependency direction
+
+**Decision:** The engine implementation and content implementations depend on stable execution contracts; the engine implementation must not depend on concrete game content.
+
+```mermaid
+flowchart TD
+    E["Engine implementation"] --> C["Shared engine contracts"]
+    W1["World content A"] --> C
+    W2["World content B"] --> C
+    X["Experimental world content"] --> C
+    A["Application composition root"] --> E
+    A --> W1
+    A --> W2
+    A --> X
+```
+
+Arrows represent compile-time dependencies. The composition root is responsible for selecting and connecting implementations. The contracts are conceptual engine-owned abstractions and do not prescribe a separate Maven module.
+
+Content receives only the execution capabilities required by its responsibility, rather than unrestricted access to engine internals. This supports instrumentation, state integrity, and independent testing. Interface segregation is not a sandbox for untrusted executable content; stronger isolation may be necessary as discussed in Section 1.
+
+#### 2.7. SOLID principles applied to content
+
+| Principle | Architectural implication |
+| --- | --- |
+| Single Responsibility | Separate topology, definitions, vocabulary, behavior, narrative, and progression according to their reasons for change. |
+| Open/Closed | Introduce new compatible worlds and behaviors without changing existing engine mechanisms. |
+| Liskov Substitution | Content implementations honor the shared execution contracts and invariants. |
+| Interface Segregation | Supply only the capabilities required by a given behavior; a description function should not require mutation or scheduling access. |
+| Dependency Inversion | Content and engine implementations communicate through stable abstractions rather than private implementation details. |
+
+#### 2.8. Content testing responsibilities
+
+Engine mechanisms and content-specific semantics should be independently testable. Integration tests establish that they operate correctly together.
+
+| Engine mechanism test | Content semantics test |
+| --- | --- |
+| Container state can transition correctly | A particular container follows its access policy |
+| Traversal constraints are enforced | A conditional passage follows its declared condition |
+| Scheduled events execute in the correct order | A recurring resource expiration follows its domain rule |
+| Autonomous actions use the execution pipeline | An actor's policy selects appropriate actions |
+| State transitions and outcomes are recorded | Domain achievements award their declared progression |
+| State can be restored | Domain-specific state is restored with equivalent continuation |
+
+Behavioral tests should exercise defined domain rules and observable outcomes rather than depend on implementation structure. Reference-based comparisons can be used where appropriate for research, with input sequences, content versions, execution ordering, and randomness controlled and differences documented.
+
+```mermaid
+flowchart TD
+    S["Defined scenario and controlled inputs"] --> R["Reference observations"]
+    S --> E["Engine and content execution"]
+    E --> O["Observed outcomes"]
+    R --> C["Behavioral comparison"]
+    O --> C
+    C --> Q{"Expected behavior?"}
+    Q -->|Yes| V["Scenario verified"]
+    Q -->|No| D["Investigate divergence"]
+```
+
+#### 2.9. Engine-content responsibility summary
+
+| Concern | Engine or reusable subsystem | Content |
+| --- | --- | --- |
+| Entity model | Identity and structural mechanisms | Particular entity definitions |
+| Topology | Relationship and traversal mechanisms | Initial geography and passage conditions |
+| World state | Owns runtime state and transitions | Supplies initial conditions and domain semantics |
+| Language | Optional parser and structured action contracts | Vocabulary and semantic extensions |
+| Actions | Dispatch and execution | Specialized actions and behaviors |
+| Rules | Evaluation and integrity mechanisms | Domain-specific rules |
+| Autonomous actors | Orchestration and execution | Decision policies and objectives |
+| Time | Simulation clock and scheduler | Turn rules and temporal consequences |
+| Events | Scheduling and execution | Eligibility, recurrence, and behavior |
+| Narrative | Observation infrastructure | Perceptual and descriptive semantics |
+| Progression | State and outcome mechanisms | Achievements and scoring policies |
+| Lifecycle | Session management | Domain success, failure, and recovery conditions |
+| Persistence | Capture and reconstruction | Stable identifiers, versions, and domain state semantics |
+| Instrumentation | Execution observation | Applicable semantic metadata |
+| Validation | General validation mechanisms | Definitions and domain constraints |
+
+#### 2.10. Content architectural principles and research implications
+
+- **Engine independence:** The simulation engine must not intrinsically know any particular world.
+- **Content extensibility:** Compatible worlds and specialized behaviors should be introducible without changing established engine mechanisms.
+- **State isolation:** Shared content definitions must not retain mutable session-specific simulation state.
+- **Behavioral expressiveness:** Content may contain declarative definitions and executable behavior.
+- **Controlled execution:** Content interacts with the simulation through established execution, observation, time, and randomness contracts.
+- **Behavioral verification:** Observable domain semantics and defined requirements take precedence over implementation structural similarity.
+- **Content provenance:** Content packages must be independently identifiable and versionable.
+- **Research neutrality:** Canonical domain content and experimental reward or agent policies remain distinct.
+- **Observational separation:** Narrative is distinct from authoritative state, and observer-relative information is distinct from privileged diagnostics.
+- **Independent testability:** Content definitions and behaviors can be tested independently of presentation interfaces.
+
+Phase 2 may use independently versioned experimental content to vary aspects of a world while holding other experimental conditions constant. Examples include topology, actor policies, and perceptual conditions. Such variations enable investigations of navigation, generalization, and adaptation to partial observability instead of assuming that a single score measures an agent's capabilities.
+
+```mermaid
+flowchart TD
+    B["Baseline world definition"] --> S["Spatial variation"]
+    B --> P["Behavioral variation"]
+    B --> O["Observational variation"]
+    S --> E["Controlled comparative experiments"]
+    P --> E
+    O --> E
+```
+
+This architectural direction does not commit Phase 1 to delivering experimental controls, external APIs, or a research UI. It establishes boundaries that make these capabilities possible without coupling canonical domain content to research methodology.
+
+#### 2.11. Architectural refinement and open decisions
+
+The content responsibility boundary deliberately leaves the following technical decisions open: package and module structure, entity inheritance versus composition or ECS, content declaration and serialization formats, behavior interfaces and dispatch mechanisms, validation tooling, loading and registration mechanisms, and the concrete Java state representation.
+
+The implementation of observation and parser extension contracts, policy substitution, experiment configuration, and content compatibility checks will likewise be refined when their requirements are established.
+
+#### 2.12. Content responsibility statement
+
+> The content layer defines particular simulated worlds, including their initial configurations, inhabitants, relationships, domain rules, behaviors, progression, and narrative semantics. It supplies these definitions through stable contracts while the simulation engine owns execution, runtime state, and structural integrity.
+>
+> Content is distinct from presentation, privileged instrumentation, and experimental methodology. Shared content definitions support independent, reproducible simulation instances and may comprise declarative definitions as well as executable behavior.
+
+**Status:** Content responsibility boundary established at the architectural level. Concrete abstractions, simulation-instance ownership, loading contracts, and implementation choices remain subject to further architectural and technical design.
+
