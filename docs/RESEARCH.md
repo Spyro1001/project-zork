@@ -302,3 +302,233 @@ The retained historical modules, comparison reports, source headers and compilat
 - A subsequent analysis of the object model, property system, flags and state representation can therefore be conducted comparatively across the trilogy.
 
 **Qualification:** These findings derive from static analysis of the pinned source files, Git blob identity checks, line-by-line comparisons and the archived compilation and assembly reports. No Zork II or III story binary was inspected, compiled or executed. The conclusions describe the source organization and do not establish independently verified runtime behavioral equivalence.
+
+
+---
+
+# Trilogy — Common Object Model, Properties, Flags, and State Representation
+
+**Analysis date:** 2026-12-17  
+**Scope:** The primary game-specific and generic ZIL modules and archived compiler/assembly data at the pinned source baselines in [PROVENANCE.md](../PROVENANCE.md). No compiled story files were inspected or executed in this analysis.
+
+## Comparative world model statistics
+
+| Metric | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| Room declarations | 110 | 86 | 89 |
+| Game-specific object declarations | 122 | 147 | 121 |
+| Generic object declarations | 18 | 18 | 18 |
+| Total object entities | 250 | 251 | 228 |
+| Compiled property identifiers | 30 | 30 | 31 |
+| Named object flags | 32 | 32 | 31 |
+| Compiled global variables | 155 | 168 | 203 |
+| Game-specific `GLOBAL` declarations | 65 | 77 | 113 |
+
+The game-specific global declaration counts include both game-specific primary ZIL modules per title, excluding commented-out forms. They include tables and values that may never change, not solely mutable variables. Compiled global totals come from the historical assembly reports and are a separate measure.
+
+Zork III has approximately 74% more game-specific global declarations than Zork I despite having fewer total object entities. That difference does not independently establish complexity, but it demonstrates why object counts alone are insufficient for understanding the representation of world state.
+
+## Common object model and containment
+
+All three games use the same fundamental object representation for rooms, actors, inventory items, containers, vehicles, doors, environmental features, global objects, and special-purpose parser references. The distinct source-level `ROOM` and `OBJECT` declarations participate in the underlying common object model. Every room declaration in the three primary source sets specifies the common room containment root.
+
+The common model represents containment through parent and ordered child/sibling relationships:
+
+| ZIL operation | Conceptual role |
+|---|---|
+| `LOC` | Obtain an entity's immediate parent. |
+| `FIRST?` | Obtain its first child. |
+| `NEXT?` | Obtain its next sibling. |
+| `IN?` | Test direct containment. |
+| `MOVE` | Change an entity's parent. |
+| `REMOVE` | Detach an entity from the containment hierarchy. |
+| `META-LOC` | Resolve an enclosing spatial location or global context. |
+
+The object hierarchy represents physical containment and possession, not the spatial connectivity graph. Nested relationships permit contained entities to accompany their parent as it moves. Detachment is not necessarily the deletion of an object's identity or the end of its lifecycle.
+
+The generic global and parser modules distinguish physical containment, generally available global entities, context-dependent local-global entities, and pseudo-object references resolved through the parser. One environmental feature can be contextually present in multiple locations without having multiple physical parents. Object existence, spatial location, visibility, accessibility, and discoverability are distinct concepts.
+
+**Architectural implications:** A reusable simulation engine should support stable identity, explicit containment and contextual relationships, ordered traversal where behavior depends upon it, and lifecycle state independent of spatial placement. Shared entity abstractions need not imply that every kind of entity is represented by the same concrete Java class.
+
+### Entity identity and lifecycle
+
+A design clarification from the research discussion: removing or destroying an entity in the simulated environment must not automatically invalidate its persistent identity. Absence, destruction as a world condition, subsequent restoration or reappearance, and permanent identity retirement are distinct lifecycle concepts. In a fantasy simulation, an entity may leave the environment and return later. A stable identity and explicit lifecycle/condition state allow those distinctions to be represented without conflating absence with deletion from a registry.
+
+This is a modeling requirement to consider during architecture design, not an assertion that the source games implement a particular Java lifecycle API.
+
+## Property system
+
+The combined compiled property inventories contain 32 distinct named property identifiers, 29 common to all three games.
+
+| Property inventory | Zork I | Zork II | Zork III |
+|---|:---:|:---:|:---:|
+| Common identifiers (29) | Yes | Yes | Yes |
+| `TVALUE` | Yes | No | No |
+| `CROSS` | No | Yes | Yes |
+| `ENTER` | No | No | Yes |
+| Total | 30 | 30 | 31 |
+
+The printed compiler record for Zork II lists 29 named properties while reporting 30; Zork III lists 30 names while reporting 31. The generated `zork2dat.zap` and `zork3dat.zap` property definitions establish that both include `STRENGTH`, reconciling the totals. Source-level declaration syntax and compiled property identifiers are not identical concepts; for example, short descriptions and containment declarations are not necessarily ordinary compiled properties.
+
+| Semantic category | Representative source properties |
+|---|---|
+| Linguistic | `SYNONYM`, `ADJECTIVE` |
+| Descriptive | `FDESC`, `LDESC`, `TEXT` |
+| Physical | `SIZE`, `CAPACITY` |
+| Behavioral | `ACTION`, `CONTFCN`, `DESCFCN` |
+| Spatial | Directional properties |
+| Contextual | `GLOBAL`, `PSEUDO` |
+| Numerical state | `VALUE`, `STRENGTH` |
+
+Properties are not all immutable: source routines change descriptions, numerical values, and references to executable action handlers. This implies that behavior selection may depend on evolving state rather than being fixed at entity creation.
+
+Some properties also have context-dependent interpretations. For example, `SIZE` ordinarily contributes to a load/weight calculation, but the Zork II initialization code also assigns directional property identifiers to it. This is evidence of storage reuse in the original model, not a reason for a new simulation engine to conflate those distinct concepts.
+
+### Direct mutation and scheduling sites
+
+| Source operation | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| `PUTP` (property write) | 23 | 17 | 0 |
+| `FSET` / `FCLEAR` (flag mutation) | 120 | 81 | 43 |
+| `MOVE` / `REMOVE` (containment mutation) | 69 | 145 | 109 |
+| `SETG` (global assignment) | 106 | 174 | 184 |
+| `QUEUE` (callback scheduling) | 29 | 37 | 59 |
+
+These are counts of direct source-form occurrences in the two primary game-specific modules per title, excluding semicolon-commented forms. They include initialization and code that may be conditionally executed or compiled. They exclude the shared generic modules, indirect writes through helpers and macros, and mutations expressed through other operations (such as table writes). They are not execution frequencies or measures of behavioral complexity. In particular, zero direct game-specific `PUTP` occurrences in Zork III does not mean that its properties are immutable.
+
+**Architectural implications:** Prefer semantic, typed properties and/or composable state components with explicit extension points. Avoid both an undifferentiated property bag and a monolithic entity class containing every possible optional property. Distinguish immutable definitions/defaults from per-instance runtime state, and make behavior selection state-dependent where appropriate. Do not treat historical storage formats or numeric property assignments as stable domain identifiers.
+
+## Object flags
+
+The compiled flag inventories comprise 33 distinct named flags across the trilogy, 31 of which are common to all three games.
+
+| Flag inventory | Zork I | Zork II | Zork III |
+|---|:---:|:---:|:---:|
+| Common named flags (31) | Yes | Yes | Yes |
+| `MAZEBIT` | Yes | No | No |
+| `NWALLBIT` | No | Yes | No |
+| Total | 32 | 32 | 31 |
+
+The compiled bit positions are not consistent across titles. For example, `TOUCHBIT` is assigned bit 2 in Zork II and bit 9 in Zork III. The name, source usage, and semantic context matter more than the numeric assignment.
+
+The original bit field combines multiple categories of information:
+
+| Semantic category | Representative flags |
+|---|---|
+| Interaction capabilities | `TAKEBIT`, `READBIT`, `CLIMBBIT` |
+| Structural characteristics | `CONTBIT`, `SURFACEBIT`, `DOORBIT` |
+| Actor characteristics | `ACTORBIT`, `FIGHTBIT` |
+| Physical characteristics | `BURNBIT`, `TRANSBIT` |
+| Current condition | `OPENBIT`, `ONBIT`, `INVISIBLE` |
+| Interaction history | `TOUCHBIT` |
+| Environmental characteristics | `RLANDBIT`, `NONLANDBIT` |
+| Presentation/description | `NDESCBIT` |
+
+These categories are an analytical classification rather than a formal ZIL type system. The same flag can have different interpretations depending on entity type and context. `TOUCHBIT`, for instance, participates in room-description selection as well as object-interaction history. Capabilities are not necessarily immutable: direct mutations of taking and reading flags are present in Zork II.
+
+**Architectural implications:** Separate affordances, physical or behavioral characteristics, current operational conditions, interaction history, and presentation policy. Permit runtime changes to capabilities. Represent semantic identifiers independently of storage encoding; there is no architectural need for a fixed 32-bit mask.
+
+## Spatial state and topology
+
+Spatial connectivity is represented through room properties. The shared movement routine distinguishes unconditional, explicitly blocked, condition-dependent, door-dependent, and function-resolved exits. The containment hierarchy and connectivity graph serve different purposes.
+
+The static scan counted 7, 11, and 59 function-resolved (`PER`) room movement property declarations in Zork I, II, and III, respectively, for the enumerated directional properties (excluding `ENTER`, counted separately). These are declaration counts rather than execution frequencies.
+
+Zork III's greater use of runtime-resolved movement is evidence that a purely static room-to-room graph would not adequately describe the possible transitions of an interactive simulation.
+
+**Architectural implications:** Model spatial transitions and their conditions independently from containment. A topology presented to an actor is a state-dependent view of possible movements and need not be constant across an experiment.
+
+## Distributed simulation state
+
+The source games represent state in several different places:
+
+| Mechanism | Role |
+|---|---|
+| Object containment | Location, possession, nesting |
+| Object properties | Descriptions, numerical values, behavior references |
+| Object flags | Characteristics, capabilities, current conditions and history |
+| Global variables | Shared environmental conditions, counters, and subsystem data |
+| Mutable tables | Structured environmental and subsystem state |
+| Interrupt table | Scheduled and recurring environmental behavior |
+| Parser variables and buffers | Command resolution and conversational context |
+
+Zork III makes extensive use of game-specific globals and tables, including mutable structured spatial and environmental state. Individual entity declarations alone therefore do not provide a complete description of the environment.
+
+### Temporal and scheduling state
+
+The byte-identical shared `gclock.zil` module contains a turn-based interrupt scheduler. Its entries include enabled state, remaining tick count, and routine reference, together with scheduler boundaries, clock-suppression state and a move counter. Both the clock and the pending events are relevant to future world evolution.
+
+A reproducible snapshot should restore relevant scheduling state, including event ordering where significant, not merely the physical positions and properties of entities.
+
+### Interaction and parser state
+
+Parser variables represent previous command information, pronoun references, arguments, ambiguity and disambiguation context, and object-resolution data. Some are transient to a command, while others persist across turns. These are different from physical world state, but persistent interaction context may influence future results and therefore belong in a complete experiment snapshot. Multiple actors or experimental agents may require independent interaction contexts.
+
+### State decomposition for reproducible experiments
+
+An initial conceptual state decomposition is:
+
+```text
+S(t) = (E(t), R(t), W(t), Q(t), C(t), RNG(t))
+```
+
+- E: entity conditions, state, and currently applicable capabilities.
+- R: containment, contextual and spatial relationships.
+- W: shared environmental and subsystem state.
+- Q: temporal state, turn clock, scheduled events and relevant ordering.
+- C: persistent actor/interaction and parser context.
+- RNG: pseudorandom generator state needed for deterministic continuation.
+
+This is a proposed research-oriented abstraction, not a historical ZIL data layout. Snapshot completeness also depends on the definition/rule version, the chosen transaction or turn boundary, and any external dependencies. Derived data may be recomputed when that process is deterministic and does not lose meaningful state.
+
+An actor's observation should be an appropriately limited projection of the simulation state. The privileged researcher view and the participant's available observations must remain distinct, so that experimental agents cannot obtain information that the simulated environment should require them to infer.
+
+## Preliminary architecture recommendations
+
+The analysis supports one extensible, architecture-neutral interactive simulation model rather than separate foundational models for each environment. A proposed separation is:
+
+- **World definition:** stable entity identities, initial conditions, semantic properties, vocabulary and behavior definitions.
+- **Entity state:** current conditions, properties, capabilities, lifecycle and containment.
+- **Environmental state:** shared conditions, subsystem data and spatial relationships.
+- **Temporal state:** clock, scheduled events and controlled random state.
+- **Interaction state:** actor-specific command and conversational context.
+- **Simulation behavior:** rules that validate actions, evaluate conditions, perform state transitions and produce events.
+- **Observation interface:** information appropriately accessible to a participant.
+- **Research interface:** privileged instrumentation, snapshots, branching and inspection.
+
+This is consistent with the repository's existing package skeleton: `model`, `world`, `behavior`, `engine`, `parser`, and `data`. These conceptual responsibilities are directional recommendations, not approved package APIs or finalized class designs.
+
+### Composition-oriented OOP versus a full Entity Component System
+
+An Entity Component System (ECS) separates entity identity, data components, and processing systems; systems operate on entities possessing relevant component types. Apache Avro, by contrast, provides schema-based data serialization and is not itself an ECS. Serialization technology may be compatible with ECS-style data, but it does not determine the simulation's architectural pattern.
+
+For this research environment, composition-oriented Java OOP is the current recommendation. It can combine stable entity identity, typed components, encapsulation, and Strategy/State-style behavior delegation without necessarily adopting the full systems-oriented ECS infrastructure. A full ECS remains an option if future requirements justify it. Neither a specific persistence format nor ECS is selected by this examination.
+
+## Integration risks identified early
+
+| Premature assumption | Comparative finding |
+|---|---|
+| Every meaningful entity has a physical location. | Contextual and parser-mediated references also exist. |
+| Removing an entity is equivalent to deleting its identity. | Detachment and subsequent placement are separate from permanent identity retirement. |
+| Object properties are immutable. | Properties and behavior references may change. |
+| Flags are permanent object characteristics. | Flags also express evolving condition, capability and interaction history. |
+| Numeric flag identifiers are semantically portable. | Bit positions differ across compiled games. |
+| Spatial connectivity is fixed. | Movement may be condition- or function-resolved at runtime. |
+| All meaningful state belongs to individual objects. | Global variables and structured mutable tables are significant, especially in Zork III. |
+| Entity snapshots alone provide reproducibility. | Temporal events, persistent interaction context and random state also matter. |
+| A participant's observed world is authoritative world state. | Existence, visibility, accessibility, and discoverability are distinct. |
+
+## Recommended next research activity
+
+Examine the common action-dispatch and behavior execution pipeline before settling on the final model and engine class structure. The analysis should characterize action/context representation, actor and room behavior, pre-action logic, direct and indirect entity behavior, container behavior, generic fallbacks, post-action processing and turn/event advancement, including the distinction between static shared code and compile-time specialization.
+
+## Source references
+
+All references use the project-pinned revisions.
+
+- [Zork I primary compilation unit](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.zil), [game-specific definitions](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil), [behavior module](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil), and [compiler record](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.record).
+- [Zork II definitions](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil), [behavior module](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil), [compiler record](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/zork2.record), and [generated data definitions](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/zork2dat.zap).
+- [Zork III definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [behavior module](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil), [compiler record](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/zork3.record), and [generated data definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/zork3dat.zap).
+- Shared modules at the Zork I pinned baseline: [gglobals.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gglobals.zil), [gparser.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gparser.zil), [gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil), [gmain.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmain.zil), and [gclock.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gclock.zil). See the preceding comparative analysis for qualifications regarding shared-module identity and game-specific conditional compilation.
+
+**Qualification:** The findings are from static analysis of source declarations, direct mutation sites, and compiler/assembly symbol inventories. They do not establish the equivalence of archived source and compiled story files, prove runtime semantics for every property or flag, or exhaustively capture indirect or conditional state changes. The architecture recommendations are proposals for a general simulation engine, not implementation decisions or a behavioral validation result.
