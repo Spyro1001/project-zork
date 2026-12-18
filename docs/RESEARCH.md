@@ -1314,3 +1314,283 @@ All references use the project-pinned historical revisions.
 - Game-specific consumers: [Zork I 1actions.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil), [Zork II 2actions.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil), [Zork III 3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [Zork III 3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
 
 **Qualification:** The common-source comparison and conditional branches were verified through static source inspection. The hypothetical laboratory examples illustrate general concepts and are not historical gameplay transcripts. The original sources were not compiled or executed for this analysis, and identical shared code does not establish identical runtime behavior. The proposed conceptual boundaries and AI research connections are recommendations, not finalized design decisions or formal demonstrations of active inference.
+
+
+---
+
+# Trilogy — Observation and Presentation
+
+**Analysis date:** 2026-12-18  
+**Scope:** Static comparison of the three pinned commercial-trilogy source baselines, focusing on observation, description selection, visibility, accessibility, text output, and relationships with the parser and action lifecycle. Later games, including Beyond Zork and the Enchanter trilogy, are outside the source-comparison scope.
+
+## Comparative finding
+
+The three archived releases share the same fundamental observation and presentation architecture. The comparison examined the active generic modules identified by the respective game entry-point files, rather than assuming that every similarly named archival file participates in compilation.
+
+| Module | Responsibility | Comparative result |
+|---|---|---|
+| `gmain.zil` | Main loop and action lifecycle | Identical source across all three |
+| `gverbs.zil` | Generic observation commands, descriptions, and action feedback | Identical between II and III; selected observation routines also identical in I |
+| `gparser.zil` | Contextual discovery, illumination, and accessibility | Identical between II and III; selected relevant routines shared with I |
+| `gmacros.zil` | Text-output primitives and macros | Shared core output mechanism; files identical between II and III |
+| `gglobals.zil` | Shared environmental entities and responses | Identical between II and III; I differs |
+| Game-specific dungeon definitions | Rooms, objects, description properties, and behavior references | Game-specific |
+| Game-specific action modules | Dynamic descriptions and specialized environmental behavior | Game-specific |
+
+The generic description infrastructure supports compile-time variation by game number. Identical source bodies therefore establish common source architecture, not necessarily identical compiled or runtime behavior.
+
+The generic verbs source identifies itself as belonging to the trilogy, consistent with deliberate consolidation of shared responsibilities. The archived baselines are later historical releases; this observation alone does not establish precisely when each shared mechanism was introduced in the original commercial release history.
+
+## Observation as an interface to the environment
+
+Conceptually, the observed architecture can be decomposed as:
+
+```mermaid
+flowchart TD
+    W["World state and relationships"] --> C["Observer and environmental context"]
+    C --> V["Visibility and illumination"]
+    V --> D["Description selection and dynamic behavior"]
+    D --> O["Participant-visible output"]
+    D -. "Possible state effects" .-> W
+```
+
+This diagram is an analytical abstraction, not a literal representation of module boundaries. In the historical implementation, these responsibilities intersect with parser state, shared globals, behavior routines, and the output mechanism.
+
+A player's observations constitute a selective projection of the simulated environment rather than a complete disclosure of world state. Different underlying states can generate identical observations. Accordingly, an agent may need to gather information across multiple actions to distinguish compatible hypotheses.
+
+## Description properties and dynamic behavior
+
+All three source bases support a shared set of description-related properties.
+
+| Property | Observed role |
+|---|---|
+| `DESC` | Short entity name or identifying description |
+| `LDESC` | Long description |
+| `FDESC` | Initial object description, associated with interaction history |
+| `TEXT` | Examinable or readable content |
+| `DESCFCN` | Object-specific dynamic description routine |
+| `ACTION` | Room or object behavior routine, including description-related callbacks |
+
+Static attributes and computed descriptions coexist. Description routines may inspect environment state, object properties, containment, prior interaction, or specialized conditions. The engine's common description protocols invoke dynamic behavior without requiring separate generic presentation systems for every kind of entity.
+
+This distinction extends the preceding entity-model investigation: persistent entity identity, mutable state, executable behavior, and observer-dependent presentation should be considered separate conceptual concerns.
+
+An original illustrative example is a mechanical clock whose identity remains unchanged while its presentation varies according to its operational condition, accessibility, or concealment. The different descriptions are observations of its state, not distinct entity identities.
+
+## Shared observation routines
+
+The following selected routine bodies were found to be identical across the three pinned sources.
+
+| Routine | Responsibility |
+|---|---|
+| `V-LOOK` | Explicit room observation |
+| `V-FIRST-LOOK` | Automatic observation |
+| `V-EXAMINE` | Detailed object inspection |
+| `V-LOOK-INSIDE` | Inspection of containers or doors |
+| `V-LOOK-ON` | Inspection of surfaces |
+| `V-READ` | Presentation of readable content |
+| `V-INVENTORY` | Inventory presentation |
+| `DESCRIBE-ROOM` | Room description selection and output |
+| `DESCRIBE-OBJECTS` | Description of room contents |
+| `DESCRIBE-OBJECT` | Individual entity description |
+| `PRINT-CONT` | Recursive content presentation |
+| `PRINT-CONTENTS` | Inline enumeration of contents, with potential referent effects |
+| `FIRSTER` | Contextual heading for displayed contents |
+| `SEE-INSIDE?` | Container visibility determination |
+
+Movement, explicit inspection, environmental events, action handlers, and parser responses may all result in participant-visible output. The generic room description routines interact with the room action callback through description-specific invocation contexts, including `M-LOOK` and `M-FLASH`; object-specific descriptions use `M-OBJDESC`. The common movement lifecycle also invokes the applicable entry behavior and automatic observation.
+
+These callbacks illustrate reuse of the broader behavior architecture identified in the action-dispatch investigation.
+
+## Existence, visibility, accessibility, and illumination
+
+The source comparison reinforces the distinction between several related predicates:
+
+- An entity exists.
+- An entity is present in an environmental context.
+- An entity is visible to an observer.
+- An entity may be discovered by the contextual resolver.
+- An entity is physically accessible to the acting participant.
+- A participant remembers or knows about the entity.
+- A particular action involving the entity is feasible.
+
+None should be assumed equivalent to all the others.
+
+| Relevant flag | Observed significance |
+|---|---|
+| `INVISIBLE` | Exclusion from ordinary discovery and presentation |
+| `NDESCBIT` | Suppression from ordinary object descriptions; not equivalent to nonexistence |
+| `TRANSBIT` | Transparency |
+| `OPENBIT` | Open condition, relevant to access and inspection |
+| `ONBIT` | Illumination-related state |
+| `TOUCHBIT` | Prior room observation or prior object interaction, depending on usage |
+| `SURFACEBIT` | Support relationship for objects placed on surfaces |
+| `SEARCHBIT` | Participation in contextual nested-object search |
+
+The shared parser routines `LIT?`, `ACCESSIBLE?`, `SEARCH-LIST`, and `THIS-IT?` demonstrate the close relationship between perception and context-sensitive language resolution. Illumination is not exclusively an intrinsic room attribute: light-producing objects in relevant environmental containment relationships can also affect the result. The illumination routine reuses object-search machinery and temporarily changes contextual globals during its calculation.
+
+The distinction between visual and physical accessibility is especially clear for a closed transparent container: its contents may be visible without being immediately reachable. Conversely, darkness does not necessarily imply that every action with a known entity is physically impossible. The predicates must account for the observer, action, context, and relevant rules.
+
+The original mechanisms do not establish a complete independent perception or epistemic subsystem. Such separation is a research-oriented architectural recommendation.
+
+## Presentation policy and observation history
+
+The generic verbosity routines and associated flags are common across the trilogy.
+
+| Mode | Automatic presentation policy |
+|---|---|
+| Verbose | Requests fuller descriptions on entry |
+| Brief | Primarily presents full room descriptions on initial observation |
+| Superbrief | Suppresses most automatic detail and ordinary room-content listings |
+
+Explicit observation can request greater detail, subject to environmental constraints and specialized behavior. Some compile-time and game-specific exceptions modify the generic description conditions.
+
+This illustrates a distinction between information available to a participant and information automatically disclosed to that participant. Presentation policy can be an experimental variable when studying the role of memory and information acquisition. A comparison must distinguish changes to information selection from changes merely to the representation or formatting of identical information.
+
+## Observation is not always read-only
+
+The historical observation pathway is not universally a pure query of existing physical state.
+
+- The common room description routine can update `TOUCHBIT`, recording prior observation.
+- The common inline contents routine can update the parser's pronoun referent via `THIS-IS-IT`.
+- In Zork II, `WIZARD-QUARTERS-FCN` selects a description using randomness and records its previous selection in `WIZQLAST`.
+- In Zork III, `MRDEW` and `MRCEW` set `GUARDIANS-SEEN` during description callbacks.
+
+These examples establish that description generation may modify observation history, dialogue state, game-specific state, or stochastic state. Consequently, repeated observation need not be idempotent.
+
+A general conceptual representation of a pure observation is:
+
+```text
+O_t = f(S_t, C_t)
+```
+
+A stateful observation action may instead be represented as:
+
+```text
+(S'_t, O_t) = f(S_t, A_t, C_t)
+```
+
+| Symbol | Meaning |
+|---|---|
+| S_t | Relevant state before observation |
+| S'_t | Relevant state after observation |
+| A_t | Observation-producing action |
+| C_t | Observer, information policy, and contextual conditions |
+| O_t | Resulting observation |
+
+Relevant state includes stochastic state where applicable. These expressions are conceptual dependency relationships, not formal definitions of every historical routine.
+
+For a research environment, distinguish an agent-requested observation action from read-only research inspection and from the act of rendering an already-created observation. Repeated rendering or debugging must not inadvertently advance logical time, consume random selections, alter discourse memory, or trigger environmental behavior unless explicitly intended by the experiment.
+
+An explicit observation command may also participate in the turn-based lifecycle; observation should not automatically be assumed to be a free, out-of-band query.
+
+## Text-output abstraction and coupling
+
+The shared `TELL` macro in `gmacros.zil` provides a common interface for producing output from literal strings, object descriptions, numbers, characters, property values, and line breaks. It expands into lower-level printing operations.
+
+This abstracts the emission of text but does not fully isolate presentation from domain behavior. Parser routines, generic action handlers, specialized behavior, and scheduled events may directly emit messages. The main loop also emits contextual diagnostics and handles the lifecycle of participant interaction.
+
+Consequently, text output may convey more than static world observations:
+
+- Action results and rejection reasons.
+- Dynamic descriptions and changes in the environment.
+- Parser clarification and interpretation feedback.
+- Autonomous-event notifications.
+- Inventory, scoring, and diagnostic information.
+- Conversation and interaction prompts.
+
+The historical source architecture distinguishes some output concerns but is not equivalent to a modern, independent observation event model, rendering service, or research telemetry pipeline.
+
+## Trilogy comparison and extensibility
+
+| Capability | Zork I | Zork II | Zork III |
+|---|---|---|---|
+| Shared observation commands and descriptions | Present | Present | Present |
+| Containment-aware listing | Present | Present | Present |
+| Illumination-dependent observation | Present | Present | Present |
+| Distinct visibility and accessibility conditions | Present | Present | Present |
+| Configurable verbosity | Present | Present | Present |
+| Dynamic description callbacks | Present | Present | Present |
+| Observation-dependent state changes | Present | Present | Present |
+| Specialized environmental observation behavior | Present | Present | Present |
+| Game-specific scoring and diagnostic responses | Present | Present | Present |
+
+The meaningful differences are primarily in game-specific content, specialized state-dependent behavior, and conditional variations within generic routines. No fundamentally separate observation or presentation architecture was identified within the scope of the comparison.
+
+## Provisional architectural responsibilities
+
+For an original interactive simulation research framework, consider the following responsibilities:
+
+| Conceptual responsibility | Purpose |
+|---|---|
+| World model | Authoritative entities, state, and relationships |
+| Actor or observer context | Relevant observer identity, location, and capabilities |
+| Perception policy | Information available under environmental and experimental conditions |
+| Observation action | Explicit information acquisition, including any state effects |
+| Observation result | Structured information actually disclosed to the participant |
+| Presentation policy | Selection of automatic detail and disclosure granularity |
+| Renderer | Representation of already-resolved information, such as text or structured data |
+| Research instrumentation | Separate privileged access to ground truth and execution traces |
+
+These are provisional responsibilities, not finalized classes or interfaces. An independent research renderer can present equivalent information in different formats without implicitly granting an agent privileged access to hidden world state. Action outcomes and autonomous notifications should remain distinguishable from full environmental observations where useful.
+
+The architectural significance is the distinction between what exists, what may be perceived, what was actually observed, and how the result is communicated.
+
+## AI research implications
+
+The distinction between authoritative simulated world state and accessible participant observations makes this class of interactive environment partially observable from an agent's perspective.
+
+The observation channel can be regarded as a potentially lossy projection of the relevant environmental state. An agent may use prior evidence, its internal model, and additional information-seeking actions to resolve uncertainty. The agent's action may itself alter the world or observation history.
+
+Potential controlled experimental dimensions include:
+
+- Natural-language versus structured representations of equivalent observations.
+- Restricted versus expanded perceptual information.
+- Automatic disclosure granularity and explicit information-seeking behavior.
+- Observer location and differing capabilities.
+- The use and persistence of observation history.
+- Separation of task-directed actions from actions primarily intended to acquire information.
+
+The perception-action boundary is conceptually related to the research interest in Markov blankets and active inference. The analogy does not demonstrate conditional independence, establish a formal Markov blanket, or imply that the historical source implements free-energy minimization. Any such claim requires a separate formal model and empirical validation.
+
+Preserve the distinction between agent-visible observations and privileged ground-truth records. Otherwise, information leakage through research instrumentation could invalidate an experiment. Observation-side effects, logical time, random-state consumption, and message ordering are relevant to reproducibility.
+
+## Broader design discussion
+
+The shared infrastructure illustrates a useful distinction between engine evolution and content evolution. New environmental behaviors can be introduced using existing composition and extension mechanisms without requiring a separate engine architecture for every content set.
+
+The user and assistant discussed analogous modularity at multiple scales in biology and the relationship to software design patterns. These are illustrative analogies, not empirical biological claims or evidence about the original developers' design intentions. Several familiar patterns suggest useful vocabulary for later architectural exploration:
+
+- Composite for hierarchical composition and containment.
+- Strategy for interchangeable behavior and presentation policies.
+- State for state-dependent behavior.
+- Command for representing executable actions.
+- Chain of Responsibility for ordered handling and dispatch.
+
+These are analytical correspondences rather than assertions that the historical source implements formal GoF patterns or that Project Zork has adopted them. Architectural patterns should be selected after identifying the actual responsibilities and constraints of the problem domain.
+
+## Conclusions and recommended next research activity
+
+1. Observation and presentation mechanisms are substantially shared across the three pinned code bases.
+2. Entity identity, mutable state, behavior, and presentation are distinct conceptual responsibilities.
+3. Existence, visibility, contextual discoverability, accessibility, and action feasibility are not interchangeable.
+4. Observation can be stateful and can affect later interpretation or simulation outcomes.
+5. Verbosity and information-disclosure policy are useful independent research considerations.
+6. Shared output primitives do not establish a fully independent presentation layer.
+7. Observer-specific information and privileged research inspection should remain separate.
+8. The sources support investigating a common general-purpose observation architecture with mechanisms for specialized behavior.
+
+Recommended remaining research: **state persistence and reproducibility**, with particular attention to observation history, contextual language state, scheduled events, stochastic state, and the requirements for deterministic continuation or repeatable experiments.
+
+## Source references
+
+All links refer to the historical source baselines identified in Project Zork's PROVENANCE.md.
+
+- Generic description routines: [Zork I gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil#L1630-L1840), [Zork II gverbs.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gverbs.zil#L1674-L1883), [Zork III gverbs.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gverbs.zil#L1674-L1883).
+- Shared contextual search, illumination, and accessibility: [Zork I gparser.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gparser.zil), [Zork II gparser.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gparser.zil#L1241-L1446), [Zork III gparser.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gparser.zil).
+- Shared output abstraction: [Zork II gmacros.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gmacros.zil#L9-L50).
+- Shared action lifecycle: [Zork II gmain.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gmain.zil).
+- State-dependent observation examples: [Zork II 2actions.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil#L3822-L3836), [Zork III 3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil#L678-L695).
+- Data and description properties: [Zork I 1dungeon.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil), [Zork II 2dungeon.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil), [Zork III 3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil).
+
+**Qualification:** These findings are based on static inspection and direct source-body comparison of selected routines. No story binaries were executed, runtime transcripts compared, or interpreter-level status-bar rendering examined. The architecture diagrams, original examples, pattern analogies, and proposed experimental boundaries are conceptual analysis, not historical gameplay reproductions or approved implementation decisions.
