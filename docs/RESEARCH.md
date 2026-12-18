@@ -815,3 +815,230 @@ All references point to the project-pinned revisions.
 - Zork III: [initialization and definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [behavior module and additional definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
 
 **Qualification:** The findings are from static analysis, Git blob identity comparisons, and counts of direct source occurrences excluding commented-out expressions. Counts can include initialization or conditionally compiled/executed forms, do not exhaustively measure indirect behavior, and are not runtime frequencies or complexity metrics. No binaries were inspected, compiled, or executed. The design-pattern comparisons and architecture implications are research interpretations, not formal conformance proofs or approved implementation decisions.
+
+---
+
+# Trilogy — Temporal Model, Event Scheduling, and Autonomous Entity Behavior
+
+**Analysis date:** 2026-12-17  
+**Scope:** Static comparative examination of the primary ZIL sources at the pinned baselines in [PROVENANCE.md](../PROVENANCE.md), focusing on logical time, temporal behavior coordination, autonomous environmental evolution, and their implications for a general interactive research simulation. Historical alternative modules and compiled story binaries are excluded.
+
+## Comparative source verification
+
+| Component | Zork I versus Zork II | Zork II versus Zork III |
+|---|---|---|
+| `gclock.zil` — scheduler | Byte-identical | Byte-identical |
+| `gmain.zil` — execution orchestration | Byte-identical | Byte-identical |
+| `V-WAIT` — explicit time advancement | Identical | Identical |
+| Event initialization | Game-specific | Game-specific |
+| Autonomous behavior routines | Game-specific | Game-specific |
+| Environmental evolution rules | Game-specific | Game-specific |
+
+The Git blob hashes of the shared scheduler and execution framework are:
+
+- `gclock.zil`: `3bc1f0d6f339be6d5d6bf8d1341131dc32f5b2d8`
+- `gmain.zil`: `965fe1dce3699488ac6f6a1dde37a5082bbfaf9a`
+
+The source evidence supports a common temporal architecture across the trilogy. Variations in environmental dynamics are primarily expressed through game-specific initial conditions, event activation, behavior routines, and localized compile-time specialization, rather than separate temporal engines.
+
+## Logical time and command processing
+
+The historical simulation advances in discrete logical time rather than according to elapsed wall-clock time between external interactions. Ordinary progression is coordinated by the shared command loop, which conditionally invokes the scheduler after command processing.
+
+The following dimensions must be distinguished:
+
+| Dimension | Meaning |
+|---|---|
+| Command count | Number of submitted external commands |
+| Action count | Number of dispatched operations, including subordinate actions |
+| Logical tick count | Number of completed temporal advancement cycles |
+| Move count | The historical game-maintained counter |
+| Event execution count | Number of eligible scheduled callbacks invoked |
+
+These quantities are not interchangeable:
+
+- An unresolved command ordinarily does not advance the clock.
+- Some administrative commands are excluded from ordinary clock advancement.
+- A recognized but unsuccessful action may still consume time.
+- A single command can dispatch multiple subordinate operations.
+- Explicit waiting can advance the temporal engine multiple times, and may stop early according to callback outcomes. The shared clock-suppression mechanism avoids an unintended additional ordinary advancement.
+- Zork III contains a direct increment of `MOVES` outside the scheduler ([3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil#L2735)).
+
+The callback result used by the clock is distinct from the mere fact of callback invocation; it should not be equated with successful action execution, observable output, or the absence of state changes.
+
+**Architectural implication:** A research simulation should explicitly distinguish logical temporal advancement, interaction progress, and any participant-facing counters. A command boundary is not necessarily an action boundary or a clock boundary.
+
+## Shared scheduling mechanism
+
+The historical scheduler maintains registered behaviors together with their enabled status and temporal state.
+
+| Historical identifier | Responsibility |
+|---|---|
+| `C-ENABLED?` | Whether a scheduled behavior is enabled for processing |
+| `C-TICK` | Countdown or temporal scheduling state |
+| `C-RTN` | Reference to executable behavior |
+| `QUEUE` | Establish or modify temporal scheduling state |
+| `INT` | Retrieve or register a behavior |
+| `ENABLE` / `DISABLE` | Modify enabled state |
+| `CLOCKER` | Advance logical time and evaluate eligible callbacks |
+| `CLOCK-WAIT` | Suppress the next clock advancement |
+
+Registration, scheduling, enablement, execution, and deactivation are conceptually distinct. A registered behavior may persist while disabled or dormant, and its future eligibility may be changed without creating a new behavior identity. This parallels the earlier finding that entity identity is independent of its physical presence in the simulated world.
+
+The shared mechanism accommodates one-shot delayed processes, recurring processes, self-rescheduling callbacks, temporary suspension, and later reactivation.
+
+The clock also includes a distinction between ordinary interrupts and demons, associated with parser-success-dependent traversal. No explicit two-argument `INT` registration establishing demon status was identified in the primary calling modules examined across the trilogy. The presence of this facility in the source is not evidence that demons form a separate, actively used autonomous-agent subsystem at runtime.
+
+The original mechanism is a cooperative, sequential temporal dispatcher, rather than concurrent execution or wall-clock scheduling.
+
+## Event ordering and causal semantics
+
+The historical implementation traverses a fixed-size event table in an established order. Callbacks may mutate world state or scheduler state during processing. Consequently, processes eligible during the same tick need not be simultaneous from the perspective of the transition system.
+
+For a general simulation, the following semantics should be made explicit:
+
+- Deterministic ordering among otherwise equally eligible events.
+- The relationship between external actions and scheduled environmental processing.
+- How cancellation, suspension, and rescheduling affect future behavior.
+- How events created or changed during processing become eligible.
+- The boundaries at which state inspection and snapshots are valid.
+
+For example, if an independent power failure and a sensor observation occur within one logical tick, their order may determine whether the observation is available. Identical scheduled events and initial conditions can therefore yield different results if execution ordering differs.
+
+A wall-clock executor or concurrent task system is not inherently appropriate for this problem. Deterministic logical-time scheduling, potentially using an ordered event collection, is a conceptual alternative; no concrete Java data structure or scheduling policy is selected by this analysis.
+
+## Comparative autonomous behavior
+
+| Source metric | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| Direct game-specific `I-` prefixed routine definitions | 16 | 23 | 24 |
+| Direct game-specific `QUEUE` occurrences | 29 | 37 | 59 |
+
+The counts concern the two primary game-specific modules for each title, excluding commented-out scheduling forms. Routine-name counts are a naming-convention proxy, not a count of unique active events. Scheduling occurrences are static source sites and do not establish execution frequency, maximum concurrent event count, or behavioral complexity.
+
+Zork III contains approximately twice as many direct scheduling sites as Zork I, while the number of `I-` prefixed definitions increases by 50 percent. This is consistent with increasing coordination and reuse of temporal processes; it does not independently prove higher runtime activity.
+
+All three source trees exhibit temporal resource consumption, autonomous character behavior, environmental state changes, randomized behavior, interaction-dependent event activation, and event chaining. The generic scheduler does not distinguish these processes according to whether they belong to a character, an object, or the environment. Game-specific routines determine their effects.
+
+## Reactive, autonomous, and lifecycle-driven behavior
+
+Three useful behavior categories emerge from the object, execution, and temporal analyses:
+
+| Category | Trigger |
+|---|---|
+| Reactive behavior | A resolved action or interaction involving an entity |
+| Autonomous behavior | Advancement of logical time and eligibility of a temporal process |
+| Lifecycle-driven behavior | A contextual environmental or interaction lifecycle change |
+
+These categories describe how behavior is invoked, not mutually exclusive entity types. A single entity may exhibit all three.
+
+Autonomy is therefore a behavioral capability rather than necessarily a class in an entity inheritance hierarchy. Environmental conditions, relationships, and non-character objects may also exhibit temporal behavior. This reinforces composition-oriented design and the separation of identity, mutable state, applicable behavior, and behavior invocation established in previous analyses.
+
+## Agent-environment coupling and research implications
+
+The game-specific autonomous processes exhibit several characteristics recognizable in agent-based modeling: persistent identity, internal state, context-sensitive behavior, independent action initiation, stochastic decisions, and environmental modification.
+
+These similarities do not establish that the historical routines implement active inference, a generative model, variational free energy minimization, or expected free energy calculation.
+
+The relevant feature for AI research is that the environment has dynamics independent of the experimental participant. Changes in available observations can result from:
+
+- The participant's own actions.
+- Actions by other entities.
+- Independent environmental processes.
+- Stochastic transitions.
+- Delayed effects of previously initiated processes.
+
+An experimental participant's inferred causal explanation may differ from the privileged causal history of the environment. This provides a richer inference problem than an environment in which every state change is a direct consequence of the participant's most recent action.
+
+## Temporal state decomposition
+
+Two environments with identical currently observable entity states may have different latent temporal states and future trajectories. For example, two otherwise identical laboratory environments may have powered sensors, but only one may have a pending power-loss event.
+
+A conceptual decomposition of complete relevant simulation state is:
+
+```text
+S(t) = (W(t), E(t), I(t), R(t), T(t))
+```
+
+| Component | Responsibility |
+|---|---|
+| W(t) | World and entity state |
+| E(t) | Registered and scheduled event state, including relevant ordering |
+| I(t) | Interaction and contextual state |
+| R(t) | Random-generator state |
+| T(t) | Logical temporal state |
+
+Equivalence of W(t) alone does not imply equivalence of S(t) or of future transition distributions. Omitting relevant latent temporal state may make a representation insufficient for Markovian prediction. Conversely, this decomposition is not itself a proof that the resulting representation is Markovian or supports deterministic continuation.
+
+Pending temporal behavior belongs to the simulation's present state, even before its consequences become observable.
+
+## Provisional architectural responsibilities
+
+The following names describe possible responsibilities for an original general-purpose Java interactive simulation engine. They are not approved class names, interfaces, packages, or implementation decisions.
+
+| Conceptual responsibility | Candidate name |
+|---|---|
+| Logical temporal state | `SimulationClock` |
+| Scheduling and eligibility | `EventScheduler` |
+| Persistent scheduling state | `ScheduledEvent` |
+| Invocation of eligible behaviors | `EventDispatcher` |
+| Autonomous behavior evaluation | `AutonomousBehavior` |
+| Coordination of interactions and temporal progression | `SimulationEngine` |
+| Reproducible stochastic decisions | `RandomSource` |
+| Causal transition instrumentation | `SimulationTrace` |
+
+Distinguish what can happen (behavior), a pending or actual occurrence (event), when it becomes eligible (scheduler), and the conditions and effects of its execution (world state). Ownership of a temporal process need not always be an individual entity; a process may belong to an environmental system or a relationship.
+
+These conceptual boundaries are consistent with the Single Responsibility, Open/Closed, and Dependency Inversion principles discussed in prior research. They do not require any specific historical table representation or concurrency model.
+
+## Instrumentation and reproducibility
+
+A general interactive research environment should be able to distinguish, where appropriate:
+
+- Logical temporal boundary and ordering within it.
+- External command or action that initiated advancement, if any.
+- Temporal process identity and initiating source.
+- Relevant state transitions and random decisions.
+- Changes to scheduled future behavior.
+- Observations actually available to the experimental participant.
+
+Privileged causal inspection should remain distinct from participant-visible information. The resulting trace can support comparisons between an AI participant's inferred causal model and the simulated environment's actual causal history.
+
+Reproducible continuation depends on relevant scheduler state and ordering, complete pertinent world and interaction state, random-generator state, and consistent transition rules. Capturing object state alone is insufficient.
+
+## Integration risks identified early
+
+| Premature assumption | Comparative finding |
+|---|---|
+| One command always equals one clock tick. | Administrative commands and explicit waiting invalidate this assumption. |
+| Move count must equal temporal advancement count. | Zork III directly increments its move counter outside the shared scheduler. |
+| Disabling an event destroys its identity. | Registered scheduling state can persist. |
+| Each scheduled behavior executes only once. | Recurring and self-rescheduling processes exist. |
+| Events within one tick are interchangeable. | Sequential processing can make ordering causally significant. |
+| Autonomous behavior is exclusively an NPC capability. | Environmental processes and objects also participate. |
+| Every invocation produces a participant-visible observation. | Invocation, state mutation, and observation are separate concepts. |
+| Entity snapshots suffice for reproduction. | Pending events, ordering, temporal state, interaction state, and stochastic state matter. |
+
+## Conclusions and recommended next research activity
+
+The trilogy shares a discrete logical-time, sequential event-processing framework. Increased temporal complexity is accommodated through game-specific processes and their coordination without changing the shared clock module.
+
+Time is not merely an attribute of the simulated world; it is a mechanism through which the world evolves. Scheduled future behavior is part of its present state.
+
+Recommended remaining research:
+
+1. Parser and contextual language resolution — the boundary between an external participant's expressed intent and its resolved action representation.
+2. Observation and presentation.
+3. State persistence and reproducibility.
+
+## Source references
+
+All references use the project-pinned revisions.
+
+- Shared scheduler: [Zork I gclock.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gclock.zil), [Zork II gclock.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gclock.zil), [Zork III gclock.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gclock.zil).
+- Shared execution and clock integration: [gmain.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmain.zil), [gmacros.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmacros.zil), [Zork I gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil#L1514), [Zork II gverbs.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gverbs.zil#L1558), [Zork III gverbs.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gverbs.zil#L1558).
+- Zork I: [1dungeon.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil), [1actions.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil).
+- Zork II: [2dungeon.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil), [2actions.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil).
+- Zork III: [3dungeon.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [3actions.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
+
+**Qualification:** These are static comparative source findings and conceptual research interpretations. Counts of direct source sites and routine names are not runtime event counts, and shared code does not guarantee identical execution under different initial conditions or compilation settings. No historical binaries were compiled, inspected, or executed for this analysis. The proposed abstractions and agent-model analogies are research recommendations, not approved implementation decisions or formal demonstrations of active inference.
