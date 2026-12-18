@@ -532,3 +532,286 @@ All references use the project-pinned revisions.
 - Shared modules at the Zork I pinned baseline: [gglobals.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gglobals.zil), [gparser.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gparser.zil), [gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil), [gmain.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmain.zil), and [gclock.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gclock.zil). See the preceding comparative analysis for qualifications regarding shared-module identity and game-specific conditional compilation.
 
 **Qualification:** The findings are from static analysis of source declarations, direct mutation sites, and compiler/assembly symbol inventories. They do not establish the equivalence of archived source and compiled story files, prove runtime semantics for every property or flag, or exhaustively capture indirect or conditional state changes. The architecture recommendations are proposals for a general simulation engine, not implementation decisions or a behavioral validation result.
+
+---
+
+# Trilogy — Action-Dispatch and Behavior Execution Pipeline
+
+**Analysis date:** 2026-12-17  
+**Scope:** Static comparative examination of the primary ZIL sources at the pinned baselines in [PROVENANCE.md](../PROVENANCE.md). This examination covers execution orchestration, action context, behavior selection, lifecycle callbacks, nested actions, and temporal processing. It excludes historical alternative source modules and compiled story binaries.
+
+## Comparative source verification
+
+Fresh Git blob identity checks confirmed the preceding source inventory findings.
+
+| Module | Zork I versus Zork II | Zork II versus Zork III |
+|---|---|---|
+| `gmain.zil` | Identical | Identical |
+| `gclock.zil` | Identical | Identical |
+| `gparser.zil` | Comment/disabled-form differences | Identical |
+| `gsyntax.zil` | Comment/disabled-form differences | Identical |
+| `gverbs.zil` | Comment/disabled-form differences | Identical |
+| `gglobals.zil` | Comment/disabled-form differences | Identical |
+| `gmacros.zil` | Comment/disabled-form differences | Identical |
+
+In particular, the central dispatcher and the scheduler have the following identical blob hashes across all three games:
+
+- `gmain.zil`: `965fe1dce3699488ac6f6a1dde37a5082bbfaf9a`
+- `gclock.zil`: `3bc1f0d6f339be6d5d6bf8d1341131dc32f5b2d8`
+
+The primary sources therefore contain one shared generic execution framework and three sets of specialized world behaviors, not three independent action-dispatch architectures. Compile-time game-number conditionals and different initialized world states prevent source identity alone from proving runtime behavioral identity.
+
+## Common execution framework
+
+Each title's game-specific `GO` routine establishes the initial world and actor context, initializes relevant scheduled events, and transfers control to the shared `MAIN-LOOP`. The generic framework coordinates several conceptual phases:
+
+- Input, grammatical recognition, and contextual object resolution.
+- Action dispatch and behavior selection.
+- Execution of generic or specialized behavior.
+- Conditional post-command processing.
+- Conditional advancement of simulation time and execution of scheduled environmental behavior.
+- Continuation of interaction using the updated state and context.
+
+These are conceptual responsibilities rather than isolated, mandatory sequential stages. Actions may delegate to other actions, perform implicit operations, interrupt normal control flow, or advance simulation time explicitly. In particular, the historical parser and observation/description routines are not necessarily free of simulation side effects.
+
+## Action and interaction context
+
+| Historical identifier | Semantic responsibility |
+|---|---|
+| `PRSA` | Resolved action identifier |
+| `PRSO` | Direct object or, for a directional movement, direction |
+| `PRSI` | Indirect object |
+| `WINNER` | Actor currently performing the action |
+| `PLAYER` | Player-controlled actor |
+| `HERE` | Current room context |
+| `P-IT-OBJECT` | Previously referenced entity |
+| `P-SYNTAX` | Matched grammatical structure |
+
+The distinction between `PLAYER` and `WINNER` demonstrates that an action belongs to an acting entity, not necessarily to the player-controlled entity. The originator of a request, its executor, and the entities affected by it can differ.
+
+The parser also maintains contextual resolution state, including previous commands, pronoun references, and incomplete or ambiguous input. Some of this state survives a command boundary. This reinforces the earlier distinction between world state, interaction state, and transient execution context.
+
+## Contextual behavior selection
+
+The central `PERFORM` routine in `gmain.zil` implements an ordered series of contextual behavior handlers. Its behavior-selection responsibilities include actor-specific behavior, location-specific behavior, action-specific preliminary processing, indirect-object behavior, container-mediated behavior, direct-object behavior, and generic verb behavior.
+
+Handlers generally short-circuit when an action has been handled. Unavailable references and directional movement receive special treatment. Location-related callbacks can target the actor's immediate containment location rather than necessarily the enclosing room.
+
+Architecturally, the mechanism is analogous to a Chain of Responsibility combined with contextual polymorphism. Behavior depends not only on the receiving entity's attributes but also on the other participants in an interaction, their relationships, and environmental conditions.
+
+### Handling outcome versus action outcome
+
+The shared source distinguishes three control-flow outcomes:
+
+| Source constant | Value | Meaning |
+|---|---:|---|
+| `M-NOT-HANDLED` | False | Behavior has not handled the action; other applicable handling may be considered. |
+| `M-HANDLED` | 1 | Behavior has handled the action. |
+| `M-FATAL` | 2 | Interrupt normal action or command processing. |
+
+A handled action is not necessarily a successful action. A refusal can itself be the appropriate handled response. Similarly, the fatal result is a dispatch/control-flow outcome, not necessarily an application error, an entity's death, a transaction rollback, or a guarantee that time does not advance.
+
+For research instrumentation, distinguish:
+
+- Whether a request was understood and an action resolved.
+- Whether a behavior handled the action.
+- Whether the intended effect succeeded, failed, or was partially achieved.
+- Whether simulation state changed.
+- Whether simulation time advanced.
+- What information the actor received.
+
+These are separate semantic dimensions, and the historical return values do not directly encode all of them.
+
+## Entity behavior binding
+
+The shared object model supports properties referring to executable behavior, in addition to descriptive and numerical values.
+
+| Property | Responsibility |
+|---|---|
+| `ACTION` | Context-sensitive entity behavior |
+| `CONTFCN` | Container-mediated behavior |
+| `DESCFCN` | Dynamic entity-description behavior |
+
+Comparative source declaration counts:
+
+| Declaration | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| `ACTION` | 124 | 149 | 167 |
+| `CONTFCN` | 0 | 1 | 0 |
+| `DESCFCN` | 1 | 1 | 6 |
+
+These are direct declaration occurrences in the two primary game-specific source modules per title, excluding commented-out forms. They are not counts of unique behavior routines or their runtime invocations, and do not include the generic modules.
+
+Zork III has approximately 35% more game-specific `ACTION` declarations than Zork I despite having fewer total entities. This is evidence of greater use of explicit behavior bindings, not independently a measure of behavioral complexity.
+
+Direct property writes in Zork I and Zork II can change or remove behavior bindings during execution. No direct game-specific `ACTION` property reassignment was identified in Zork III; this does not establish that its effective behaviors cannot change dynamically.
+
+**Architectural implication:** An entity can retain its identity while the behaviors it exhibits change. Stable identity, definition, mutable state, and applicable behavior should be distinguished. This supports composition-oriented OOP and state-dependent behavior delegation rather than a rigid classification of an entity solely by its initial behavior.
+
+## Lifecycle and contextual messages
+
+The generic framework defines messages used to distinguish interaction and lifecycle contexts when invoking behavior routines:
+
+| Message | Context |
+|---|---|
+| `M-OBJECT` | Ordinary entity interaction (false/default message value) |
+| `M-BEG` | Beginning of action processing |
+| `M-END` | End of command processing |
+| `M-ENTER` | Location entry |
+| `M-LOOK` | Location description |
+| `M-FLASH` | Abbreviated location description |
+| `M-OBJDESC` | Object description |
+
+All three games share the message definitions and use the general mechanism of contextual callbacks. Not every message is explicitly referenced by every title's game-specific source.
+
+This demonstrates that entity behavior is not limited to responding to explicit player commands. Environmental and interaction lifecycle contexts can also invoke behavior. Additionally, description generation may update interaction history or trigger executable behavior; it is not guaranteed to be a read-only projection.
+
+**Research implication:** Distinguish an experimental participant's interaction with its environment from privileged research inspection. The latter should not inadvertently mutate or expose state in a way that affects the experiment.
+
+## Nested actions and implicit operations
+
+| Metric | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| Direct game-specific `PERFORM` call occurrences | 8 | 11 | 11 |
+
+These counts exclude commented forms and calls in the generic modules, which contain additional examples of action delegation.
+
+The generic dispatcher ordinarily preserves and restores the enclosing action identifier and direct/indirect object variables around a nested invocation. This is not a restoration of all interaction or world state. Effects of the subordinate action can persist.
+
+The parser can also invoke an implicit acquisition operation while resolving required arguments. Therefore, state-changing operations are not confined to the main explicit action-dispatch phase.
+
+A single submitted command is not necessarily a single state transition. Conceptually distinguish a command cycle, an atomic or composite action execution, subordinate actions, individual state transitions, and simulation ticks. For reproducible experiments, the chosen inspection or snapshot boundary must be well-defined.
+
+## Simulation time and autonomous behavior
+
+The byte-identical `gclock.zil` module provides logical turn-based time, delayed and recurring callbacks, event enablement/disablement, clock suppression, and a move counter. The main loop conditionally invokes the clock; some operations can invoke it directly.
+
+| Metric | Zork I | Zork II | Zork III |
+|---|---:|---:|---:|
+| Direct game-specific `QUEUE` occurrences | 29 | 37 | 59 |
+
+These are source occurrences in each title's two primary game-specific modules, excluding commented forms, not distinct events or runtime execution frequencies.
+
+Zork III has roughly twice as many scheduling sites as Zork I. Alongside its greater use of game-specific global state and function-resolved spatial transitions, this shows that object count alone does not characterize environmental dynamics.
+
+Some command cycles do not advance the clock. Others may advance simulation time multiple times within one command. Scheduling and time advancement are therefore not synonymous with completing an action.
+
+**Architectural implication:** Treat simulation time, scheduler state, and autonomous environmental processes as first-class aspects of the simulated world. Do not assume the environment changes only through the actions of an external participant.
+
+## Comparative specialization
+
+| Area | Comparative finding |
+|---|---|
+| Central dispatcher | Same active generic execution mechanism |
+| Behavior return protocol | Shared |
+| Lifecycle messages | Shared |
+| Event scheduler | Byte-identical |
+| Explicit behavior bindings | Different declaration counts and game-specific routines |
+| Runtime behavior reassignment | Direct examples in Zork I and II |
+| Grammar and contextual resolution | Localized compile-time specializations |
+| Movement, acquisition, actor conditions, description and scoring | Localized specializations in shared and game-specific code |
+| Event initialization | Different game-specific initialization; the shared main loop also contains a Zork III-specific initialization conditional |
+| Dynamic spatial transitions | More extensively used in Zork III, as established in the preceding object-model analysis |
+
+The differences do not imply different foundational dispatch contracts. They demonstrate the need to accommodate different policies, behaviors, and environmental conditions within a common conceptual framework.
+
+The primary source includes a diagnostic variant of the dispatcher that can report contextual handling and return outcomes. This is further evidence that tracing behavior selection was already an architectural concern. The existence of this diagnostic source does not establish which diagnostic features were available in the archived production binaries.
+
+## Modern design-pattern and SOLID analogies
+
+The original code exhibits concepts recognizable from later software engineering terminology.
+
+| Historical mechanism | Modern architectural analogy |
+|---|---|
+| Resolved action representation | Command pattern |
+| Ordered contextual handling | Chain of Responsibility |
+| Entity behavior references | Strategy pattern |
+| State-dependent behavior | State pattern |
+| Contextual lifecycle callbacks | Observer or lifecycle hooks |
+| Generic execution orchestration | Template Method |
+| Delayed and recurring behavior | Event scheduler |
+| Contextual behavior selection | Composition and delegation |
+
+These are analytical analogies, not claims that the authors used the later terminology or implemented the formal patterns precisely.
+
+The historical architecture also exhibits characteristics associated with SOLID:
+
+- **Single Responsibility:** distinct generic modules address parsing, grammar, scheduling, execution orchestration, and default behaviors, although their historical responsibilities are not completely isolated.
+- **Open/Closed:** game-specific behavior can extend or intercept generic functionality through behavior references; compile-time specialization also shows that this separation is imperfect.
+- **Liskov Substitution:** entities participate in common contextual interaction mechanisms, but substitutability in the formal sense requires a semantic contract and cannot be inferred solely from this structural similarity.
+- **Interface Segregation:** optional behavior properties allow different entities to expose relevant behavior capabilities, though there is no formal interface type system enforcing the principle here.
+- **Dependency Inversion:** generic dispatch accesses contextual behavior via references rather than having to know every specialized routine directly; other parts of the generic source still depend on game-specific identifiers.
+
+A broader research observation from the architectural discussion is that these later formalized software principles may express domain-specific responses to more fundamental pressures of managing complexity, coordinating dependencies, establishing boundaries, and accommodating change. Similar organizational patterns appear in biology, such as cellular specialization and selective signaling. These are conceptual analogies, not assertions that biological systems literally implement SOLID or that the patterns are mathematically equivalent to a Markov blanket.
+
+## Research implications: state transitions and observations
+
+The previous analysis concerned the decomposition and representation of simulation state. This analysis concerns how that state evolves.
+
+A conceptual transition relation for a general interactive research simulation is:
+
+```text
+(S(t+1), O(t)) = F(S(t), A(t))
+```
+
+- S(t): complete relevant simulation state, including environmental, temporal, interaction and random-generator state as described previously.
+- A(t): the resolved action or external input, including the possibility of autonomous simulation advancement.
+- F: the applicable transition rules, including environmental and autonomous processes.
+- S(t+1): resulting state at the chosen transition boundary.
+- O(t): observations available to the relevant participant.
+
+This is a proposed research abstraction, not a historical implementation or a claim that the original games execute atomic deterministic transitions. Deterministic continuation depends on capturing the relevant state, event ordering, rule versions, and any external influences. Different transitions may occur within a single command or tick.
+
+In the context of AI and Free Energy Principle research, a participant's inferred explanation of an environmental change may differ from the simulation's actual causal history. A research interface that distinguishes privileged state and causal instrumentation from participant-visible observations would help make that distinction experimentally accessible.
+
+### Instrumentation as a first-class concern
+
+A research simulation should be able to distinguish and inspect, as appropriate:
+
+- An actor's expressed intent and its resolved meaning.
+- The participants and environmental context involved in an interaction.
+- Which rules or behaviors contributed to the result.
+- The state changes and autonomous events that occurred.
+- The passage of simulation time.
+- The observations available to the experimental participant, separately from privileged research inspection.
+
+These are desired capabilities for a general research engine, not finalized APIs or implementation decisions.
+
+## Integration risks identified early
+
+| Premature assumption | Comparative finding |
+|---|---|
+| One player always performs every action. | The acting entity and player-controlled entity are distinct concepts. |
+| A handled action always succeeds. | A refusal can be a handled result. |
+| Action failure necessarily prevents the passage of time. | Dispatch outcomes and clock advancement are separate. |
+| Entity behavior is fixed by its identity. | Behavior references can change without changing entity identity. |
+| One command always corresponds to one action and one tick. | Delegation, implicit operations, and explicit clock advancement occur. |
+| Parsing and observation are always read-only. | The original source permits state changes during these processes. |
+| The environment changes only in response to participant commands. | Scheduled and autonomous processes also affect environmental state. |
+| Shared source guarantees identical behavior. | Game-number specialization, behavior bindings, and initial conditions vary. |
+
+## Conclusions and recommended next research activity
+
+The static evidence supports one common action execution framework across the trilogy. Compositional behavior, contextual rules, explicit interaction context, and autonomous environmental processing are important concepts for a general interactive research simulation. No specific implementation pattern has been selected by this analysis.
+
+Recommended sequence of remaining research:
+
+1. Temporal model, event scheduling, and autonomous entity behavior.
+2. Parser and contextual language resolution.
+3. Observation and presentation.
+4. State persistence and reproducibility.
+
+The temporal model is the next recommended subject because it clarifies the distinction between external action processing and the independent evolution of a simulated environment.
+
+## Source references
+
+All references point to the project-pinned revisions.
+
+- Shared execution framework: [Zork I gmain.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gmain.zil), [Zork II gmain.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gmain.zil), [Zork III gmain.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gmain.zil).
+- Shared logical clock: [Zork I gclock.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gclock.zil), [Zork II gclock.zil](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/gclock.zil), [Zork III gclock.zil](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/gclock.zil).
+- Representative shared parser, syntax, and verb implementations: [gparser.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gparser.zil), [gsyntax.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gsyntax.zil), [gverbs.zil](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/gverbs.zil).
+- Zork I: [initialization and definitions](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1dungeon.zil), [behavior module](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/1actions.zil).
+- Zork II: [initialization and definitions](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2dungeon.zil), [behavior module](https://github.com/historicalsource/zork2/blob/3da9661098809788a99cef00f00c865c6c204f96/2actions.zil).
+- Zork III: [initialization and definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3dungeon.zil), [behavior module and additional definitions](https://github.com/historicalsource/zork3/blob/3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8/3actions.zil).
+
+**Qualification:** The findings are from static analysis, Git blob identity comparisons, and counts of direct source occurrences excluding commented-out expressions. Counts can include initialization or conditionally compiled/executed forms, do not exhaustively measure indirect behavior, and are not runtime frequencies or complexity metrics. No binaries were inspected, compiled, or executed. The design-pattern comparisons and architecture implications are research interpretations, not formal conformance proofs or approved implementation decisions.
