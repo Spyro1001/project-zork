@@ -1,45 +1,40 @@
-## STORY-XXX — Story title
-
-**Parent feature:** F-XXX
+## F-XXX-SXX — Story title
 
 **Status:** Not started
-
-**Priority:** TBD
-
-**Dependencies:** None identified
+**Dependencies:** None
 
 ### Description
 
-What capability is being implemented and why it is necessary.
+A concise description of the capability being implemented,
+its purpose, and its relationship to the feature.
 
 ### Requirements
 
-- Specific functional requirements.
-- Applicable non-functional requirements.
-- Relevant architectural constraints.
+- **R01** — The system shall ...
+- **R02** — The system shall ...
 
-### Implementation tasks
+### Acceptance Criteria
 
-- [ ] TASK-XXX — First implementation task.
-- [ ] TASK-XXX — Second implementation task.
-- [ ] TASK-XXX — Unit testing.
-- [ ] TASK-XXX — Integration testing.
-- [ ] TASK-XXX — Documentation.
+- [ ] **AC01** — Given ..., when ..., then ...
+- [ ] **AC02** — Given ..., when ..., then ...
 
-### Acceptance criteria
+### Out of Scope
 
-- Observable, measurable completion criteria.
-- Expected behavior and edge cases.
-- Required test results.
+- Related capabilities explicitly excluded from this story.
 
-### Source references
+### References
 
-Original source files, routines, documentation, or research references.
+- Original source files and routines.
+- Relevant architecture sections.
+- Applicable architectural decision records.
+- Related stories or research findings.
 
-### Architectural decisions
+### Implementation Notes
 
-Associated ADR identifiers.
+Optional implementation considerations, technical constraints,
+or tasks identified during refinement.
 
-### Completion notes
+### Completion Notes
 
-Implementation observations, deviations, unresolved issues, and lessons learned.
+Optional observations, deviations, unresolved issues,
+and lessons learned.
