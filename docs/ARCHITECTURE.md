@@ -10,6 +10,16 @@ This section defines the guiding principles for architectural decisions througho
 
 Architectural decisions shall follow SOLID principles, with particular emphasis on the Single Responsibility Principle and Interface Segregation Principle. The engine shall support distinct interaction boundaries for human players, AI agents and research interfaces without coupling simulation execution to any particular consumer, transport mechanism or user interface.
 
+### Locality of Change and Composable Worlds
+
+> Stable execution mechanisms shall be separated from volatile domain policies. New compatible content, behaviors, regions, and experimental configurations shall be introducible through well-defined extension points without requiring unrelated engine modifications.
+
+The Open/Closed Principle is a practical requirement for the research platform, not a prohibition against all future engine changes. Favor composition, explicit contracts, and data-driven relationships over scattering knowledge of particular entities, locations, or rules across reusable execution machinery. Conditional logic is appropriate inside the responsibility that owns the condition; the engine must not accumulate world-specific branches.
+
+Design abstractions around demonstrated or reasonably anticipated dimensions of variation. Avoid speculative generality, premature DSLs, and indirection without a clear consumer. Refactor deliberately when new mechanics or implementation evidence reveal insufficient abstractions.
+
+World extensibility, including substantial additions to topology and runtime changes to the environment, is a fundamental capability of the simulator. Section 4 establishes the corresponding architectural acceptance expectations.
+
 ### Research and Instrumentation Drivers
 
 - **Observability:** Meaningful simulation transitions must be inspectable.
@@ -691,3 +701,407 @@ The implementation of observation and parser extension contracts, policy substit
 
 **Status:** Content responsibility boundary established at the architectural level. Concrete abstractions, simulation-instance ownership, loading contracts, and implementation choices remain subject to further architectural and technical design.
 
+### 3. Simulation Instance Responsibilities
+
+**Decision:** A simulation instance is an independently identifiable, isolated realization of a selected world definition, initialized and executed by the simulation engine according to explicit configuration and execution policies. The engine owns the mechanisms for managing runtime state; each instance is the logical owner of its own mutable simulation state and execution context.
+
+A simulation instance is an architectural ownership and causal boundary, not necessarily a single Java object, service, process, thread, or persistence record. Everything capable of influencing future simulation behavior must be either represented within that boundary or supplied through an explicit, controlled dependency.
+
+#### 3.1. Instance composition and ownership
+
+```mermaid
+flowchart TD
+    E["Reusable engine mechanics"] --> S["Simulation instance"]
+    C["Versioned content definitions"] --> S
+    P["Instance configuration and policies"] --> S
+    subgraph I["Instance-owned responsibilities"]
+        S --> ID["Identity and provenance"]
+        S --> W["World state"]
+        S --> T["Temporal state"]
+        S --> R["Randomness state"]
+        S --> X["Interaction and execution context"]
+        S --> O["Observation context"]
+        S --> L["Lifecycle state"]
+        W --> EN["Entities and properties"]
+        W --> RL["Relationships and topology"]
+        W --> A["Actor state"]
+        T --> Q["Scheduled events"]
+    end
+    S -.-> H["History and instrumentation"]
+    S -.-> PS["Persistence services"]
+    CT["External controllers"] --> S
+    S --> CT
+```
+
+Solid relationships within the instance boundary indicate logical ownership. Other relationships indicate initialization, execution dependencies, or external interaction; the diagram does not prescribe physical containment or Java type structure.
+
+The content definition establishes initial conditions and provides domain-specific semantics. The instance owns the evolving realization of those conditions. Shared immutable definitions and stateless execution mechanisms may support many instances without sharing mutable session state.
+
+#### 3.2. Instance identity, configuration, and provenance
+
+| Component | Responsibility |
+| --- | --- |
+| Instance identity | Stable identifier distinguishing one simulation from another. |
+| Content identity and version | Identify the selected content and all applicable extensions or variations. |
+| Engine identity and version | Identify the execution semantics used by the instance. |
+| Initial configuration | Record initial conditions, selected features, and simulation-affecting policies. |
+| Randomness configuration | Identify the initial seed or other controlled random-input configuration. |
+| Creation metadata | Identify real-world creation and relevant provenance without implicitly affecting logical time. |
+| Origin and lineage | Where applicable, identify a parent instance and the checkpoint from which a continuation was created. |
+
+The initial configuration and effective versions must be sufficiently precise to establish equivalent experimental conditions. Simulation identity is distinct from entity identity, content identity, and experiment identity. Metadata such as wall-clock creation time need not participate in deterministic world transitions.
+
+Lineage is particularly useful for future counterfactual experiments. Independent continuations from a common checkpoint may receive different actions or controlled policies. Such continuations require independent state and randomness, including any mutable state captured by content behavior.
+
+#### 3.3. World and actor state
+
+World state represents the authoritative condition of the environment at a logical point in time.
+
+| Component | Examples |
+| --- | --- |
+| Entity registry and identity | Locations, objects, actors, mechanisms, dynamically created entities. |
+| Properties and conditions | Attributes, capacities, resources, flags, and effects. |
+| Spatial relationships | Current locations, directed connections, conditional passages. |
+| Containment and possession | Containers, inventories, ownership, and entity locations. |
+| Environmental state | Illumination, hazards, global variables, and environmental processes. |
+| Entity lifecycle | Presence, activation, removal, destruction, and possible return. |
+| Content-specific state | Puzzle conditions, progression, domain-specific variables and behavior state. |
+| Actor state | Physical condition, capabilities, inventory, status, progress, and applicable behavioral state. |
+
+Actor state is a specialization or projection of world state, not a competing source of truth. For example, inventory and location must not be independently maintained in conflicting actor and spatial representations. Removal from the world is not necessarily deletion of identity.
+
+Distinguish the simulated actor from the controller that selects its actions. Human interaction, scripted tests, content-defined autonomous behavior, and external AI controllers may select actions through applicable execution contracts. Simulation-affecting controller associations and in-world behavior state must be accounted for by the instance. External controller implementations and their subjective cognitive state remain outside it unless their state is explicitly part of a simulated entity's behavior.
+
+```mermaid
+flowchart LR
+    H["Human controller"] --> A["Action interface"]
+    T["Scripted controller"] --> A
+    AI["AI controller"] --> A
+    A --> E["Engine execution"]
+    E --> W["Actor and world state"]
+    W --> O["Restricted observations"]
+    O --> H
+    O --> T
+    O --> AI
+```
+
+#### 3.4. Temporal and randomness state
+
+The engine defines temporal and randomness mechanisms; each instance owns their simulation-affecting state.
+
+- Logical turn count and simulation clock, where applicable.
+- Scheduled events, pending timers, cancellation status, recurring behavior, and ordering of events due at the same logical time.
+- Temporal policy and any additional state required to determine whether an action advances time.
+- Randomness provider identity, initial seed or other configuration, and current generator state or sufficient information to reconstruct it.
+- Any additional deterministic ordering, sequence counters, or generated identifiers that can influence future transitions.
+
+Turn count, simulation time, wall-clock time, and computational execution time are distinct concepts. Under turn-driven policies, the time spent by an external controller deciding its next action must not implicitly advance the world. A future real-time policy would make different temporal assumptions explicitly.
+
+An initial random seed alone is not generally enough to continue a simulation from an arbitrary checkpoint; current random state must be captured or reconstructable. Shared global clocks, shared mutable schedulers, arbitrary wall-clock calls, and uncontrolled randomness must not introduce cross-instance dependencies. Independent random streams for distinct processes are a candidate experimental capability, not a Phase 1 requirement.
+
+#### 3.5. Interaction, execution, and observation context
+
+Not every simulation-affecting state variable describes a physical entity.
+
+| Context | Examples |
+| --- | --- |
+| Language and interaction context | Pronoun resolution, pending disambiguation, previous command, ongoing interaction. |
+| Execution context | Pending actions, applicable participants, continuations, and state needed to resume supported interrupted operations. |
+| Observation context | Visited locations, discovered information, perceptual conditions, presentation history when it affects subsequent observations. |
+| Information exposure | Information actually delivered to an actor, when recorded for research or needed for future behavior. |
+
+Interaction context belongs to the appropriate actor or interaction session, not a process-wide singleton. When a parser is supplied as an optional interaction subsystem, its causally relevant continuation context must still be capturable or explicitly supplied for equivalent continuation. Structured action consumers need not instantiate parser state.
+
+A passive observation must not mutate the world or consume time or simulation randomness. If an action changes discovery state or the rules governing subsequent descriptions, that change is an explicit transition, not a hidden side effect of passive inspection. Merely storing diagnostic observations does not require retaining the entire history in the instance.
+
+Three distinct information domains must be maintained:
+
+| Information domain | Ownership |
+| --- | --- |
+| Objective environment state | Simulation instance. |
+| Observer-relative observations and simulation-side exposure context | Simulation observation subsystem, associated with the instance. |
+| Subjective belief, memory, inferred topology, and decision model of an external agent | Agent or controller; not authoritative simulation state. |
+
+An observation being available or delivered does not imply that an agent correctly understands, remembers, or incorporates it. Privileged research access remains distinct from the agent-facing information boundary.
+
+#### 3.6. Lifecycle and execution integrity
+
+A simulation has a lifecycle distinct from the lifecycle of any individual actor. The following refines the illustrative lifecycle in Section 1.2.J without committing to a concrete state-machine implementation.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> Initializing
+    Initializing --> Ready
+    Initializing --> Faulted: Initialization failure
+    Ready --> Executing: Accepted step
+    Executing --> Ready: Step completed
+    Ready --> Paused: Suspend
+    Paused --> Ready: Resume
+    Executing --> Completed: Completion condition
+    Executing --> Faulted: Unrecoverable failure
+    Ready --> Terminated: End instance
+    Paused --> Terminated: End instance
+    Completed --> Terminated
+    Faulted --> Terminated
+    Terminated --> [*]
+```
+
+| State | Meaning |
+| --- | --- |
+| Created | Identity and configuration established. |
+| Initializing | Initial world and applicable execution state are being constructed and validated. |
+| Ready | Able to accept the next execution step. |
+| Executing | Processing a step within the authoritative execution boundary. |
+| Paused | Advancement intentionally suspended. |
+| Completed | Configured domain completion conditions have been satisfied. |
+| Faulted | An unrecoverable failure prevents ordinary continuation. |
+| Terminated | Execution of this instance has permanently ended. |
+
+Saving is an operation, not a lifecycle state. Domain-level actor death, game progression, and instance termination are separate concepts. Reset, restore, failure recovery, and cancellation semantics require further technical design.
+
+A simulation step must have a defined integrity boundary. Failed actions, domain rejections, unexpected exceptions, and partial execution must have explicit semantics. State capture should initially occur at well-defined stable boundaries; supporting arbitrary mid-step checkpoints requires additional continuation state and is not assumed.
+
+#### 3.7. State, snapshots, checkpoints, and execution history
+
+A simulation instance is an operational realization; simulation state describes its condition. A snapshot captures that state at a defined boundary. A checkpoint is a snapshot together with the information necessary to support valid restoration or continuation.
+
+```mermaid
+flowchart LR
+    S0["State at t0"] --> S1["State at t1"]
+    S1 --> S2["State at t2"]
+    S2 --> S3["State at t3"]
+    S2 --> CP["Checkpoint"]
+    CP --> A["Independent continuation A"]
+    CP --> B["Independent continuation B"]
+```
+
+Captured state must represent all causally relevant information in Sections 3.2 through 3.6 and identify the versions and policies required to interpret it. Mutable runtime references, callbacks, and implementation resources are not themselves necessarily serializable; their simulation-affecting semantics must be represented through a suitable capture and reconstruction contract.
+
+Execution history can associate submitted actions, resolved actions, state transitions, event executions, observations, random decisions, checkpoint references, experimental metadata, and diagnostics with an instance. It need not be retained entirely in memory or be owned by a single object. History recording, storage, visualization, and metrics may be independent consumers of emitted execution information.
+
+```mermaid
+flowchart TD
+    S["Simulation step"] --> E["Execution outcomes and events"]
+    E --> H["History recorder"]
+    E --> I["Privileged research instrumentation"]
+    E --> D["Diagnostics"]
+    H --> P["Persistence"]
+    I --> V["Research UI and analysis"]
+```
+
+Recorders and passive instrumenters must not change the execution order, simulation clock, random stream, or domain semantics. A complete history is not a substitute for a complete checkpoint unless a specified replay strategy can reconstruct the necessary state with all relevant inputs and versions controlled.
+
+#### 3.8. Mathematical execution model
+
+The general transition model introduced in Sections 1 and 2 can be refined to include observable results:
+
+$$
+(S_{t+1}, O_{t+1}, E_{t+1}) = T_{C,P}(S_t,A_t)
+$$
+
+$S_t$ is the complete relevant simulation state, including controlled randomness state; $A_t$ is the next action, input, or advancement request; $C$ identifies the selected content; $P$ identifies the execution policies; $O_{t+1}$ represents action-associated observations; and $E_{t+1}$ represents emitted execution events. Any remaining simulation-affecting external input must be explicit and controlled.
+
+This is a general state-transition system, not a requirement to implement the world as a conventional deterministic finite automaton. Individual lifecycles, entities, and behaviors may be modeled as interacting finite or extended finite-state machines. The complete state space is constrained by its structural invariants and reachable combinations, rather than being an unconstrained Cartesian product of every property.
+
+For a guarded domain transition, let $G$ be a predicate and $U$ a state update. The simplified transition for a rejected operation with no state effect is:
+
+$$
+T(s,a)=
+\begin{cases}
+U(s,a) & \text{if } G(s,a)\\
+s & \text{otherwise}
+\end{cases}
+$$
+
+This example distinguishes a predicate that evaluates eligibility from the operation that changes state. Real rejection rules may themselves produce observations or additional valid transitions, including time consumption where specified by the content. Predicates, transition functions, composition, and explicit ordering provide candidate ways to localize domain behavior; they do not mandate a particular implementation pattern.
+
+Mealy-style action responses depend on current state and input; Moore-style state projections depend on the relevant state alone. Conceptually distinguish state evolution, action-associated output, and passive observation:
+
+| Responsibility | Conceptual function |
+| --- | --- |
+| Transition | $T:S \times A \to S$ |
+| Action response | $R:S \times A \to O$ |
+| Passive observation | $\Omega:S \times I \to O$, where $I$ identifies observer and applicable observation context. |
+
+Transition and action response may be computed together within one authoritative execution to avoid repeating behavior or consuming randomness twice. Passive observations, such as a current-state map projection, must not execute an action. A user-facing look command is not necessarily a passive query; its semantics are determined by content.
+
+Equivalent complete state, applicable definitions, policies, and inputs must produce equivalent transition semantics. The same contract can be implemented through mutable objects, immutable values, procedural operations, functional composition, OOP, or a hybrid. This is a mathematical abstraction for reasoning about correctness and reproducibility, not a commitment to a pure-functional engine.
+
+#### 3.9. Isolation and external boundaries
+
+**Requirement:** Two instances may execute against the same engine mechanisms and immutable content without unintended influence on one another, whether their steps are interleaved sequentially or executed concurrently where supported.
+
+Each instance must have independent mutable world state, logical time, scheduled events, randomness, interaction context, and applicable behavior and observation state. Any shared caches or infrastructure must preserve instance semantics. Threading and synchronization strategy remain implementation decisions.
+
+The instance identifies or interacts with, but does not intrinsically own, engine code, shared immutable definitions, UI and transport implementations, database and network connections, experiment orchestration, external AI models, analytics, or the external agent's subjective cognitive state.
+
+```mermaid
+flowchart TD
+    X["Research experiment"] --> S["Simulation instance"]
+    X --> A["Agent instance"]
+    X --> P["Experimental protocol"]
+    X --> R["Results and metrics"]
+    S -->|Permitted observations| A
+    A -->|Actions| S
+    S -.-> R
+    A -.-> R
+```
+
+Reproducing an entire experiment may require capturing the external agent's internal state, experiment protocol, and other external inputs in addition to the simulation checkpoint. This belongs to a higher-level experimental abstraction. Privileged research instrumentation must not leak objective state into the agent's normal decision-making interface.
+
+#### 3.10. Phasing and architectural fitness checks
+
+| Capability | Phase 1 boundary | Future research capability |
+| --- | --- | --- |
+| Identity, versions and configuration | Establish instance identity and controlled conditions | Extended experiment provenance and lineage |
+| World, actor, temporal and randomness state | Independent, reproducible state | Larger populations and alternative policies |
+| Interaction and observation state | Required where relevant to selected consumers | Multiple independent interaction contexts and richer observations |
+| Lifecycle | Initialization, step execution, and supported completion/termination | External orchestration and advanced controls |
+| Persistence | Snapshot, restore, reset, and reproducible continuation | Replay tooling, branching, comparison, and advanced checkpointing |
+| Instrumentation | Noninterfering execution and observation boundaries | Research APIs, dashboards, agent instrumentation |
+| External agents and experiments | Compatible boundaries, no required AI implementation | Agent checkpointing and controlled experiments |
+
+| ID | Acceptance criterion |
+| --- | --- |
+| SIM-01 | Two instances initialized from identical definitions have distinct identities and independent mutable state. |
+| SIM-02 | Mutating an entity, creating a location, scheduling behavior, or consuming randomness in one instance does not change another. |
+| SIM-03 | A restored instance produces equivalent subsequent state, observations, and events under equivalent inputs and controlled configuration. |
+| SIM-04 | Applicable pending events, random state, and interaction context are preserved across supported checkpoint boundaries. |
+| SIM-05 | Waiting for an external controller does not advance logical time under the default turn-driven policy. |
+| SIM-06 | Privileged passive inspection and optional instrumentation do not change simulation semantics. |
+| SIM-07 | Actor state and controller identity remain distinct, and ordinary agent observations respect information restrictions. |
+| SIM-08 | Explicit lifecycle and failure outcomes preserve the documented state-integrity rules. |
+
+These are forward-looking fitness checks, not assertions of current implementation. Forking, independent random streams, sophisticated lineage, experiment orchestration, and arbitrary mid-execution capture remain future capabilities or open decisions.
+
+#### 3.11. Simulation instance responsibility statement
+
+> A simulation instance is an independently identifiable and isolated realization of a content-defined world, executed according to the mechanics and explicit policies of the simulation engine. It owns its mutable world and actor state, temporal progression, scheduled behavior, randomness, interaction and observation context, and lifecycle. It provides boundaries for action submission, observation, persistence, and instrumentation without owning external controllers, presentation technologies, or experimental methodology.
+
+**Status:** Instance ownership and execution boundaries established at the architectural level. Concrete state representations, lifecycle transitions, execution atomicity, capture formats, and interfaces remain subject to technical design.
+
+### 4. World Extensibility and Architectural Validation
+
+**Requirement:** It must be possible to introduce substantial new regions, entities, relationships, and supported domain behaviors without modifying unrelated engine mechanisms. World extensibility is central to the research platform rather than a speculative extension.
+
+#### 4.1. Stable mechanics, variable domain policies
+
+The desired locality of change follows directly from the engine/content/instance separation. A growing collection of world-specific conditionals in the engine couples reusable mechanics to content requiring independent evolution.
+
+Conditional logic itself is not the problem. Guards and state transitions are necessary to represent domain semantics. Their ownership is the concern: a new passage or predicate should change the relevant content definition or behavior, not require edits to the movement algorithm, scheduler, persistence infrastructure, and presentation layer.
+
+Relationships should be represented through reusable data structures and behavior contracts. Composable predicates, transition rules, strategies, and executable content are candidates. No universal rule language or generic interpreter is required merely to avoid Java conditionals.
+
+#### 4.2. Structural, effective, and epistemic topology
+
+Locations and potential connections can be modeled mathematically as a directed, labeled multigraph, permitting asymmetric exits and multiple connections between locations. Let
+
+$$
+G_s=(V_s,E_s)
+$$
+
+represent the structural topology present in simulation state $s$, including dynamically introduced locations and connections. Traversal conditions depend on the environment and potentially on actor capabilities:
+
+$$
+G_{s,i}=(V_s,E_{s,i}),\qquad
+E_{s,i}=\{e\in E_s\mid P_e(s,i)=\text{true}\}
+$$
+
+Here, $i$ denotes an actor and $P_e$ is an applicable traversal guard. This is a useful abstraction of conditional access; actual traversal can also have dynamic destinations, outcomes, and side effects. A predicate-only exit representation has not been selected.
+
+```mermaid
+flowchart LR
+    subgraph B["Initial region"]
+        A["Location A"] <--> B1["Location B"]
+        B1 --> C["Location C"]
+    end
+    subgraph X["Additional region"]
+        D["Location D"] <--> F["Location E"]
+        F --> G["Location F"]
+    end
+    C -.->|Conditional passage| D
+```
+
+This is a synthetic topology, not an existing game's map. Adding the region changes vertices, edges, and connection rules rather than the reusable traversal algorithm. A domain action can also alter the effective graph without moving the actor, such as changing an impassable environmental feature into a traversable bridge.
+
+| Topology | Meaning |
+| --- | --- |
+| Structural graph | Current locations and potential connections, including conditional and dynamically introduced connections. |
+| Effective graph | Connections currently traversable by an actor under the applicable state and policies. |
+| Epistemic graph | Connections that an agent believes exist or can be traversed, potentially incomplete or incorrect. |
+
+Different actors can have different effective graphs even when they occupy the same environment. This exposes an important relationship between affordances and actor capabilities. A map visualization must distinguish initial topology, current objective topology, and observer-relative knowledge rather than assume all rooms existed at initialization or all exits are visible.
+
+The full simulation is not simply a geographical graph. Its state space includes location, inventory, environmental conditions, behavioral and temporal state, and other interacting variables. Discrete world graphs should not automatically be identified with smooth differentiable manifolds. Continuous models or smooth parameterized belief spaces may later support geometric or information-geometric analysis; this is an experimental opportunity, not a required representation of the engine.
+
+#### 4.3. Content composition and dynamic extension
+
+Content should support independently identifiable world definitions and compatible extensions, rather than require new worlds to inherit mechanically from earlier worlds. A candidate composition architecture is:
+
+```mermaid
+flowchart TD
+    B["Base world definitions"] --> C["World composition"]
+    R["Additional regions"] --> C
+    O["Additional entities and behaviors"] --> C
+    G["Procedural generation inputs"] --> C
+    C --> V["Validate resolved definitions"]
+    V --> W["Resolved world definition"]
+    W --> A["Instance A"]
+    W --> D["Instance B"]
+```
+
+The composition process selects compatible definitions and identifies explicit connections, dependencies, and overrides. Independent packages must not be merged into one geography implicitly. Validate identifier collisions, dangling references, incompatible dependencies, invalid relationships, and unintended overrides. Intentional inaccessibility or conditional reachability is not necessarily an error.
+
+| Concern | Before initialization | During execution |
+| --- | --- | --- |
+| Rooms and connections | Select and compose definitions | Create or modify instance topology |
+| Objects and actors | Declare initial population | Create, activate, deactivate, or remove entities |
+| Region generation | Construct selected initial region | Generate or introduce a region as a controlled transition |
+| Provenance | Record versions and composition | Capture generated definitions and runtime state or reconstruct them through controlled inputs |
+
+Dynamic extensions must participate in normal identity, traversal, observation, scheduling, state integrity, persistence, reproducibility, and instrumentation contracts. A runtime-generated region belongs to its instance unless explicitly exported or promoted into reusable content. Runtime extensions must not mutate shared immutable definitions or silently affect other instances.
+
+Construction, registration, loading, conflict resolution, and generation interfaces remain open technical decisions. Phase 1 must preserve these architectural possibilities; full procedural generation and all forms of runtime content composition need not ship in its initial implementation.
+
+#### 4.4. Sequential architectural validation
+
+The earlier research into three generations of text-adventure requirements provides evidence of likely domains of variation. Sequential validation should distinguish building the initial implementation from testing the generality of its architecture against subsequent, differing requirement sets and original or otherwise authorized research environments.
+
+| Milestone | Architectural purpose |
+| --- | --- |
+| Initial content and synthetic fixtures | Establish reusable mechanics, contracts, and testable reference behavior. |
+| Second set of world requirements | Challenge assumptions and expose abstractions overly specific to the first environment. |
+| Third set of world requirements | Validate refinements and independent applicability of existing mechanisms. |
+| Hypothetical new world or substantial original expansion | Demonstrate extensibility beyond the initially studied requirements. |
+| Controlled experimental worlds | Vary content, topology, policies, and information exposure while holding relevant engine conditions constant. |
+
+The desired progression is from developing the simulation machinery toward authoring compatible content and then configuring experimental environments. The project should distinguish new mechanics that legitimately require engine extensions from new occurrences or configurations of already supported mechanics. Architectural requirements and illustrative research examples are not instructions to reproduce existing game assets or levels.
+
+#### 4.5. Extensibility fitness checks and measures
+
+| ID | Proposed change or check | Expected scope or result |
+| --- | --- | --- |
+| EXT-01 | Add a new location and ordinary connection | Content definitions; no navigation engine change. |
+| EXT-02 | Add a large region of compatible locations | Content or generation/composition mechanism; no unrelated engine change. |
+| EXT-03 | Add a conditional passage, entity, or puzzle using supported mechanics | Content definitions and applicable domain behavior. |
+| EXT-04 | Introduce a compatible original world | Content and composition; existing engine execution contracts remain usable. |
+| EXT-05 | Introduce a new runtime location under supported generation mechanics | Instance state changes through valid transitions; capture and observation remain consistent. |
+| EXT-06 | Introduce a research map or state visualization | Observation or presentation adapter, not world execution logic. |
+| EXT-07 | Introduce a genuinely new fundamental mechanic | A justified extension of the relevant execution contract or engine responsibility. |
+| EXT-08 | Run existing regression scenarios after extending content | Previously established behavior remains correct unless an intentional, documented change explicitly applies. |
+
+Track the cost of architectural change across milestones, including:
+
+- Existing engine components modified for each new content requirement.
+- New fundamental engine abstractions or changes to public contracts.
+- Content-specific branches introduced into reusable mechanisms (target: none).
+- Reuse of established entity, behavior, traversal, scheduling, observation, and persistence capabilities.
+- Regression failures in previously verified scenarios (target: no unintended failures).
+- Implementation effort per comparable content unit, as a qualitative or measured trend where meaningful.
+
+Document why any engine abstraction must be refined: a genuinely new mechanic, misunderstood requirements, misplaced policy, coupling, or an insufficient contract. Decreasing unrelated churn is the desired trend, not a numerical promise that every later implementation will be effortless. A justified refactoring can improve the architecture rather than constitute a failure.
+
+Instance isolation, composable worlds, controlled transition semantics, and separate observation and agent cognition enable research into spatial reasoning, generalization, memory, planning, uncertainty, and transfer. Instrumentation may ultimately compare world-state trajectories, effective spatial trajectories, and an external agent's belief-state trajectories, provided the agent exposes its relevant state and research instrumentation does not influence its decisions improperly.
+
+**Status:** Locality of change and world extensibility established as architectural requirements. Composition and dynamic extension mechanisms, concrete performance targets, and detailed experimental protocols remain subject to later technical design.
