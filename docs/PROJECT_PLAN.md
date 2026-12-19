@@ -91,6 +91,8 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 - [ ] F-010 — Parser and natural language command processing
 - [ ] F-011 — Simulation clock and randomization
 
+**Phase 1 acceptance:** Apply [ARCHITECTURE.md](ARCHITECTURE.md) §§1–6 to the playable slice. F-006–007 separate conditional connectivity and stable entity identity from mutable relationships. F-008–011 must isolate instances and preserve parser context, pending events, logical time and random state across supported restore points. Test replay, sibling isolation, observation filtering and tracing neutrality before building external research tools.
+
 ### Phase 2 — Faithful Zork port
 
 - [ ] F-012 — Original world geography and room content
@@ -100,6 +102,8 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 - [ ] F-016 — Scoring, progression and game completion
 - [ ] F-017 — Human player interface
 - [ ] F-018 — Original game behavioral validation
+
+Validate Zork I first, then use II and III to test whether new content can reuse the engine. Track engine changes separately from content additions. Compare reference transcripts independently of replay tests.
 
 ### Phase 3 — Research infrastructure
 
@@ -111,6 +115,8 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 - [ ] F-024 — Deterministic replay
 - [ ] F-025 — Telemetry and event instrumentation
 - [ ] F-026 — Experiment orchestration
+
+F-019–026 expose the core guarantees through separate player and researcher capabilities. Record intervention timing, provenance and agent-memory policy; verify adapter equivalence and replay using the acceptance matrix in ARCHITECTURE.md §6.9.
 
 ### Phase 4 — Cognitive architecture integration
 
@@ -135,7 +141,7 @@ The canonical roadmap should live in the Git repository so progress is version-c
 | ID | Milestone | Completion criteria | Phase |
 |---|---|---|---|
 | M0 | Project foundation established | Source baseline selected, requirements documented, development environment configured, architectural direction established. | 0 |
-| M1 | First playable vertical slice | A player can navigate a small collection of rooms, examine objects, manipulate inventory, and interact with the simulation. | 1 |
+| M1 | First playable vertical slice | Phase 1 acceptance checks pass and a player can navigate a small collection of rooms, examine objects, manipulate inventory, and interact with the simulation. | 1 |
 | M2 | Zork gameplay parity | The original game can be completed using the Java implementation, with validated behavioral fidelity. | 2 |
 | M3 | Operational virtual laboratory | Researchers can define scenarios, manipulate environmental conditions, restore snapshots, and execute reproducible experiments. | 3 |
 | M4 | First artificial inhabitant | An external artificial agent independently observes and interacts with the environment. | 4 |
@@ -160,10 +166,12 @@ flowchart TB
     H["Human<br/>Player"] --- A["Player abstraction layer<br/>Observations · intentions · actions"]
     B["Baseline AI<br/>Player"] --- A
     C["ACF<br/>Player"] --- A
-    A <--> E["Simulation engine<br/>World · entities · rules · events · state"]
+    A <--> E["Simulation engine<br/>Validated actions · filtered observations"]
+    E --> I["Isolated simulation instance<br/>State · parser context · scheduler · RNG"]
+    X["Privileged research controls"] -->|Scheduled interventions| E
     E --- Z["Zork content<br/>Original game definition"]
     E --- R["Research content<br/>Custom scenarios"]
-    E -.- P["Persistence · telemetry · experiment records"]
+    I -.-> P["Persistence · telemetry · experiment records"]
 ```
 
 *Figure 1. Proposed logical architecture, not a finalized implementation design.*
@@ -304,7 +312,7 @@ R-006 deserves special attention: distinguish genuine environmental reasoning fr
 | D-002 | Java version                                | Java 25 LTS                                                                              |
 | D-003 | Maven versus Gradle | Maven                                                                                    |
 | D-004 | Single-module versus multi-module project   | Single Maven module with logical package boundaries                                      |
-| D-005 | World content representation                | Function stays true to original, but with modifications for instrumentation and controls |
+| D-005 | World content representation                | Declarative definitions and executable game policies, separate from instance state; encoding open. |
 | D-006 | Persistence and serialization strategy      |                                                                                          |
 | D-007 | Parser architecture                         |                                                                                          |
 | D-008 | Agent communication protocol                |                                                                                          |
@@ -315,7 +323,7 @@ R-006 deserves special attention: distinguish genuine environmental reasoning fr
 | D-013 | Application framework | Spring Boot                                                                              |
 | D-014 | Framework coupling | Framework-independent simulation core                                                    |
 
-**Provisional assumptions:** Zork I is the initial target; the ACF implementation remains separate from the simulation engine. The broader project vision includes a unified testbed for Zork I, II and III; sequencing and release scope remain to be confirmed. Delivery dates, source repository audit, and implementation effort estimates remain outstanding.
+**Provisional assumptions:** Zork I is the initial target; the ACF implementation remains separate from the simulation engine. The broader project vision includes a unified testbed for Zork I, II and III; validation proceeds in trilogy order, with release scope still open. Delivery dates, source repository audit, and implementation effort estimates remain outstanding.
 
 ## 11. Project checkpoints
 
