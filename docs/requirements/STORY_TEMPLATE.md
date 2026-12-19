@@ -1,6 +1,7 @@
 ## F-XXX-SXX — Story title
 
 **Status:** Not started
+**Classification:** Engine | Content | Integration | Validation | Infrastructure
 **Dependencies:** None
 
 ### Description
