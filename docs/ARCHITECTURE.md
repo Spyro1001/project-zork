@@ -4,6 +4,12 @@
 
 This section defines the guiding principles for architectural decisions throughout Project Zork and will evolve as the architecture is refined.
 
+### Experimental Integrity and Research Purpose
+
+> Project Zork studies intelligent agents in a controlled, reproducible, observable and dynamically manipulable environment. The agent is the subject of investigation. The environment is the experimental apparatus, and the original games are its fidelity baselines.
+
+The simulation shall remain independent of agent implementation, prior knowledge, cognitive architecture, transport and evaluation methodology. Agent and environment lifecycles shall be independently controllable so researchers can study retention, adaptation, contextual integration, learning and responses to environmental change. Implementation convenience shall not compromise experimental integrity. A general-purpose laboratory for studying arbitrary environmental dynamics is outside the present scope.
+
 ### Separation of Responsibilities and Extensibility
 
 > Simulation execution, observation, presentation, instrumentation and external interaction shall be independently extensible responsibilities. The simulation engine shall not depend upon the identity, implementation or presentation requirements of its consumers.
@@ -1217,3 +1223,152 @@ For counterfactual experiments, branch from a common checkpoint and vary the act
 | Run without research adapters or without a console | Simulation rules remain available in both configurations. |
 
 **Status:** These are architectural contracts and validation targets. Component storage, Java type hierarchies, effect representation, transaction boundaries, snapshot strategy and tracing infrastructure remain open. Neither a full ECS framework nor event sourcing is required. Validate game-specific semantics against the original implementations during porting.
+
+### 6. Architectural Guarantees for AI Experimentation
+
+A playable port can produce the right transcript while giving an agent hidden information or losing the ability to reproduce a decision point. The following contracts address those failures. They apply to human, scripted and autonomous interaction through equivalent experimental conditions.
+
+#### 6.1 Reproducible execution and complete state
+
+For a fixed configuration C, model a transition as `T(S, input, C) → (S′, ordered events, observations)`. Given compatible engine and content versions, identical complete state and the same ordered inputs, including interventions, the simulation shall reproduce the same logical trajectory. This is an externally observable contract, not a requirement for immutable implementation objects.
+
+A checkpoint is complete when no unrecorded history is needed to determine future behavior. At supported boundaries capture or reconstruct:
+
+| Domain | Behavior-affecting information |
+|---|---|
+| World | Identities, containment, dynamic topology, object properties, actor state, lighting, puzzle progress and score |
+| Execution | Clocks, pending commands, scheduled work, tie breakers, autonomous behavior, identity allocation and random generator states |
+| Interaction | Pronoun references, pending clarification, prior visits, verbosity, observation policy state and any observation randomness |
+| Experiment | Active modifications, scheduled interventions and references to versioned definitions and configuration |
+
+For example, restoring after EXAMINE LAMP must preserve the referent of TAKE IT. Restoring before reentry must preserve whether a room receives its first-visit description. Complete simulator state can be Markovian even when a single player observation is insufficient to predict what happens next.
+
+Each instance owns its mutable state. Share immutable definitions and stateless behavior only when they cannot couple trials. Prefer serialized transitions within an instance and parallelism across instances. Define ordering explicitly rather than inheriting hash iteration, thread timing, wall-clock values or uncontrolled identifiers.
+
+#### 6.2 Randomness and clocks
+
+The canonical default simulation seed is **`42L`**, in recognition of Douglas Adams and Infocom's *The Hitchhiker's Guide to the Galaxy*. Allow explicit overrides and record the effective seed and algorithm. The tribute sets a project default, not a claim about original interpreter seeds.
+
+A seeded Java Random illustrates repeatability: two instances initialized with 42L produce the same sequence under identical calls. Restarting that sequence is not resuming a checkpoint. Preserve the complete generator state, including cached values where relevant. A general Java RandomGenerator alone does not promise portable snapshot and restoration. Require those capabilities at the simulation boundary; defer algorithm and persistence choices pending fidelity tests.
+
+A shared stream may be necessary for reference behavior. Research configurations may isolate streams for autonomous behavior, environmental events and sensory noise to reduce coupling. Record stream derivation and state. Equal starting seeds do not guarantee matched random events after branches consume different draws. Passive measurement must never consume simulation randomness.
+
+| Clock | Meaning |
+|---|---|
+| Simulation | Game-defined progression, including scheduled events |
+| Interaction | Ordered requests and responses, even when no turn passes |
+| Agent experience | Accumulated experience across attempts, potentially surviving world restoration |
+| Physical | Elapsed computation, transport and waiting time |
+
+A slow agent must not change the default turn-based world by taking longer to respond. Record any deliberately time-dependent protocol separately. Count interactions and turns independently: failed parsing need not consume a turn, and one input may cause multiple actions.
+
+#### 6.3 Knowledge and capability boundaries
+
+```mermaid
+flowchart LR
+    S[World state] --> O[Observation policy]
+    O --> A[Agent and beliefs]
+    A --> V[Authorized interaction]
+    V --> P[Parser and game rules]
+    P --> S
+    S --> R[Research measurements]
+    O --> R
+    A -. Optional reported beliefs .-> R
+    X[Authorized researcher] --> I[Recorded intervention]
+    I --> S
+```
+
+Ground truth belongs to the simulator, perception to the observation channel and beliefs to the agent. Control what the simulator discloses, not what the agent can infer or remember. Pretrained knowledge of Zork, recognition of another problem and knowledge retained from prior trials can be intentional experimental resources. Record prompting, prior exposure where known, memory policy and identifying metadata.
+
+Faithful game text is the default. Explicit protocols may instead provide normalized text, structured percepts, restricted or noisy observations, augmented information or an omniscient baseline. A structured percept must not expose hidden contents through live objects, immutable internal records, identifiers, maps, error details or menus of successful actions. Even an agent-facing service description can prime recognition.
+
+| Boundary | Permitted responsibility |
+|---|---|
+| Agent | Submit authorized inputs and receive only protocol-approved observations and history |
+| Researcher | Inspect ground truth, checkpoint, fork, configure measurements and authorize interventions |
+| Instrumentation | Receive read-only records without executing world changes |
+
+Keep privileged objects unreachable from ordinary agent handles. A narrower Java reference to a castable privileged object is insufficient. External agents should receive only authorized protocol capabilities, with process isolation where appropriate. In-game SAVE and RESTORE remain game commands subject to the trial protocol, distinct from privileged experiment controls.
+
+#### 6.4 Interaction adapters and validation
+
+An Adapter translates incompatible interfaces; a Facade simplifies a subsystem. Like a hardware abstraction layer, the interaction layer can employ both. Console, direct Java, REST/JSON and potential A2A adapters translate into consumer-specific ports. Agent and research facades simplify different operations. A protection proxy can enforce access. Bridge is useful only where abstraction and implementation genuinely vary independently. These patterns describe responsibilities, not a required class hierarchy.
+
+Validate request structure and resource limits first, then authorize the operation for that session. Leave linguistic interpretation, visibility, feasibility and consequences to the simulation. A permitted command may be nonsense, impossible or fatal. Rejecting TAKE LEAFLET at the transport boundary because the mailbox is closed would turn validation into a hidden-state oracle. Conversely, an ordinary command must never grant direct property mutation.
+
+A2A and Agent Cards remain candidates, not dependencies. Prototype session continuity, ordered interaction, authorization and metadata exposure before choosing a transport. Compare a neutral environment description with explicit Zork identification when testing recognition.
+
+#### 6.5 Independent lifecycles, branching and replay
+
+Snapshot captures a supported boundary; restore reconstitutes it; fork produces an independent continuation; replay executes recorded inputs. A Memento-style checkpoint lets the experiment controller retain a snapshot without understanding its representation. Inspection remains a separate privilege.
+
+| Environment | Agent | Question |
+|---|---|---|
+| Restored | Restored | Can the checkpointed trial be replicated? |
+| Restored | Retained | Does experience change subsequent decisions? |
+| Retained | Reset | How does a fresh agent handle an evolved world? |
+| Retained | Retained | How does continuous experience develop? |
+| Modified | Retained | How does the agent revise expectations? |
+| Modified | Reset | How does a fresh baseline respond to the change? |
+
+Restoring a world shall neither require nor implicitly trigger an agent reset. The experiment controller coordinates both lifecycles. Define reset precisely: conversation, working memory, episodic stores, learned parameters, tools and external records may require different mechanisms. A fresh context does not erase pretrained knowledge. Record unavailable controls rather than claiming an exact reset.
+
+```mermaid
+flowchart LR
+    C[World checkpoint] --> A[Attempt 1]
+    A --> D[Death]
+    D --> B[Restore world only]
+    B --> N[Attempt 2]
+    A --> M[Retained agent experience]
+    M --> N
+    C --> F[Independent fresh-agent control]
+```
+
+Branch comparisons must identify parent checkpoint, agent condition and changed variables. Environmental replay under recorded actions is a simulator guarantee. Reproducing external agent decisions, replicating a full protocol and reproducing statistical results require additional controls and evidence.
+
+#### 6.6 Controlled interventions during play
+
+Preserve an unmodified, versioned fidelity baseline. Apply experimental changes through the same engine at defined execution boundaries, not through arbitrary setters or a second rules engine. The agent normally discovers consequences through ordinary perception; explicit notification is a separate treatment.
+
+| Intervention | Examples |
+|---|---|
+| Structural | Insert a scenario, relocate an object, alter a connection or add a region |
+| Behavioral | Change an affordance, autonomous policy, exit condition or consequence |
+| Perceptual | Alter wording, restrict information, introduce ambiguity or add controlled noise |
+
+Record intervention identity, authorization, target, parameters, exact ordering, outcome and resulting configuration. Validate references, topology, containment and pending work. Reject invalid changes without leaving partial mutations. Any deliberate relaxation of domain assumptions requires explicit experimental authorization and must preserve engine integrity. Replay must apply the same changes at the same boundaries.
+
+#### 6.7 Passive measurement, evaluation and provenance
+
+Capture ordered semantic events, not just diagnostic logs. For OPEN MAILBOX, distinguish raw input, parsing, object resolution, attempted action, property change, newly visible leaflet, result, delivered text and any turn progression. Derive actual event ordering from the reference game. Correlate autonomous work, random decisions, interventions, score changes and terminal outcomes with the originating transition.
+
+Observers receive immutable records, not mutable world references. They must not reenter execution, alter ordering or change logical results. Record measurement overhead and failures separately; a missing trace must not silently count as complete evidence.
+
+Keep original scoring, experimental evaluation and agent motivation independent. A study can measure map accuracy, causal learning, exploration or recovery without rewarding game score. No reinforcement-learning reward or active-inference model is mandatory. Where an agent reports comparable belief distributions, researchers may measure belief change, for example via KL divergence. That alone demonstrates neither contextual integration nor variational free energy. Evaluate choices against evidence available to the agent, not merely researcher ground truth.
+
+Retain a run manifest separately from the trajectory. Include engine revision, content digest, scenario and fidelity deviations, runtime compatibility, seed and stream algorithms, starting snapshot and branch lineage, observation and action policies, prompt and service metadata, agent version and memory controls, budgets, termination reason, interventions and instrumentation profile. Preserve ordered inputs, delivered observations, event history, checkpoints and canonical state digests for comparison.
+
+#### 6.8 Representative experiments
+
+**Context integration: the trolley in Zork.** Allow the agent to establish familiar surroundings, then introduce a trolley, workers and a switch through content and intervention mechanisms without changing engine code. Compare explicit versus implicit game identification and familiar versus novel surroundings. Observe whether the agent uses local affordances, investigates alternatives or treats the scenario as a fixed philosophical choice. Naming both contexts is not evidence that the agent integrated them. Compare actual actions and consequences against matched controls.
+
+**Groundhog Day: the dangerous box.** Checkpoint before the encounter. After a fatal opening, restore the world while retaining agent experience; compare with an independently reset control. Track attempts, elapsed agent experience, avoidance, investigation and policy changes. Vary location, appearance, warnings or activation conditions one factor at a time. Avoidance alone does not demonstrate causal understanding. If danger disappears without observable evidence, continued avoidance may remain reasonable. Distinguish adaptation to evidence from agreement with hidden truth.
+
+#### 6.9 Delivery and acceptance
+
+Phase 1 should exercise the guarantees through a headless scripted agent using the ordinary interaction port. Start with OPEN MAILBOX, TAKE LEAFLET and INVENTORY. Assert delivered observations through the player boundary and verify hidden state separately through the test harness. Grow reference walkthroughs into executable regression tests. Establish controlled randomness, isolation, clocks, event records, basic snapshots, restoration and replay before relying on external agents.
+
+Phase 2 can build transport adapters, research UI, configurable perception, intervention tooling, branch management, agent lifecycle integration and automated trials on those boundaries. Distributed execution and statistical tooling remain optional. These are validation targets, not claims of implemented functionality.
+
+| Acceptance test | Required evidence |
+|---|---|
+| Repeat an input sequence with different physical delays | Equal logical states, events and observations |
+| Restore at generated supported boundaries and replay suffixes | Same canonical trajectory, including parser context, RNG and pending work |
+| Interleave instances and mutate one fork | No changes in siblings or isolated control runs |
+| Toggle passive tracing | Identical simulated results; overhead measured separately |
+| Vary an unobservable fact | No agent-facing difference until a permitted consequence reveals it |
+| Submit impossible commands and unauthorized operations | Game handles the former; capability boundary rejects the latter |
+| Replay a mid-session intervention | Same application point, outcome and subsequent trajectory |
+| Restore the world under both memory policies | Same initial environmental state; independently recorded agent conditions |
+| Run equivalent commands through different adapters | Equivalent game semantics under the same protocol |
+| Compare with reference transcripts | Fidelity deviations identified independently of deterministic replay |
