@@ -1105,3 +1105,115 @@ Document why any engine abstraction must be refined: a genuinely new mechanic, m
 Instance isolation, composable worlds, controlled transition semantics, and separate observation and agent cognition enable research into spatial reasoning, generalization, memory, planning, uncertainty, and transfer. Instrumentation may ultimately compare world-state trajectories, effective spatial trajectories, and an external agent's belief-state trajectories, provided the agent exposes its relevant state and research instrumentation does not influence its decisions improperly.
 
 **Status:** Locality of change and world extensibility established as architectural requirements. Composition and dynamic extension mechanisms, concrete performance targets, and detailed experimental protocols remain subject to later technical design.
+
+### 5. Fundamental State and Behavior Abstractions
+
+State describes what is true at a particular point in execution. Behavior determines how the simulation responds to a stimulus. The engine must make that response reproducible and inspectable without requiring a particular internal programming paradigm.
+
+**Research instrumentation must be supported without becoming a prerequisite for simulation execution.** A console player must be able to play without research adapters. A headless experiment must be able to run without a console. Neither configuration should change the rules of the world.
+
+#### 5.1. Identity, definitions and composition
+
+A logical entity ID identifies a particular participant in a world, not its Java object reference, current location, name or definition. Two lanterns may share a definition without sharing an identity. Conversely, corresponding lanterns in two branches may retain the same logical ID while their state evolves independently. External references must distinguish the simulation instance as well as the logical entity. Capture the allocation state needed to reproduce dynamically created identities.
+
+A **definition** supplies reusable configuration, initial values and behavior bindings. A **component** groups related characteristics or capabilities. An **entity** combines identity with the applicable characteristics. Prefer composition to deep inheritance: a glowing book can reuse readability and illumination without requiring a new branch of the item hierarchy. Components may be markers, configuration or instance-owned state; not every property needs a component.
+
+Immutable definitions may be shared. If a spell changes one lantern's capacity, record the change in that instance, not in its shared definition. Removal from the accessible world need not retire an identity or erase its history.
+
+#### 5.2. Authoritative and derived state
+
+Capture or reproducibly reconstruct every fact that can influence future execution at a supported checkpoint. This includes more than the physical world.
+
+| State domain | Examples |
+| --- | --- |
+| World | Component values, relationships, environmental conditions, runtime entities and topology |
+| Progression and lifecycle | Puzzle history, score, completion and termination |
+| Temporal and autonomous | Turn, pending work, ordering of ties, actor objectives and timers |
+| Discourse | Referents, pending clarifications and other context affecting the next command |
+| Reproducibility | Random generator state, identity allocation and compatible content/rule versions |
+
+Distinguish facts that must be remembered from answers that can be computed. Whether an observer can see a key may depend on illumination, enclosure, opacity and the observer's location. Compute visibility from those facts rather than maintaining an independent visibility flag for every observer. Whether the observer has **previously seen** the key may be a historical fact that cannot be reconstructed from the current arrangement.
+
+Caches are not independent sources of truth. Rebuilding or bypassing a cache must not change simulation outcomes.
+
+#### 5.3. Relationships and structural invariants
+
+Physical containment, navigation, association and interaction scope have different semantics. Ordinary physical containment forms a forest with at most one immediate physical parent and no cycles. Navigation may be directed, cyclic and conditional. Effective accessibility and visibility depend on context. Do not impose one graph's invariants on another.
+
+Dropping a bag reparents the root of a subtree. Its contents retain their immediate parents even though their effective room or possessor may change.
+
+```mermaid
+flowchart LR
+    subgraph Before
+        R1[Room] --> P1[Player]
+        P1 --> B1[Bag]
+        B1 --> K1[Key]
+        B1 --> L1[Lantern]
+    end
+    subgraph After
+        R2[Room] --> P2[Player]
+        R2 --> B2[Bag]
+        B2 --> K2[Key]
+        B2 --> L2[Lantern]
+    end
+```
+
+The engine rejects self-containment and moves beneath a descendant before corrupting the graph. Content determines what destroying a bag means: spill its contents, relocate them, detach the subtree or remove it from play. The engine supplies the structural operations and enforces their invariants. The cost of validation and downstream consequences is distinct from the cost of changing a parent link.
+
+**Physical placement is not interaction scope.** A grate between two rooms can have one identity and one lock state while being addressable from either side. Each directed passage can consult that same state. Unlocking it from above must not leave an independently locked copy below. The grate is an illustrative design case, not a specification of a particular game's puzzle.
+
+#### 5.4. Behavior vocabulary
+
+| Abstraction | Contract |
+| --- | --- |
+| Action | An attempted operation with an actor and semantic arguments, not a promise of success. |
+| Condition | A composable proposition evaluated without changing state, advancing time or consuming randomness. |
+| Behavior | A rule that evaluates a stimulus in context and determines a response. |
+| Effect | A proposed consequence, such as moving an entity or scheduling work. |
+| Transition | An applied evolution of authoritative state, distinguishable from the proposal. |
+| Event | An occurrence that can inform subsequent simulation processing or observation. |
+| Observation | Information made available to a particular observer under the applicable access and presentation rules. |
+
+A parser, test harness, autonomous actor or authorized agent adapter may produce semantic actions. Preserve meaningful differences in their contexts. A structured action interface must not silently confer knowledge or bypass rules that an experiment is intended to test.
+
+Conditions can be composed independently. In a simple lock model, unlocking requires access, a locked mechanism and a matching key; opening requires access and a closed, unlocked mechanism; passage requires an open route. Navigation need not understand keys. Content determines whether those operations are separate or combined and which failure response takes precedence.
+
+#### 5.5. Controlled transitions and execution order
+
+Favor encapsulated state ownership, functional evaluation where practical and explicit, ordered application of consequences. This combines object-oriented boundaries with independently testable rules. It does not require copying the entire world on every turn.
+
+```mermaid
+flowchart TD
+    A[Action or scheduled stimulus] --> B[Evaluate applicable behavior]
+    S[Authoritative instance state] --> B
+    B --> E[Proposed effects and response]
+    E --> T[Validate and apply in order]
+    T --> S
+    T --> D[Resulting occurrences]
+    D -->|Further applicable rules| B
+    D --> O[Observer-specific output]
+    S --> O
+    T -.-> I[Optional read-only instrumentation]
+```
+
+For example, activating a lantern may change its enabled state and schedule power consumption. The observation layer can then determine what becomes visible. A proposed activation is not proof that illumination changed. When tracing execution, distinguish the request, applicable rule, accepted or rejected effects, actual changes and resulting observations.
+
+Do not assume one atomic transaction per command. Opening a container may reveal an object whose behavior must see the already-open container. Preserve intermediate state visibility, nested dispatch, timing, failure consequences and output order where required by the original games. A failed attempt may still consume time or change state. Simulation-relevant event handlers execute in reproducible order; external listeners cannot participate in rule resolution.
+
+#### 5.6. Research boundaries and validation
+
+At a complete execution boundary, model a step as **(next state, outcome) = F(current state, input)** for fixed rules and captured influences. A step need not correspond to one turn. The outcome can include observations that cannot be recovered from the final state alone. The agent's belief state remains separate from both authoritative state and player-visible information.
+
+For counterfactual experiments, branch from a common checkpoint and vary the action. Preserve logical correspondence without sharing mutable state. Record the randomization policy: identical starting generator states do not guarantee equivalent random events if branches consume draws differently. Privileged branching and inspection belong to the experiment controller unless explicitly included in the agent's capabilities.
+
+| Check | Expected result |
+| --- | --- |
+| Drop a nested bag, then attempt a containment cycle | Descendants retain their direct parents; the invalid operation does not corrupt containment. |
+| Change a shared grate from one side | Both approaches consult the same mechanism state. |
+| Evaluate a condition repeatedly | State, clock, queue and random stream remain unchanged. |
+| Trigger a rule after opening a container | The rule observes the correct intermediate state and output order. |
+| Replay a checkpoint with tracing enabled and disabled | The same inputs yield equivalent state trajectories and player observations. |
+| Change one branch and inspect its sibling | Corresponding identities remain comparable; no mutable changes leak across instances. |
+| Run without research adapters or without a console | Simulation rules remain available in both configurations. |
+
+**Status:** These are architectural contracts and validation targets. Component storage, Java type hierarchies, effect representation, transaction boundaries, snapshot strategy and tracing infrastructure remain open. Neither a full ECS framework nor event sourcing is required. Validate game-specific semantics against the original implementations during porting.
