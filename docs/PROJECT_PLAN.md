@@ -72,7 +72,7 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 
 ## 3. High-level feature roadmap
 
-**Current completion: 4 of 36 features (11.1%).** Update the checkboxes and completion count as features are accepted.
+**Current completion: 11 of 36 features (30.6%).** Update the checkboxes and completion count as features are accepted.
 
 ### Phase 0 — Foundation
 
@@ -83,15 +83,17 @@ GP-07 and GP-11 are particularly important: the experimental agent must not obta
 
 ### Phase 1 — Core architecture
 
-- [ ] F-005 — Simulation engine architecture (in progress)
-- [ ] F-006 — World and spatial model
-- [ ] F-007 — Object and entity model
-- [ ] F-008 — World state and lifecycle management
-- [ ] F-009 — Action and event processing
-- [ ] F-010 — Parser and natural language command processing
-- [ ] F-011 — Simulation clock and randomization
+- [x] F-005 — Simulation engine architecture
+- [x] F-006 — World and spatial model
+- [x] F-007 — Object and entity model
+- [x] F-008 — World state and lifecycle management
+- [x] F-009 — Action and event processing
+- [x] F-010 — Parser and natural language command processing
+- [x] F-011 — Simulation clock and randomization
 
-**Phase 1 acceptance:** Apply [ARCHITECTURE.md](ARCHITECTURE.md) §§1–6 to the playable slice. F-006–007 separate conditional connectivity and stable entity identity from mutable relationships. F-008–011 must isolate instances and preserve parser context, pending events, logical time and random state across supported restore points. Test replay, sibling isolation, observation filtering and tracing neutrality before building external research tools.
+**Architecture complete.** The checkmarks above record design acceptance, not implementation or test results.
+
+**M1 implementation checks:** Apply [ARCHITECTURE.md](ARCHITECTURE.md) §§1–6 to the playable slice. F-006–007 separate conditional connectivity and stable entity identity from mutable relationships. F-008–011 must isolate instances and preserve parser context, pending events, logical time and random state across supported restore points. Test replay, sibling isolation, observation filtering and tracing neutrality before building external research tools.
 
 ### Phase 2 — Faithful Zork port
 
@@ -141,7 +143,7 @@ The canonical roadmap should live in the Git repository so progress is version-c
 | ID | Milestone | Completion criteria | Phase |
 |---|---|---|---|
 | M0 | Project foundation established | Source baseline selected, requirements documented, development environment configured, architectural direction established. | 0 |
-| M1 | First playable vertical slice | Phase 1 acceptance checks pass and a player can navigate a small collection of rooms, examine objects, manipulate inventory, and interact with the simulation. | 1 |
+| M1 | First playable vertical slice | M1 implementation checks pass and a player can navigate a small collection of rooms, examine objects, manipulate inventory, and interact with the simulation. | 1 |
 | M2 | Zork gameplay parity | The original game can be completed using the Java implementation, with validated behavioral fidelity. | 2 |
 | M3 | Operational virtual laboratory | Researchers can define scenarios, manipulate environmental conditions, restore snapshots, and execute reproducible experiments. | 3 |
 | M4 | First artificial inhabitant | An external artificial agent independently observes and interacts with the environment. | 4 |
@@ -369,3 +371,12 @@ Establish system boundaries, architectural drivers, engine and content responsib
 
 Complete F-005 before proceeding to F-006 — World and spatial model.
 
+### CHECKPOINT-0003 — Core architecture complete — December 19, 2026
+
+#### Completed features
+
+F-005 through F-011 are complete at the design level. [ARCHITECTURE.md](ARCHITECTURE.md) records the accepted responsibilities, abstractions and experimental guarantees.
+
+#### Next activity
+
+F-012 — Original world geography and room content, beginning with Zork I. M1 remains open until the playable slice passes its implementation checks.
