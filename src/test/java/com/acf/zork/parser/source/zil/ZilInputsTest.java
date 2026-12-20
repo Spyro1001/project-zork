@@ -1,6 +1,7 @@
 package com.acf.zork.parser.source.zil;
 
 import com.acf.zork.parser.source.SourceRevision;
+import com.acf.zork.parser.source.location.SourcePath;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -33,19 +34,12 @@ class ZilInputsTest {
     @Test
     void requiresExplicitEncoding() {
         assertThrows(NullPointerException.class,
-                () -> new ZilParseRequest(revision, "zork1.zil", null, options));
+                () -> new ZilParseRequest(revision, new SourcePath("zork1.zil"), null, options));
     }
 
     @Test
-    void acceptsOnlyCanonicalRelativePaths() {
-        assertEquals("src/zork1.zil", request("src/zork1.zil").entryPath());
-        for (String path : List.of("", "/file", "C:/file", "a\\b", "../file",
-                "a/../b", "./file", "a//b", "dir/")) {
-            assertThrows(IllegalArgumentException.class, () -> request(path), path);
-        }
-    }
-
-    private ZilParseRequest request(String path) {
-        return new ZilParseRequest(revision, path, StandardCharsets.UTF_8, options);
+    void requiresEntryPath() {
+        assertThrows(NullPointerException.class,
+                () -> new ZilParseRequest(revision, null, StandardCharsets.UTF_8, options));
     }
 }
