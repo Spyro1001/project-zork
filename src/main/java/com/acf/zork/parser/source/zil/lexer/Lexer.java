@@ -10,11 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Stateless lexical analysis of decoded ZIL source.
- * The initial scanner recognizes whitespace and structural delimiters;
- * other lexical constructs are handled by recovery until recognition is added.
- */
+/** Stateless lexical analysis of decoded ZIL source; no reader evaluation. */
 public final class Lexer {
     public LexResult lex(SourcePath sourcePath, String source) {
         return new ScanSession(sourcePath, source).scan();
@@ -47,46 +43,148 @@ public final class Lexer {
 
         private void scanNextToken() {
             char character = cursor.peek();
-            if (isWhitespace(character)) {
+            if (LexicalRules.isWhitespace(character)) {
                 skipWhitespace();
                 return;
             }
-
-            TokenType.delimiterFor(character).ifPresentOrElse(
-                    this::scanDelimiter, this::scanUnknown);
+            var delimiter = TokenType.delimiterFor(character);
+            if (delimiter.isPresent()) {
+                scanFixed(delimiter.get());
+                return;
+            }
+            if (character == '"') {
+                scanString();
+                return;
+            }
+            if (startsWith("!\\") || startsWith("!\"")) {
+                scanCharacter();
+                return;
+            }
+            var prefix = TokenType.readerPrefixFor(character);
+            if (prefix.isPresent() && !startsWith("!-")) {
+                scanFixed(prefix.get());
+                return;
+            }
+            if (LexicalRules.isAtomCharacter(character) || startsWith("!-")) {
+                scanAtom();
+                return;
+            }
+            scanUnknown();
         }
 
-        private static boolean isWhitespace(char character) {
-            return switch (character) {
-                case ' ', '\t', '\n', '\r', '\f' -> true;
-                default -> false;
-            };
+        private boolean startsWith(String spelling) {
+            return source.startsWith(spelling, cursor.position().offset());
         }
 
         private void skipWhitespace() {
-            while (cursor.hasNext() && isWhitespace(cursor.peek())) {
+            while (cursor.hasNext() && LexicalRules.isWhitespace(cursor.peek())) {
                 cursor.advance();
             }
         }
 
-        private void scanDelimiter(TokenType type) {
+        private void scanFixed(TokenType type) {
             SourcePosition start = cursor.position();
             cursor.advance();
             emitToken(type, start);
         }
 
-        /** Temporary fallback for constructs not yet recognized in task 3c. */
-        private void scanUnknown() {
+        private void scanAtom() {
             SourcePosition start = cursor.position();
-            int codePoint = source.codePointAt(start.offset());
-            // SourceCursor advances by UTF-16 units. Preserve a surrogate pair
-            // as one unknown token rather than emitting two diagnostics.
+            boolean danglingEscape = false;
+            while (cursor.hasNext()) {
+                if (cursor.peek() == '\\') {
+                    if (!consumeEscape()) {
+                        danglingEscape = true;
+                        break;
+                    }
+                } else if (startsWith("!-")) {
+                    // Preserve MDL oblist qualifiers inside the raw atom,
+                    // including the default oblist suffix with no name.
+                    cursor.advance();
+                    cursor.advance();
+                } else if (LexicalRules.isAtomCharacter(cursor.peek())) {
+                    cursor.advance();
+                } else {
+                    break;
+                }
+            }
+            String raw = source.substring(start.offset(), cursor.position().offset());
+            TokenType type = LexicalRules.isInteger(raw) ? TokenType.INTEGER : TokenType.SYMBOL;
+            Token token = emitToken(type, start);
+            if (danglingEscape) {
+                report(DiagnosticCode.DANGLING_ESCAPE, "Expected character after escape", token);
+            }
+        }
+
+        private void scanString() {
+            SourcePosition start = cursor.position();
+            cursor.advance(); // opening quote
+            while (cursor.hasNext()) {
+                if (cursor.peek() == '"') {
+                    cursor.advance();
+                    emitToken(TokenType.STRING, start);
+                    return;
+                }
+                if (cursor.peek() == '\\') {
+                    if (!consumeEscape()) {
+                        break;
+                    }
+                } else {
+                    advanceCodePoint();
+                }
+            }
+            Token token = emitToken(TokenType.STRING, start);
+            report(DiagnosticCode.UNTERMINATED_STRING, "Expected closing quotation mark", token);
+        }
+
+        /** Consume the escape and its following source character without decoding it. */
+        private boolean consumeEscape() {
+            cursor.advance(); // backslash
+            if (!cursor.hasNext()) {
+                return false;
+            }
+            advanceCodePoint();
+            return true;
+        }
+
+        private void scanCharacter() {
+            SourcePosition start = cursor.position();
+            cursor.advance(); // !
+            cursor.advance(); // backslash or historical double-quote alias
+            if (!cursor.hasNext()) {
+                Token token = emitToken(TokenType.CHARACTER, start);
+                report(DiagnosticCode.INCOMPLETE_CHARACTER_LITERAL,
+                        "Expected character after literal prefix", token);
+                return;
+            }
+            int codePoint = source.codePointAt(cursor.position().offset());
+            advanceCodePoint();
+            Token token = emitToken(TokenType.CHARACTER, start);
+            if (codePoint > 0x7F) {
+                report(DiagnosticCode.INVALID_CHARACTER_LITERAL,
+                        "Expected ASCII character in literal", token);
+            }
+        }
+
+        /** Retain CRLF as a logical newline and consume supplementary code points together. */
+        private void advanceCodePoint() {
+            int codePoint = source.codePointAt(cursor.position().offset());
             for (int i = 0; i < Character.charCount(codePoint); i++) {
                 cursor.advance();
             }
+        }
+
+        private void scanUnknown() {
+            SourcePosition start = cursor.position();
+            int codePoint = source.codePointAt(start.offset());
+            advanceCodePoint();
             Token token = emitToken(TokenType.UNKNOWN, start);
-            diagnostics.add(new Diagnostic(DiagnosticCode.UNKNOWN_CHARACTER,
-                    "Unrecognized character U+%04X".formatted(codePoint), token.span()));
+            report(DiagnosticCode.UNKNOWN_CHARACTER,
+                    "Unrecognized character U+%04X".formatted(codePoint), token);
+        }
+
+        private void report(DiagnosticCode code, String message, Token token) {
+            diagnostics.add(new Diagnostic(code, message, token.span()));
         }
 
         private Token emitToken(TokenType type, SourcePosition start) {

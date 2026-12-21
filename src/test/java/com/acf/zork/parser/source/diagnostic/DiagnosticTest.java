@@ -35,6 +35,9 @@ class DiagnosticTest {
     void assignsErrorSeverityToLexicalErrors() {
         assertEquals(DiagnosticSeverity.ERROR, DiagnosticCode.UNKNOWN_CHARACTER.severity());
         assertEquals(DiagnosticSeverity.ERROR, DiagnosticCode.UNTERMINATED_STRING.severity());
+        assertEquals(DiagnosticSeverity.ERROR, DiagnosticCode.DANGLING_ESCAPE.severity());
+        assertEquals(DiagnosticSeverity.ERROR, DiagnosticCode.INCOMPLETE_CHARACTER_LITERAL.severity());
+        assertEquals(DiagnosticSeverity.ERROR, DiagnosticCode.INVALID_CHARACTER_LITERAL.severity());
     }
 
     @Test

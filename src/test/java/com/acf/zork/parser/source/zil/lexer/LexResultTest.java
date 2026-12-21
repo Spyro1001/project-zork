@@ -133,7 +133,7 @@ class LexResultTest {
 
     @Test
     void preservesTokensWhenErrorsExist() {
-        Token unknown = new Token(TokenType.UNKNOWN, "#", span(1, 2));
+        Token unknown = new Token(TokenType.UNKNOWN, "\0", span(1, 2));
         List<Token> tokens = List.of(OPEN, unknown, EOF);
         Diagnostic error = new Diagnostic(
                 DiagnosticCode.UNKNOWN_CHARACTER, "Unknown character", unknown.span());

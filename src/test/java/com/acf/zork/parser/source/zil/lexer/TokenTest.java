@@ -21,7 +21,7 @@ class TokenTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
         "FORM_OPEN|<", "FORM_CLOSE|>", "LIST_OPEN|(", "LIST_CLOSE|)",
-        "COMMA|,", "DOT|.", "QUOTE|'", "EXCLAMATION|!", "HASH|#", "SEMICOLON|;"
+        "COMMA|,", "DOT|.", "QUOTE|'", "EXCLAMATION|!", "HASH|#", "SEMICOLON|;", "PERCENT|%"
     })
     void enforcesFixedSpelling(TokenType type, String spelling) {
         assertEquals(spelling, new Token(type, spelling, span(1)).lexeme());

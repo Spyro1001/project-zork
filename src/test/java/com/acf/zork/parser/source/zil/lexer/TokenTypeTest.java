@@ -18,8 +18,23 @@ class TokenTypeTest {
     }
 
     @ParameterizedTest
-    @ValueSource(chars = {',', '.', '\'', '!', '#', ';', '"', 'A', ' ', '\0'})
+    @ValueSource(chars = {',', '.', '\'', '!', '#', ';', '%', '"', 'A', ' ', '\0'})
     void excludesReaderPunctuationAndNonDelimiters(char character) {
         assertTrue(TokenType.delimiterFor(character).isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+        ",|COMMA", ".|DOT", "'|QUOTE", "!|EXCLAMATION", "#|HASH", ";|SEMICOLON", "%|PERCENT"
+    })
+    void resolvesReaderPrefixes(char spelling, TokenType type) {
+        assertEquals(Optional.of(type), TokenType.readerPrefixFor(spelling));
+        assertTrue(type.acceptsLexeme(String.valueOf(spelling)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = {'<', '>', '(', ')', '"', 'A', ' ', '\0'})
+    void excludesNonPrefixes(char character) {
+        assertTrue(TokenType.readerPrefixFor(character).isEmpty());
     }
 }

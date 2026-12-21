@@ -9,10 +9,13 @@ import java.util.Optional;
 public enum TokenType {
     FORM_OPEN("<"), FORM_CLOSE(">"), LIST_OPEN("("), LIST_CLOSE(")"),
     SYMBOL, INTEGER, STRING, CHARACTER,
-    COMMA(","), DOT("."), QUOTE("'"), EXCLAMATION("!"), HASH("#"), SEMICOLON(";"),
+    COMMA(","), DOT("."), QUOTE("'"), EXCLAMATION("!"), HASH("#"), SEMICOLON(";"), PERCENT("%"),
     UNKNOWN, EOF("");
 
-    private static final Map<Character, TokenType> DELIMITERS = buildDelimiterLookup();
+    private static final Map<Character, TokenType> DELIMITERS = buildFixedLookup(
+            EnumSet.of(FORM_OPEN, FORM_CLOSE, LIST_OPEN, LIST_CLOSE));
+    private static final Map<Character, TokenType> READER_PREFIXES = buildFixedLookup(
+            EnumSet.of(COMMA, DOT, QUOTE, EXCLAMATION, HASH, SEMICOLON, PERCENT));
 
     private final String fixedLexeme;
 
@@ -29,15 +32,20 @@ public enum TokenType {
         return Optional.ofNullable(DELIMITERS.get(character));
     }
 
-    private static Map<Character, TokenType> buildDelimiterLookup() {
+    /** Finds reader punctuation; the scanner applies context-sensitive precedence. */
+    static Optional<TokenType> readerPrefixFor(char character) {
+        return Optional.ofNullable(READER_PREFIXES.get(character));
+    }
+
+    private static Map<Character, TokenType> buildFixedLookup(EnumSet<TokenType> types) {
         Map<Character, TokenType> delimiters = new HashMap<>();
-        for (TokenType type : EnumSet.of(FORM_OPEN, FORM_CLOSE, LIST_OPEN, LIST_CLOSE)) {
+        for (TokenType type : types) {
             String spelling = type.fixedLexeme;
             if (spelling == null || spelling.length() != 1) {
-                throw new IllegalStateException("Expected single-character delimiter for " + type);
+                throw new IllegalStateException("Expected single-character spelling for " + type);
             }
             if (delimiters.putIfAbsent(spelling.charAt(0), type) != null) {
-                throw new IllegalStateException("Duplicate structural delimiter: " + spelling);
+                throw new IllegalStateException("Duplicate fixed spelling: " + spelling);
             }
         }
         return Map.copyOf(delimiters);

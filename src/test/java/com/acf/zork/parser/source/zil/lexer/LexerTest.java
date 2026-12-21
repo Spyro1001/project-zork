@@ -104,7 +104,7 @@ class LexerTest {
         assertTrue(result.diagnostics().isEmpty());
     }
 
-    // These exercise the task 3c fallback, not a permanent ZIL validity rule.
+    // Unescaped unsupported code points remain lexical errors.
     @ParameterizedTest
     @ValueSource(strings = {"\0", "\u00A0", "\u2003", "\u200B", "\u000B"})
     void recoversFromUnrecognizedCharactersWithoutSkippingThem(String raw) {
