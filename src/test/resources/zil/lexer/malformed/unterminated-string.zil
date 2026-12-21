@@ -1,0 +1,3 @@
+<CONSTANT TEST-OK 7>
+<CONSTANT TEST-BAD "first
+second

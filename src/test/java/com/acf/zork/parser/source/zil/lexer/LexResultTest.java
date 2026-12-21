@@ -2,6 +2,7 @@ package com.acf.zork.parser.source.zil.lexer;
 
 import com.acf.zork.parser.source.diagnostic.Diagnostic;
 import com.acf.zork.parser.source.diagnostic.DiagnosticCode;
+import com.acf.zork.parser.source.diagnostic.DiagnosticSeverity;
 import com.acf.zork.parser.source.location.SourcePath;
 import com.acf.zork.parser.source.location.SourcePosition;
 import com.acf.zork.parser.source.location.SourceSpan;
@@ -9,6 +10,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -141,6 +144,18 @@ class LexResultTest {
         assertTrue(result.hasErrors());
         assertEquals(tokens, result.tokens());
         assertEquals(List.of(error), result.diagnostics());
+    }
+
+    // Automatically exercises warning-only and mixed diagnostic results when
+    // the first real warning code is introduced; no synthetic production code.
+    @ParameterizedTest
+    @EnumSource(DiagnosticCode.class)
+    void classifiesResultByDiagnosticSeverity(DiagnosticCode code) {
+        Diagnostic finding = new Diagnostic(code, "Finding", span(0, 1));
+        boolean expectedError = code.severity() == DiagnosticSeverity.ERROR;
+        assertEquals(expectedError, new LexResult(List.of(OPEN, EOF), List.of(finding)).hasErrors());
+        assertEquals(expectedError, new LexResult(List.of(OPEN, EOF), List.of(finding, finding)).hasErrors());
+        assertTrue(new LexResult(List.of(OPEN, EOF), List.of(finding, FIRST_ERROR)).hasErrors());
     }
 
     @Test
