@@ -4,7 +4,7 @@ import com.acf.zork.parser.source.location.SourceSpan;
 import java.util.Objects;
 
 /** An immutable source analysis finding with a precise source location. */
-public record Diagnostic(DiagnosticCode code, String message, SourceSpan span) {
+public record Diagnostic(DiagnosticCode code, String message, SourceSpan span) implements SourceDiagnostic {
     public Diagnostic {
         Objects.requireNonNull(code, "code");
         Objects.requireNonNull(message, "message");
@@ -15,6 +15,7 @@ public record Diagnostic(DiagnosticCode code, String message, SourceSpan span) {
         }
     }
 
+    @Override
     public DiagnosticSeverity severity() {
         return code.severity();
     }

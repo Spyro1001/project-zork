@@ -1,2 +1,2 @@
-/** Immutable, source-preserving ZIL expression and document model. */
+/** Source-preserving ZIL syntax model and structural parsing infrastructure. */
 package com.acf.zork.parser.source.zil.syntax;
