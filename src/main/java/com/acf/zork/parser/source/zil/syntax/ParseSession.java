@@ -8,9 +8,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Mutable, invocation-local working state for the future stateless Parser.
- * Grammar, recursion guard and source-level recovery are implemented in
- * Tasks 4c and 4d; this class never pretends to parse unexamined input.
+ * Mutable, invocation-local working state for the stateless Parser.
+ * Grammar recognition, recursion guard and recovery belong to the
+ * invocation-local grammar recognizer.
  */
 final class ParseSession {
     private final LexResult input;
@@ -20,6 +20,10 @@ final class ParseSession {
     ParseSession(LexResult input) {
         cursor = new TokenCursor(input);
         this.input = input;
+    }
+
+    LexResult input() {
+        return input;
     }
 
     TokenCursor cursor() {
