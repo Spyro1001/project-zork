@@ -1,5 +1,6 @@
 package com.acf.zork.parser.source.zil;
 
+import com.acf.zork.parser.source.GitRevision;
 import com.acf.zork.parser.source.SourceRevision;
 import com.acf.zork.parser.source.location.SourcePath;
 import org.junit.jupiter.api.Test;
@@ -12,14 +13,14 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ZilInputsTest {
-    private final SourceRevision revision = new SourceRevision("historicalsource/zork1",
-            "97b7b3d68c075dd9af7da499c3e9690ada3471fd");
+    private final SourceRevision revision = new SourceRevision("https://example.test/synthetic",
+            new GitRevision("1".repeat(40)));
     private final ZilBuildOptions options = new ZilBuildOptions(Map.of());
 
     @Test
     void rejectsMissingProvenance() {
-        assertThrows(IllegalArgumentException.class, () -> new SourceRevision(" ", "abc"));
-        assertThrows(IllegalArgumentException.class, () -> new SourceRevision("repo", ""));
+        assertThrows(IllegalArgumentException.class, () -> new SourceRevision(" ", revision.revision()));
+        assertThrows(IllegalArgumentException.class, () -> new GitRevision(""));
     }
 
     @Test
@@ -34,12 +35,12 @@ class ZilInputsTest {
     @Test
     void requiresExplicitEncoding() {
         assertThrows(NullPointerException.class,
-                () -> new ZilParseRequest(revision, new SourcePath("zork1.zil"), null, options));
+                () -> new ZilParseRequest(revision, 1, "000101", new SourcePath("zork1.zil"), null, options));
     }
 
     @Test
     void requiresEntryPath() {
         assertThrows(NullPointerException.class,
-                () -> new ZilParseRequest(revision, null, StandardCharsets.UTF_8, options));
+                () -> new ZilParseRequest(revision, 1, "000101", null, StandardCharsets.UTF_8, options));
     }
 }
