@@ -64,7 +64,7 @@ class ParserCompoundTest {
             case AtomNode atom -> atom.token().type().name();
             case FormNode form -> "F" + childShapes(form.children());
             case ListNode list -> "L" + childShapes(list.children());
-            case PrefixNode prefix -> throw new AssertionError("4c must not construct reader nodes");
+            case PrefixNode prefix -> throw new AssertionError("Compound-only fixture unexpectedly produced a reader node");
         };
     }
 

@@ -31,7 +31,7 @@ class ParserStateIsolationTest {
         var parser = new Parser();
         var valid = input("<A (B)>");
         var expected = parser.parse(valid);
-        for (String source : List.of("<)", "]", ";X", "<".repeat(129), "(A", ">")) {
+        for (String source : List.of("<)", "]", ";", "<".repeat(129), "(A", ">")) {
             var bad = parser.parse(input(source));
             assertTrue(bad.hasErrors());
             assertTrue(bad.document().isEmpty());

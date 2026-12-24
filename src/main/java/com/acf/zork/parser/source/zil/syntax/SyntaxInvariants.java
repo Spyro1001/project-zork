@@ -20,9 +20,16 @@ final class SyntaxInvariants {
 
     static boolean isUnaryPrefix(TokenType type) {
         return switch (type) {
-            // Semicolon retains the suppressed expression for source fidelity;
-            // evaluation and contextual reader grammar belong to later stages.
-            case COMMA, DOT, QUOTE, SEMICOLON -> true;
+            // Node vocabulary only; the parser checks reader context and never evaluates it.
+            case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT -> true;
+            default -> false;
+        };
+    }
+
+    /** Segment notation uses one logical marker made of adjacent characters. */
+    static boolean isSegmentOperandStart(TokenType type) {
+        return switch (type) {
+            case FORM_OPEN, COMMA, DOT -> true;
             default -> false;
         };
     }
@@ -73,12 +80,12 @@ final class SyntaxInvariants {
         }
     }
 
-    /** Get the first token's span in O(1), even for a nested prefix. */
-    static SourceSpan leadingSpan(SyntaxNode node) {
+    /** Get the first token in O(1), even for a nested prefix. */
+    static Token leadingToken(SyntaxNode node) {
         return switch (node) {
-            case AtomNode atom -> atom.token().span();
-            case CompoundNode compound -> compound.opening().span();
-            case PrefixNode prefix -> prefix.prefix().span();
+            case AtomNode atom -> atom.token();
+            case CompoundNode compound -> compound.opening();
+            case PrefixNode prefix -> prefix.prefix();
         };
     }
 }

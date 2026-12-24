@@ -14,21 +14,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PrefixNodeTest {
     @ParameterizedTest
-    @EnumSource(names = {"COMMA", "DOT", "QUOTE", "SEMICOLON"})
+    @EnumSource(names = {"COMMA", "DOT", "QUOTE", "SEMICOLON", "PERCENT", "EXCLAMATION"})
     void retainsSupportedPrefixAndOperand(TokenType type) {
         var prefix = token(type, 0);
-        var operand = atom("X", 2);
+        SyntaxNode operand = type == TokenType.EXCLAMATION
+                ? new PrefixNode(token(TokenType.COMMA, 1), atom("X", 2))
+                : atom("X", 2);
         var node = new PrefixNode(prefix, operand);
         assertSame(prefix, node.prefix());
         assertSame(operand, node.operand());
         assertEquals(span(0, 3), node.span());
-        var equal = new PrefixNode(token(type, 0), atom("X", 2));
+        SyntaxNode equalOperand = type == TokenType.EXCLAMATION
+                ? new PrefixNode(token(TokenType.COMMA, 1), atom("X", 2))
+                : atom("X", 2);
+        var equal = new PrefixNode(token(type, 0), equalOperand);
         assertEquals(equal, node);
         assertEquals(equal.hashCode(), node.hashCode());
     }
 
     @ParameterizedTest
-    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"COMMA", "DOT", "QUOTE", "SEMICOLON"})
+    @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"COMMA", "DOT", "QUOTE", "SEMICOLON", "PERCENT", "EXCLAMATION"})
     void rejectsNonUnaryTokenTypes(TokenType type) {
         assertThrows(IllegalArgumentException.class, () -> new PrefixNode(token(type, 0), atom("X", 4)));
     }

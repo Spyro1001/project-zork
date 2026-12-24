@@ -59,12 +59,12 @@ class ParserProgressTest {
 
     @Test
     void drainsLargeFatalTailWithoutAdditionalGrammarRecursion() {
-        var lexical = input("<)" + "<".repeat(100_000));
+        var lexical = input("<".repeat(129) + "<".repeat(100_000));
         var result = parser.parse(lexical);
         assertSame(lexical, result.lexResult());
         assertTrue(result.document().isEmpty());
         assertEquals(1, result.syntaxDiagnostics().size());
-        assertEquals(SyntaxDiagnosticCode.MISMATCHED_CLOSING_DELIMITER,
+        assertEquals(SyntaxDiagnosticCode.NESTING_DEPTH_EXCEEDED,
                 result.syntaxDiagnostics().getFirst().code());
     }
 

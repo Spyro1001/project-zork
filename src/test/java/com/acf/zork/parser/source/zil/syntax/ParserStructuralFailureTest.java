@@ -42,10 +42,10 @@ class ParserStructuralFailureTest {
 
     static Stream<Arguments> mismatches() {
         return Stream.of(
-                Arguments.of("<)", 0, 1),
-                Arguments.of("(>", 0, 1),
-                Arguments.of("<A)", 0, 2),
-                Arguments.of("(A>", 0, 2),
+                Arguments.of("<)>", 0, 1),
+                Arguments.of("(>)", 0, 1),
+                Arguments.of("<A)>", 0, 2),
+                Arguments.of("(A>)", 0, 2),
                 Arguments.of("<(A>", 1, 3),
                 Arguments.of("(<A)", 1, 3),
                 Arguments.of("<() )> <AFTER>", 0, 4),
@@ -54,7 +54,7 @@ class ParserStructuralFailureTest {
 
     @ParameterizedTest
     @MethodSource("mismatches")
-    void reportsWrongCloserAndInnermostOpeningThenTerminates(String source, int opening, int wrong) {
+    void reportsWrongCloserAndInnermostOpeningThenSynchronizes(String source, int opening, int wrong) {
         var lexical = input(source);
         var diagnostic = onlySyntaxFailure(lexical, SyntaxDiagnosticCode.MISMATCHED_CLOSING_DELIMITER);
         assertEquals(span(wrong, wrong + 1), diagnostic.span());
@@ -64,28 +64,36 @@ class ParserStructuralFailureTest {
 
     static Stream<Arguments> missingClosers() {
         return Stream.of(
-                Arguments.of("<", 0),
-                Arguments.of("(", 0),
-                Arguments.of("<A", 0),
-                Arguments.of("(A", 0),
-                Arguments.of("<(A", 1),
-                Arguments.of("(<A", 1),
-                Arguments.of("<(A)", 0),
-                Arguments.of("(<A> ", 0));
+                Arguments.of("<", List.of(0)),
+                Arguments.of("(", List.of(0)),
+                Arguments.of("<A", List.of(0)),
+                Arguments.of("(A", List.of(0)),
+                Arguments.of("<(A", List.of(1, 0)),
+                Arguments.of("(<A", List.of(1, 0)),
+                Arguments.of("<(A)", List.of(0)),
+                Arguments.of("(<A> ", List.of(0)));
     }
 
     @ParameterizedTest
     @MethodSource("missingClosers")
-    void reportsMissingCloserAtEofWithoutInventingToken(String source, int opening) {
+    void reportsMissingCloserAtEofWithoutInventingToken(String source, List<Integer> openings) {
         var lexical = input(source);
-        var diagnostic = onlySyntaxFailure(lexical, SyntaxDiagnosticCode.MISSING_CLOSING_DELIMITER);
-        assertEquals(lexical.tokens().getLast().span(), diagnostic.span());
-        assertEquals(0, diagnostic.span().length());
-        assertEquals(span(opening, opening + 1), diagnostic.relatedSpan().orElseThrow());
+        var result = parser.parse(lexical);
+        assertTrue(result.document().isEmpty());
+        assertSame(lexical, result.lexResult());
+        assertEquals(openings.size(), result.syntaxDiagnostics().size());
+        for (int i = 0; i < openings.size(); i++) {
+            var diagnostic = result.syntaxDiagnostics().get(i);
+            int opening = openings.get(i);
+            assertEquals(SyntaxDiagnosticCode.MISSING_CLOSING_DELIMITER, diagnostic.code());
+            assertEquals(lexical.tokens().getLast().span(), diagnostic.span());
+            assertEquals(0, diagnostic.span().length());
+            assertEquals(span(opening, opening + 1), diagnostic.relatedSpan().orElseThrow());
+        }
     }
 
     static Stream<Arguments> readerConstructs() {
-        return Stream.of(",", ".", "'", "!", "#", ";", "%")
+        return Stream.of("!", "#")
                 .flatMap(marker -> Stream.of(
                         Arguments.of(marker + "X <AFTER>", 0),
                         Arguments.of("<A " + marker + "(B)>", 3)));
@@ -93,7 +101,7 @@ class ParserStructuralFailureTest {
 
     @ParameterizedTest
     @MethodSource("readerConstructs")
-    void explicitlyRejectsReaderPunctuationWithoutSkippingOperand(String source, int offset) {
+    void rejectsUnsupportedReaderMarkerWithoutGuessingOperand(String source, int offset) {
         var lexical = input(source);
         assertFalse(lexical.hasErrors());
         var diagnostic = onlySyntaxFailure(lexical, SyntaxDiagnosticCode.UNSUPPORTED_SYNTAX);
@@ -102,7 +110,7 @@ class ParserStructuralFailureTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"%%<A>", "!,X", ";<(A) (B)>", "#TYPE <A>"})
+    @ValueSource(strings = {"!X", "! <A>", "!'(A)", "#TYPE <A>"})
     void doesNotGuessAtContextualReaderSemantics(String source) {
         var lexical = input(source);
         var diagnostic = onlySyntaxFailure(lexical, SyntaxDiagnosticCode.UNSUPPORTED_SYNTAX);
@@ -125,7 +133,7 @@ class ParserStructuralFailureTest {
 
     @Test
     void continuesPastDiagnosedUnknownAndFindsLaterMismatch() {
-        var lexical = input("<[ A) <AFTER>");
+        var lexical = input("<[ A)> <AFTER>");
         var result = parser.parse(lexical);
         assertTrue(result.hasLexicalErrors());
         assertTrue(result.hasSyntaxErrors());
@@ -166,12 +174,14 @@ class ParserStructuralFailureTest {
     }
 
     @Test
-    void retainsPriorFindingsButDoesNotCascadeAfterFatalMismatch() {
+    void retainsPriorFindingsAndContinuesAfterAncestorMismatch() {
         var lexical = input("> A ) <(B> ) >");
         var result = parser.parse(lexical);
         assertEquals(List.of(SyntaxDiagnosticCode.UNEXPECTED_CLOSING_DELIMITER,
                         SyntaxDiagnosticCode.UNEXPECTED_CLOSING_DELIMITER,
-                        SyntaxDiagnosticCode.MISMATCHED_CLOSING_DELIMITER),
+                        SyntaxDiagnosticCode.MISMATCHED_CLOSING_DELIMITER,
+                        SyntaxDiagnosticCode.UNEXPECTED_CLOSING_DELIMITER,
+                        SyntaxDiagnosticCode.UNEXPECTED_CLOSING_DELIMITER),
                 result.syntaxDiagnostics().stream().map(f -> f.code()).toList());
         assertTrue(result.document().isEmpty());
     }
