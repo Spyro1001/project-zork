@@ -1,0 +1,2 @@
+# Parser fixtures have intentional physical line endings and source offsets.
+src/test/resources/zil/syntax/**/*.zil text eol=lf

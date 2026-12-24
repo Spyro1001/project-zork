@@ -1,0 +1,3 @@
+'(A ,B .C) !<PACK A> !,VALUE !.VALUE
+%%<MAKE 'NAME> ;<OMIT (A ;(B C))> KEEP
+;<IGNORE> AFTER

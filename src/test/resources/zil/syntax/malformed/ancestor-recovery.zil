@@ -1,0 +1,4 @@
+<BEGIN (A)>
+<BROKEN (B>
+<NEXT (,)>
+<FINISH C>

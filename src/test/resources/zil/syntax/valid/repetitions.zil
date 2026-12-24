@@ -1,0 +1,3 @@
+<DEFINE SAME (A)>
+<DEFINE SAME (A)>
+;(<DEFINE SAME (A)>)
