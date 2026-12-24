@@ -1,2 +1,5 @@
 # Parser fixtures have intentional physical line endings and source offsets.
 src/test/resources/zil/syntax/**/*.zil text eol=lf
+
+# Manifest goldens are exact canonical UTF-8/LF bytes.
+src/test/resources/zil/manifest/*.json text eol=lf

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project Zork source manifest, version 1",
+  "description": "Supplementary structural schema. The Java codec is authoritative for strict token types, duplicate names, canonical paths, Unicode, unique paths, entry-point membership, byte limits and canonical serialization.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "source",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "revision",
+        "release",
+        "serial",
+        "entryPoint",
+        "encoding",
+        "buildOptions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 65536
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?!0+$)(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "release": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "serial": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "entryPoint": {
+          "$ref": "#/$defs/sourcePath"
+        },
+        "encoding": {
+          "type": "string",
+          "enum": [
+            "US-ASCII",
+            "ISO-8859-1",
+            "UTF-8",
+            "UTF-16",
+            "UTF-16BE",
+            "UTF-16LE"
+          ]
+        },
+        "buildOptions": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "byteLength",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/sourcePath"
+          },
+          "byteLength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854775807
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourcePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "^(?!/)(?![\\s\\S]*//)(?![\\s\\S]*(?:^|/)\\.{1,2}(?:/|$))(?![\\s\\S]*[\\\\:\\u0000])(?![\\s\\S]*/$)[\\s\\S]+$"
+    }
+  }
+}
