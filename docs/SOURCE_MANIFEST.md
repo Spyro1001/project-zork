@@ -2,6 +2,9 @@
 
 The source manifest identifies the original byte inventory associated with a Task 2a
 `ZilParseRequest`. It is a **claim** about source evidence until verified (Tasks 2c–2d).
+The [offline source verifier](SOURCE_VERIFICATION.md) checks agreement with
+these claims and supplies immutable decoded text; independent historical
+evidence must establish that the claims themselves are correct.
 It is not a copy of source content, an importer identity, a Git checkout attestation,
 or an instruction to concatenate or execute files. A change to the importer alone
 does not change the manifest. `ImportIdentity` separately associates the source request
@@ -41,8 +44,12 @@ backslashes, colons, NUL, empty or blank components, dot or traversal components
 Case and other valid spelling are preserved. Distinct case-sensitive paths and
 duplicate digests under distinct paths are allowed. Directory existence, symlinks,
 platform representability, exact case on disk, containment and digest truth are
-Task 2c responsibilities. No normalization or filesystem calls occur here.
-An empty file is permitted; the claimed length and digest are verified later.
+checked by the [Task 2c verifier](SOURCE_VERIFICATION.md). No normalization or
+filesystem calls occur in the manifest model or codec.
+An empty file is permitted; the claimed length and digest are verified during
+acquisition. The verifier has independent operational ceilings of 16 MiB per
+file and 128 MiB for eligible aggregate source bytes, plus a one-byte extension
+probe per eligible entry. These are not schema limits.
 
 ## Canonical bytes (project-specific profile, not RFC 8785)
 
@@ -120,6 +127,6 @@ All unit fixtures are synthetic, including the golden bytes, and tests do not
 require a checkout of historical sources or network access. Test strict reader
 mutations, record invariants, exact JSON bytes, escaping, resource ceilings,
 round trips, all 120 permutations of a five-file inventory, property/whitespace
-metamorphic changes and concurrent isolation. Actual source hashing, decoding,
-independent historical file evidence and reproducibility baseline remain Tasks
-2c–2e. Task 4f remains gated by those tasks.
+metamorphic changes and concurrent isolation. Actual source hashing and decoding are implemented by Task 2c, with a separate
+synthetic verification suite. Independent historical file evidence and a
+reproducibility baseline remain Tasks 2d–2e. Task 4f remains gated.
