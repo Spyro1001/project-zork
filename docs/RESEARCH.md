@@ -46,3 +46,8 @@ A chronological guide to the work so far. See the [project plan](PROJECT_PLAN.md
 - **Groundhog Day experiments.** Proposed resetting the game while retaining agent memory to study learning across repeated attempts.
 - **Random seed.** Chose `42L` for reproducible examples as a nod to Infocom’s *The Hitchhiker’s Guide to the Galaxy*.
 - **Research files.** Swapped the document names so SOURCE_ANALYSIS.md holds the technical findings and RESEARCH.md records how the project developed.
+
+## December 26 — Historical reader investigation (F-012/S-012)
+
+- **Early compiler recovery.** Located archived ZILCH and ZAP sources, the restored ITS toolchain guide, and direct evidence of ZILCH delegating source input to MDL `LOAD`.
+- **Native reader inspection.** Located the circa-1981 TOPS-20 MDL assembly implementation. Its ordinary hash branch reads a type designator and a complete operand and invokes `CHTYPE`; it has separate template and numeric byte-string branches. See [historical reader research](HISTORICAL_READER_RESEARCH.md) for pinned sources, line references, dialect qualifications and outstanding review items.
