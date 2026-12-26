@@ -136,18 +136,107 @@ storage width, signedness, range, packed representation or compiler output
 from a type spelling. The numeric-designator byte-string branch is separate
 from the atom designator BYTE.
 
-## 5. Implications and remaining work for Task 4f
+## 5. Historical occurrence reconciliation
+
+**2026-12-26 — Task 4f.4a occurrence review.** The 18 ordered diagnostics in
+the [4f.3 preserved baseline](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
+were independently matched to their corresponding source locations in the
+pinned historical revision `97b7b3d68c075dd9af7da499c3e9690ada3471fd`.
+
+### Evidence and method
+
+- Re-read the committed version-1 [reviewed manifest](../src/test/resources/zil/manifest/zork1-r119-880429.json)
+  and independently calculated its SHA-256:
+  `63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`, matching the original 4f.3 report.
+- Retrieved only the five affected files from that exact historical Git
+  revision. Independently checked US-ASCII encoding, byte lengths and SHA-256
+  for all five against the reviewed manifest (total 244,692 bytes).
+- Matched the baseline zero-based diagnostic offsets and one-based line/column
+  coordinates to the hash markers and checked both type-designator and operand
+  boundaries against the verified source text. Used a small read-only
+  independent structural scan, not the importer under investigation: for
+  lists, walk matching list/form delimiters with a stack and account for
+  quoted strings, escapes and character literals; for integers, verify a
+  complete decimal token followed by a recognized boundary. No source snippets
+  or literal values are retained in this record.
+- This is occurrence-level static evidence, not another complete historical
+  harness run. It verifies the five affected files, not a new verification
+  run over the full ten-file inventory. Original report identity is unchanged.
+
+| Affected file | Verified bytes | Historical Git blob |
+| --- | ---: | --- |
+| `1actions.zil` | 131,099 | `9c0f3fc86f736f479e089d2f06747189c284eab2` |
+| `gclock.zil` | 1,596 | `3bc1f0d6f339be6d5d6bf8d1341131dc32f5b2d8` |
+| `gmain.zil` | 8,401 | `965fe1dce3699488ac6f6a1dde37a5082bbfaf9a` |
+| `gparser.zil` | 42,915 | `65180d3784c31d9d2555553f52c385dec4d1ffe2` |
+| `gverbs.zil` | 60,681 | `309103ac9f351b4d0e3abdd3ad4b24bd8a470ada` |
+
+### Ordered occurrence disposition
+
+All 18 hashes are immediately followed by a four-character atom designator,
+and exactly one whitespace code unit separates the designator and the operand.
+For each row, the hash is at the given offset; its one-code-unit span is
+followed by the designator interval `[offset+1, offset+5)`. Intervals below
+are zero-based UTF-16 half-open ranges. Since the verified inputs are US-ASCII,
+these also coincide with byte offsets. The next significant boundary is the
+first non-whitespace character after the complete operand, classified without
+reproducing its contents.
+
+| File | Hash line:column | Hash offset | Type | Operand kind | Operand interval | Next boundary |
+| --- | --- | ---: | --- | --- | --- | --- |
+| `1actions.zil` | 3995:3 | 125498 | `DECL` | List | `[125504, 125520)` | Form opener |
+| `1actions.zil` | 4027:3 | 126570 | `DECL` | List | `[126576, 126600)` | Form opener |
+| `gclock.zil` | 22:3 | 329 | `DECL` | List | `[335, 383)` | Form opener |
+| `gclock.zil` | 27:3 | 489 | `DECL` | List | `[495, 572)` | Form opener |
+| `gclock.zil` | 44:3 | 1013 | `DECL` | List | `[1019, 1077)` | Form opener |
+| `gmain.zil` | 236:2 | 6146 | `DECL` | List | `[6152, 6217)` | Form opener |
+| `gparser.zil` | 35:22 | 702 | `BYTE` | Decimal integer | `[708, 709)` | Next diagnosed hash |
+| `gparser.zil` | 35:30 | 710 | `BYTE` | Decimal integer | `[716, 717)` | Form closer |
+| `gparser.zil` | 37:22 | 779 | `BYTE` | Decimal integer | `[785, 786)` | Next diagnosed hash |
+| `gparser.zil` | 37:30 | 787 | `BYTE` | Decimal integer | `[793, 794)` | Form closer |
+| `gparser.zil` | 39:22 | 858 | `BYTE` | Decimal integer | `[864, 865)` | Next diagnosed hash |
+| `gparser.zil` | 39:30 | 866 | `BYTE` | Decimal integer | `[872, 873)` | Form closer |
+| `gparser.zil` | 86:26 | 2195 | `BYTE` | Decimal integer | `[2201, 2202)` | Next diagnosed hash |
+| `gparser.zil` | 86:34 | 2203 | `BYTE` | Decimal integer | `[2209, 2210)` | Form closer |
+| `gparser.zil` | 1249:3 | 38381 | `DECL` | List | `[38387, 38459)` | Form opener |
+| `gverbs.zil` | 527:3 | 14259 | `DECL` | List | `[14265, 14308)` | Other non-whitespace |
+| `gverbs.zil` | 1405:2 | 38612 | `DECL` | List | `[38618, 38665)` | Form opener |
+| `gverbs.zil` | 1901:3 | 52383 | `DECL` | List | `[52389, 52434)` | Form opener |
+
+**Finding:** All 18 diagnosed occurrences have the ordinary hash-typed-object
+structural shape supported by the historical reader evidence. Specifically:
+
+- All ten DECL operands are balanced lists containing nested compounds with
+  maximum relative compound nesting of two (outer list counted as one).
+  Two span physical line breaks. No nested hash, quoted string, escape or
+  character literal occurred within these ten operands.
+- All eight BYTE operands are single, nonnegative decimal digits. They occur
+  as four consecutive pairs of typed expressions, each pair followed
+  immediately by a form closer after the second integer. The type spelling
+  and operand boundary must be preserved; the second hash belongs to a new
+  expression, not to the first operand. No numeric literal values are recorded.
+- None of the 18 occurrences uses a numeric type designator, brace template,
+  interposed comment, separated hash/type designator, or nested typed
+  operand. Those possibilities are not disproved by their absence here.
+- This establishes one ordinary structural syntax family with two observed
+  type names and two operand shapes. It does not establish the historical
+  BYTE type's storage representation, range or meaning, nor semantic
+  runtime validity or compilation success.
+
+The evidence therefore supports consideration of a single general typed-object
+syntax representation rather than a type-name-specific patch. The exact model,
+supported grammar, error recovery, depth accounting and compatibility impact
+remain subject to the 4f.4b contract review and 4f.4c design approval.
+
+## 6. Implications and remaining work for Task 4f
 
 The [4f.3 characterization](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
 recorded 18 syntax errors (DECL x10, BYTE x8) and five accepted files of ten,
-with no lexical errors. The ordinary typed-object path is compelling evidence
-for a common syntax explanation, not a complete per-occurrence reconciliation.
+with no lexical errors. The occurrence reconciliation above establishes the same ordinary typed-object
+shape at all 18 reported diagnostic locations.
 
 For subsequent review:
 
-- Reconcile all 18 diagnosed occurrences using metadata and structural shapes
-  only. Confirm actual designator and operand boundaries and any dialect
-  differences before claiming compatibility.
 - Review the present lexer/token, syntax-node, parser, recovery and
   conservation contracts before approving changes.
 - Consider a common source-preserving representation for hash, atom type
@@ -168,6 +257,7 @@ For subsequent review:
   during 4f.4e and 4f.5.
 
 **Status:** Historical source inspection and documentation corroboration
-recorded. Task 4f.4a remains open pending occurrence-level reconciliation and
-review. No importer implementation, regression test, historical compilation
-or corpus acceptance result is claimed by this record.
+recorded; occurrence-level structural reconciliation completed for all 18
+baseline diagnostics. Task 4f.4a remains open pending developer review.
+No importer implementation, regression test, historical compilation or new
+corpus acceptance result is claimed by this record.
