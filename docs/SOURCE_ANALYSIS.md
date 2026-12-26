@@ -239,13 +239,16 @@ All temporary historical byte material was discarded.
 
 No source, story binary, generated historical data, temporary inspection
 scripts or tool artifacts were added to Project Zork. No historical code was
-executed. Reconcile the full external checkout and use the reviewed canonical
-manifest through the offline verifier in Task 2e. The
+executed. Task 2e reconciles the external checkout through the offline
+verifier and the reviewed canonical manifest. The
 [committed baseline](../src/test/resources/zil/manifest/zork1-r119-880429.json)
 was generated from this independently established inventory. A second
 pinned-content acquisition and direct Java verification matched all ten
-files, and controlled rejection checks passed. The full clean Git checkout
-and Maven profile still require developer verification. See
+files, and controlled rejection checks passed. The developer subsequently
+confirmed the clean pinned Git checkout and successful actual Maven historical
+profile (142/142, no skips), expected missing-root failure, ordinary build
+success and clean application JAR at Project Zork commit `20bdd0df`. Task 2
+is complete; corpus parsing remains a separate obligation. See
 [SOURCE_VERIFICATION.md](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
 for byte-preserving acquisition and run evidence, and
 [F-012](requirements/F-012.md) for check status.

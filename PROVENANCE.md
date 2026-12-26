@@ -158,9 +158,12 @@ under verification. Its exact 1,822 canonical bytes have SHA-256
 The [verification procedure](docs/SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
 records a successful offline direct-Java verification of the pinned
 ten-file byte snapshot, mutation rejection and restoration. No historical
-source or binary is committed, parsed or executed. Full external
-clean-checkout and Java 25 Maven/profile acceptance are pending developer
-verification; historical corpus reconciliation remains gated.
+source or binary is committed, parsed or executed. The developer subsequently
+verified the pinned clean external checkout, successful ordinary build,
+expected missing-root profile failure, 142/142 actual historical profile
+checks (no skips, errors or failures) and a clean application JAR at
+Project Zork commit `20bdd0df`. Task 2 is accepted; historical corpus
+reconciliation is unblocked for design review, not yet certified.
 
 ## 4. Licensing and Intellectual Property
 

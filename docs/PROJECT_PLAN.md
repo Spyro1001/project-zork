@@ -380,10 +380,12 @@ F-005 through F-011 are complete at the design level. [ARCHITECTURE.md](ARCHITEC
 #### Next activity
 
 F-012 — Original world geography and room content, beginning with Zork I.
-S-012 Task 2a–2d are developer verified. Task 2e has a metadata-only
-canonical baseline and an opt-in offline verification suite; full clean
-external-checkout and Java 25 Maven/profile developer acceptance remain open.
+S-012 Task 2a–2e are developer verified. The metadata-only canonical baseline
+and opt-in offline verification suite are accepted: ordinary build success,
+expected missing-root profile failure, clean pinned external checkout,
+142/142 actual historical JUnit tests passed without skips and clean JAR.
 See [F-012](requirements/F-012.md) and the
 [verification procedure](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline).
-Task 4f remains gated by Task 2e. M1 remains open until the playable slice
-passes its implementation checks.
+Task 2 is closed. Task 4f is unblocked for historical corpus reconciliation
+design review; no parser acceptance is yet claimed for the historical corpus.
+M1 remains open until the playable slice passes its implementation checks.
