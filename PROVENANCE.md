@@ -112,6 +112,42 @@ Examination of the `V-VERSION` routine in `gverbs.zil` confirms that the display
 
 The identification of these historical versions does not, by itself, establish equivalence between the archived source code and a corresponding compiled story file. Such equivalence remains subject to separate verification.
 
+
+#### Zork I — Task 2d evidence review (2026-12-25)
+
+The historical source baseline is unchanged. The published
+[commit](https://github.com/historicalsource/zork1/commit/97b7b3d68c075dd9af7da499c3e9690ada3471fd)
+resolves to the full selected SHA and tree
+`05aa5bb5e917b1c4d38b8dd876957acfe9c9de04` (commit timestamp
+2025-11-20T16:27:37Z, equivalent to the recorded +09:00 timestamp).
+The [pinned assembly report](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.errors#L1-L2)
+and [build chart](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.chart#L2) identify release 119
+and the 1988-04-29 build. The pinned story blob's header independently
+identifies version 3, release 119, and serial 880429, with actual and
+declared length 86,838 bytes; the two tracked story paths reference the same
+blob. The [independent catalog](https://eblong.com/infocom/) corroborates
+the release/serial designation as the final developer version.
+
+The [historical evidence review](docs/SOURCE_ANALYSIS.md#s-012-task-2d--independent-historical-evidence)
+records the ten exact compilation-input paths, root directives and inclusion
+order corroborated by the compiler transcript, Git blob IDs, independently
+computed raw SHA-256 values and lengths, and per-file encoding and line-ending
+observations. All ten inputs total 345,199 bytes. Strict ASCII and UTF-8
+decoding are byte-compatible; the original encoding designation and complete
+historical compiler environment are not established. US-ASCII and no external
+definition overrides are selected for static importer acquisition, not asserted
+as the original compiler configuration. Git blob bytes, not a normalized
+checkout, are authoritative. No historical narrative or compiled game
+is introduced into the project by this evidence review.
+
+These observations distinguish the 1988 compilation evidence, the 2025
+upstream publication commit, the 2026-12-16 baseline selection and the
+2026-12-25 independent verification. No historic compiler was run and
+source-to-binary correspondence remains unresolved: the archived release
+identity is not a certification of bit-identical recompilation. Task 2e
+will commit the reviewed manifest and demonstrate offline verification on a
+clean external checkout; historical corpus reconciliation remains gated.
+
 ## 4. Licensing and Intellectual Property
 
 ### 4.1 Original Zork Source Code

@@ -54,6 +54,196 @@ A useful numerical cross-check: the 110 room declarations and 122 object declara
 
 This is a static source inventory, not a runtime behavioral verification. The binary header was independently inspected, but the archived source was neither compiled nor executed.
 
+## S-012 Task 2d — Independent historical evidence
+
+**Evidence review:** 2026-12-25. **Project baseline:** `f5dcde4cd3f980260551888dbbf0755ca0cfa1fa`.
+**Scope:** Published Git objects for the pinned Zork I revision; no compilation,
+execution, semantic extraction, or copying of historical source into Project Zork.
+Task 2e owns the committed machine-readable manifest and the end-to-end
+offline acceptance/rejection demonstration on a clean external checkout.
+
+Use the following confidence distinctions where material: **observed** means
+directly established from a pinned artifact; **corroborated** means supported
+by independent evidence; **inferred** means a conclusion from observations;
+**unresolved** means evidence is missing, ambiguous, or conflicting. A
+deliberate importer configuration choice is not a historical claim.
+
+### Identity and release evidence
+
+| Claim | Classification and basis |
+| --- | --- |
+| Repository and full revision | Observed: [Git commit object](https://api.github.com/repos/historicalsource/zork1/git/commits/97b7b3d68c075dd9af7da499c3e9690ada3471fd) resolves to `97b7b3d68c075dd9af7da499c3e9690ada3471fd`, with root tree `05aa5bb5e917b1c4d38b8dd876957acfe9c9de04`. GitHub reports a valid signature; no separate key/signature authentication was performed. |
+| Publication timestamp | Observed: 2025-11-20T16:27:37Z (2025-11-21T01:27:37+09:00 in the signed commit payload), distinct from the April 1988 compilation date, 2026-12-16 baseline selection and 2026-12-25 evidence review. |
+| Inventory | Observed: [recursive Git tree](https://api.github.com/repos/historicalsource/zork1/git/trees/05aa5bb5e917b1c4d38b8dd876957acfe9c9de04?recursive=1) is not truncated; 20 tracked blobs (all mode 100644), including exactly ten ZIL files, plus the COMPILED tree. Independently recomputed the root and COMPILED tree SHA-1 identities from tree entry modes/names/object IDs. |
+| Release 119; 1988-04-29 | Corroborated: [zork1.errors](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.errors#L1-L2) records the April 29, 1988 assembly and release 119; [zork1.chart](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.chart#L2) records the April 29 release-119 build and 86,838 bytes. |
+| Version 3, release 119, serial 880429 | Observed in the binary header of [COMPILED/zork1.z3](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/COMPILED/zork1.z3): version byte at offset 0, big-endian release word at 2, six ASCII serial bytes at 18, version-3 length word at 26 multiplied by 2 = 86,838 bytes, equal to the actual length. [Z-Machine Standard §11](https://www.inform-fiction.org/zmachine/standards/z1point1/sect11.html) and [Appendix B](https://www.inform-fiction.org/zmachine/standards/z1point1/appb.html) describe the header convention. The tree assigns both story files the same blob ID `e447402828441d44375b2b067befcd0ef02b37b7`; the inspected blob has SHA-256 `37084966477dff679282de42974b2077156b1bd68fad92a65d4ea94d8eb64d79`. |
+| Catalog corroboration | [The Obsessively Complete Infocom Catalog](https://eblong.com/infocom/) independently lists Zork I release 119/serial 880429 as the final developer version, distinct from release 88. No catalog story file was downloaded. |
+| License | Observed: [LICENSE](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/LICENSE) is the MIT license; Git blob `269a8973689dbb250d355f516f8a30c1cc66b8e4`. See [PROVENANCE.md](../PROVENANCE.md) for policy and qualifications. |
+| Exact source-to-binary equivalence | Unresolved: the upstream [README](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/README.md) qualifies the archived source/version correspondence. The compiler transcript and binary identify the represented release, not proof that these exact source bytes reproduce that binary. The binary was inspected only as data. |
+
+The archive's small `zork1.serial` contains the integer 1, **not** the six
+header serial characters. Do not use it as the source identity's serial.
+
+### Compilation root and configuration
+
+The [root](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.zil) is the sole compilation entry point (the
+[compiler transcript](https://github.com/historicalsource/zork1/blob/97b7b3d68c075dd9af7da499c3e9690ada3471fd/zork1.record#L2-L10) identifies it and the ZIP
+target). The root declares the ZIP target at line 5, game number 1 at line 7,
+and REDEFINE true at line 9; lines 11–12 conditionally adjust WBREAKS in the
+absence of an assigned ZILCH global. A compilation announcement and the
+frequent-word invocation precede the nine insertions. All nine insertions
+use the true argument. The following source order is observed, and the
+archived compiler transcript independently corroborates the nine module loads:
+
+| Include position | Root line | Logical name | Exact tracked path | Transcript load line |
+| ---: | ---: | --- | --- | ---: |
+| 1 | 19 | `GMACROS` | `gmacros.zil` | 10 |
+| 2 | 20 | `GSYNTAX` | `gsyntax.zil` | 15 |
+| 3 | 21 | `1DUNGEON` | `1dungeon.zil` | 16 |
+| 4 | 22 | `GGLOBALS` | `gglobals.zil` | 22 |
+| — | 24–27 | Property-default declarations | In the root (not a file) | — |
+| 5 | 29 | `GCLOCK` | `gclock.zil` | 34 |
+| 6 | 30 | `GMAIN` | `gmain.zil` | 39 |
+| 7 | 31 | `GPARSER` | `gparser.zil` | 44 |
+| 8 | 32 | `GVERBS` | `gverbs.zil` | 88 |
+| 9 | 33 | `1ACTIONS` | `1actions.zil` | 279 |
+
+Between the fourth and fifth insertions the root declares SIZE = 5, CAPACITY = 0,
+VALUE = 0 and TVALUE = 0. Preserve their position. A declaration of a default
+does not independently prove every downstream property's effective value.
+A case-insensitive, whole-word search of all ten strictly decoded blobs found
+exactly nine INSERT-FILE occurrences, all at the root lines above, and none in
+the nine included files. This is static evidence of the explicit dependency
+closure, not proof of arbitrary evaluated or dynamically generated includes.
+The transcript confirms this observed static order.
+
+Keep **manifest path order** (lexicographically sorted exact paths),
+**compilation order** (root expressions with inclusions at their original
+positions), and **canonical output order** (later serialization contract)
+separate. Manifest ordering is not a historical compilation order.
+
+For the Task 2e source descriptor, select **US-ASCII** (the narrowest
+supported strict encoding compatible with every observed byte; UTF-8 also
+decodes all ten without modification) and an **empty external definitions
+map**. These are Project Zork importer choices: the root configuration is
+already present in the source, and no required external overrides were
+established for static source acquisition. Do not flatten ordered root
+directives into that map or assert that the original compiler environment,
+macro behavior, unique external keys, unordered definitions, or full historical
+build flags are proven. Conditional compiler state and the original encoding
+label remain unresolved.
+
+### Authoritative raw fingerprints
+
+Git blob bytes, not a normalized working-tree rendering, establish the
+reference values. Entries below are sorted by exact repository-relative
+path for review, not in compilation order. All ten have mode 100644.
+
+| Path | Raw bytes | Git blob SHA-1 | Raw SHA-256 |
+| --- | ---: | --- | --- |
+| `1actions.zil` | 131,099 | `9c0f3fc86f736f479e089d2f06747189c284eab2` | `94be62a8e11e488e866dc1fc126d63bcf2674fa1fd3710cca1d8d01cb3fb4f8b` |
+| `1dungeon.zil` | 70,045 | `7486f21e3e37b14d646fed350b643ad794fa4e60` | `8e223dc75ce64cff8542266101742ea73774533787c5257e8df4a262e4f02766` |
+| `gclock.zil` | 1,596 | `3bc1f0d6f339be6d5d6bf8d1341131dc32f5b2d8` | `92c4d66f18eeba8de1497215a0e17ade6c2cf1e5e050f016cf99160e41b154c6` |
+| `gglobals.zil` | 7,959 | `0955cc586112709920f5f6657faa08d0475d8d96` | `5945abfeeff71cd2b2088653c7572d3c72bf14d5af65c41b4425d945a6bb6e0a` |
+| `gmacros.zil` | 3,945 | `78733280cb165bd74eb8a8ae5e34bbcc4c77520d` | `d665c73e9231429a772877357fd56d57c946838a5260a74f705c2dc898ebd8f5` |
+| `gmain.zil` | 8,401 | `965fe1dce3699488ac6f6a1dde37a5082bbfaf9a` | `712e27ab29d36f3d36c7994ec6d41011cb869990d8780a03bb2ee8148d3f1740` |
+| `gparser.zil` | 42,915 | `65180d3784c31d9d2555553f52c385dec4d1ffe2` | `5c996d3048925ac8781a00c56ce66ec2e58df2c075cc587bceef6355b5c9c1a1` |
+| `gsyntax.zil` | 17,933 | `d5681ab185105ab41118dc28ffed34af270e6ad7` | `b0f0b4de6068bb85cf96306a16e07f410518669d12260682d3ac71e2e42b5621` |
+| `gverbs.zil` | 60,681 | `309103ac9f351b4d0e3abdd3ad4b24bd8a470ada` | `e1150d6300e262f774b59fe96f8139980dfad3c41f0e93f3af49140b5f57e74e` |
+| `zork1.zil` | 625 | `6d0a7f249d9f5788c162599966c949027a767899` | `12bbbe01a0df6f542b06145abdc28a42591bd8333f02cc6761501b1ef018e104` |
+
+**Total: 345,199 bytes.** Both SHA-1 (including the Git blob header) and SHA-256
+were independently recomputed; for SHA-1, Git and Python agreed with the
+pinned tree; for SHA-256, GNU coreutils and Python agreed. The table is
+evidence only, not a second manifest format.
+
+### Encoding and physical line endings
+
+All ten are strictly US-ASCII and UTF-8 compatible, round-trip exactly
+under US-ASCII, have zero non-ASCII bytes, zero NUL bytes, no recognized
+UTF-8/UTF-16/UTF-32 BOM, no CRLF, and no standalone CR. This establishes
+byte compatibility, not the intended historical encoding. The only control
+byte other than TAB/LF is form feed (0x0C), in the four files indicated;
+no DEL (0x7F) bytes were found;
+retain it along with all original whitespace. No conversion, replacement,
+newline insertion, or trimming occurred in the fingerprint computation.
+
+| Path | LF bytes | Final LF | Other control bytes |
+| --- | ---: | --- | --- |
+| `1actions.zil` | 4,177 | No | FF (0x0C), 30 |
+| `1dungeon.zil` | 2,660 | No | FF (0x0C), 15 |
+| `gclock.zil` | 60 | Yes | None |
+| `gglobals.zil` | 308 | No | None |
+| `gmacros.zil` | 154 | No | None |
+| `gmain.zil` | 313 | Yes | FF (0x0C), 2 |
+| `gparser.zil` | 1,407 | Yes | FF (0x0C), 11 |
+| `gsyntax.zil` | 561 | No | None |
+| `gverbs.zil` | 2,216 | No | None |
+| `zork1.zil` | 33 | Yes | None |
+
+There are 11,889 LF bytes in total; six files lack a final LF. This gives
+11,895 physical line records if counting an unterminated final line as a line.
+The earlier lexical survey's 11,899 count is consistent with counting
+LF-delimited segments including the final empty segment for each of four
+LF-terminated files. Neither aggregate is a parser token-count oracle.
+
+### Reproducing the evidence independently
+
+The 2026-12-25 audit used the GitHub Git commit/tree and Contents endpoints
+at the exact full revision. Request the file contents as base64, decode
+strictly as bytes, check the decoded length and reported SHA against the
+pinned tree, and recompute the object ID
+using `git hash-object --stdin` and Python
+`hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw)`.
+For each input, Python `hashlib.sha256(raw)` and GNU `sha256sum` matched on
+those same bytes. Independently decoded ASCII/UTF-8, counted physical LF/CRLF/CR,
+and inspected BOM, null and control bytes. Git 2.56.1, Python 3.12.16 and
+GNU coreutils 9.7 were used; Project Zork's verifier, lexer and parser were not.
+
+A maintainer with an external Git checkout can repeat the raw-object
+measurement on Linux (do not execute the historical source; keep the
+checkout outside Project Zork):
+
+```bash
+set -euo pipefail
+rev=97b7b3d68c075dd9af7da499c3e9690ada3471fd
+git rev-parse "$rev^{commit}"
+git ls-tree -r "$rev"
+git ls-tree -r --name-only "$rev" -- '*.zil' |
+while IFS= read -r path; do
+    oid=$(git rev-parse "$rev:$path")
+    size=$(git cat-file -s "$oid")
+    digest=$(git cat-file blob "$oid" | sha256sum)
+    printf '%s %s %s %s\n' "$path" "$size" "$oid" "${digest%% *}"
+done
+```
+
+Check the results against the table. In a byte-preserving working tree,
+`sha256sum -- "$path"` should match for each path. In Windows PowerShell,
+`Get-FileHash -Algorithm SHA256 -LiteralPath .\zork1.zil` and
+`(Get-Item -LiteralPath .\zork1.zil).Length` inspect working-tree bytes.
+Do not pipe binary Git output through a PowerShell text conversion.
+
+For the actual HE-19 audit, store the ten verified blobs in an isolated
+temporary Git object database, add only their exact paths/modes to its
+index, and read the objects back via `git cat-file blob` (all byte-identical).
+Use `git checkout-index --all --prefix=<temporary-directory>/` with
+system/global attributes disabled and no repository attributes. The
+`core.autocrlf=false` probe matched all ten raw byte lengths/digests;
+`core.autocrlf=true` matched **zero** of ten (each grew by exactly its LF
+count). The temporary database was not a full clone of the historical
+repository: the API supplied the independently verified pinned blobs.
+This is a controlled Git materialization check, not the Task 2e full-clean-
+checkout test. Direct external clone was unavailable in this environment.
+All temporary historical byte material was discarded.
+
+No source, story binary, generated historical data, temporary inspection
+scripts or tool artifacts were added to Project Zork. No historical code was
+executed. Reconcile the full external checkout and use the reviewed canonical
+manifest through the offline verifier in Task 2e. See
+[SOURCE_VERIFICATION.md](SOURCE_VERIFICATION.md) for its byte-preserving
+acquisition policy and [F-012](requirements/F-012.md) for check status.
+
 ---
 
 # Zork II and Zork III — Comparative Upstream Source Analysis

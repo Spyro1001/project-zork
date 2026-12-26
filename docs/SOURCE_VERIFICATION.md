@@ -8,6 +8,18 @@ options, infer includes, parse source, or execute anything. Those are separate
 responsibilities. In particular, a mutually consistent edited file and edited
 manifest can pass verification; independent evidence in Tasks 2d–2e is essential.
 
+
+The [Task 2d historical evidence](SOURCE_ANALYSIS.md#authoritative-raw-fingerprints)
+establishes the authoritative source fingerprints from committed Git blob
+bytes. A matching commit ID alone does not guarantee that a working tree
+has matching physical bytes: checkout filters or line-ending conversion may
+alter file content. For the historical baseline, preserve exact blob bytes
+and case during external acquisition; do not normalize or repair them in
+the verifier. The independent checkout-index probe documented in Task 2d
+found all ten files byte-identical with automatic CRLF conversion disabled,
+and all ten mismatched with it enabled. Task 2e supplies the full clean
+external-checkout procedure and manifest acceptance/rejection demonstration.
+
 ## API and snapshot
 
 All new types reside in `com.acf.zork.parser.source.zil.verification`.
@@ -231,5 +243,6 @@ cost depends on directory width and depth, not the content of unrelated files.
 Verification processes entries sequentially; immutable result construction
 sorts findings and builds an exact-key lookup. No result cache, shared mutable
 digest or decoder, Spring context, new third-party dependency, instrumentation
-or feature flags. Historical evidence and reproducibility remain Tasks 2d–2e;
-historical parser reconciliation is still gated.
+or feature flags. Historical evidence is recorded in Task 2d; the
+reproducible baseline and its full clean-checkout demonstration remain
+Task 2e. Historical parser reconciliation is still gated.
