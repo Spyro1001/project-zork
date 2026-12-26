@@ -17,8 +17,8 @@ alter file content. For the historical baseline, preserve exact blob bytes
 and case during external acquisition; do not normalize or repair them in
 the verifier. The independent checkout-index probe documented in Task 2d
 found all ten files byte-identical with automatic CRLF conversion disabled,
-and all ten mismatched with it enabled. Task 2e supplies the full clean
-external-checkout procedure and manifest acceptance/rejection demonstration.
+and all ten mismatched with it enabled. The Task 2e procedure and current
+verification evidence are below.
 
 ## API and snapshot
 
@@ -222,7 +222,7 @@ and JVM resource exhaustion are not suppressed by a blanket exception handler.
 
 ## Testing and complexity
 
-All fixtures are synthetic and acquired from JUnit temporary directories or
+Task 2c fixtures are synthetic and acquired from JUnit temporary directories or
 bounded test-only streams. Known-answer digests were independently calculated
 using Python SHA-256, including standard empty/abc/million-a vectors and raw
 ASCII/line-ending fixtures. Tests isolate late stages by giving malformed
@@ -243,6 +243,197 @@ cost depends on directory width and depth, not the content of unrelated files.
 Verification processes entries sequentially; immutable result construction
 sorts findings and builds an exact-key lookup. No result cache, shared mutable
 digest or decoder, Spring context, new third-party dependency, instrumentation
-or feature flags. Historical evidence is recorded in Task 2d; the
-reproducible baseline and its full clean-checkout demonstration remain
-Task 2e. Historical parser reconciliation is still gated.
+or feature flags. Historical verification is an explicitly requested test-only
+integration boundary, not an engine or importer feature flag.
+
+## Task 2e — Reproducible external source baseline
+
+The [committed version-1 manifest](../src/test/resources/zil/manifest/zork1-r119-880429.json)
+is a metadata-only golden artifact. Its canonical UTF-8/LF representation is
+1,822 bytes, SHA-256
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`.
+It pins ten files totaling 345,199 raw bytes. The inventory and metadata were
+transcribed from the independent [Task 2d evidence](SOURCE_ANALYSIS.md#authoritative-raw-fingerprints),
+then serialized with the existing Java codec, separately compared to the
+evidence, and read back with exact canonical byte equality. The SHA-256 of the
+manifest is not a digest of the concatenated source and is not stored in the
+manifest itself.
+
+The verifier implementation used for the baseline comes from Project Zork
+revision `f5dcde4cd3f980260551888dbbf0755ca0cfa1fa`, with the
+`project-zork-zil-importer` contract version `1.0.0`. Task 2e changes no
+production Java; record the actual Project Zork commit used for each run
+separately. Preserve the separation of `ToolIdentity` / `ImportIdentity`
+from source manifest identity; there is no self-referential implementation
+revision or new manifest schema. Encoding US-ASCII and an empty external
+definitions map are static acquisition choices, not claims about the
+original compiler invocation. No source-to-story-binary equivalence is
+established.
+
+### Acquire a clean byte-preserving checkout (network access allowed)
+
+Choose a new directory **outside** Project Zork, e.g. a sibling of the
+project directory. From its parent, using Git (Git Bash on Windows is fine):
+
+```bash
+git -c core.autocrlf=false -c core.eol=lf clone --no-checkout https://github.com/historicalsource/zork1.git zork1-baseline
+git -C zork1-baseline config --local core.autocrlf false
+git -C zork1-baseline config --local core.eol lf
+git -C zork1-baseline checkout --detach 97b7b3d68c075dd9af7da499c3e9690ada3471fd
+git -C zork1-baseline rev-parse HEAD
+git -C zork1-baseline rev-parse HEAD^{tree}
+git -C zork1-baseline status --porcelain --untracked-files=all
+git -C zork1-baseline ls-tree -r --name-only HEAD -- '*.zil'
+```
+
+Stop on any command failure. Require HEAD
+`97b7b3d68c075dd9af7da499c3e9690ada3471fd`, tree
+`05aa5bb5e917b1c4d38b8dd876957acfe9c9de04`, an empty status, and
+the ten exact source paths in the reviewed inventory. The commands work in
+PowerShell as well (quote `"HEAD^{tree}"` if needed); check `$LASTEXITCODE`
+after each Git command. Do not change an existing working tree or globally
+change Git configuration just to make the test pass. Repository, system and
+user attributes or filters can affect the checkout even with CRLF conversion
+disabled; inspect with `git check-attr -a -- <path>` and use an isolated
+byte-preserving configuration if necessary.
+
+Independently compare all ten Git blob IDs, file lengths and SHA-256 hashes
+against the [reviewed evidence](SOURCE_ANALYSIS.md#authoritative-raw-fingerprints).
+The raw-object procedure in that document avoids accidental text
+conversion. For the working-tree comparison on Windows, from the historical
+checkout:
+
+```powershell
+Get-ChildItem -File -Filter *.zil | Sort-Object Name | ForEach-Object {
+    [PSCustomObject]@{
+        Name = $_.Name
+        Bytes = $_.Length
+        SHA256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+    }
+} | Format-Table -AutoSize
+```
+
+A clean Git status alone is not proof of matching physical bytes. Do not use
+a text-reading PowerShell pipeline to hash raw Git objects. Do not edit,
+compile, execute or normalize the archived files. The verifier checks the
+external directory against the already reviewed manifest; it intentionally
+does not inspect Git metadata, so record these acquisition checks separately.
+
+### Run the offline Maven checks
+
+From the Project Zork directory, use Java 25 and a previously populated
+Maven dependency/plugin cache; ordinary Maven dependency resolution, if
+necessary, is a separate online build preparation step. Do not enable a
+network fetch in the verification process itself.
+
+```bash
+mvn -o clean verify
+mvn -o clean verify -P historical-source -Dzork.source.root=/absolute/path/to/zork1-baseline
+```
+
+Windows PowerShell example (replace with the actual external directory):
+
+```powershell
+mvn -o clean verify
+mvn -o clean verify -P historical-source "-Dzork.source.root=C:\Development\historical\zork1-baseline"
+```
+
+The first command runs the ordinary Surefire suite, including 19 new
+metadata-only and synthetic prerequisite checks; it neither reads historical
+source nor needs the property. Expect 3,208 test invocations total (3,189
+previous + 19 new). The second also invokes Surefire's separate
+`historical-source-verification` execution in the integration-test phase,
+running **142** historical test invocations with reports under
+`target/historical-source-reports` (ordinary reports remain
+`target/surefire-reports`). No new plugin dependency, runtime configuration,
+or feature flag is required. Use the verify lifecycle without test selection
+or test-skip flags; `mvn test` alone does not reach integration-test.
+
+The historical profile requires the property and a valid directory.
+An explicit request without a root must fail, not skip:
+
+```bash
+mvn -o verify -P historical-source
+```
+
+This assumes the property is not supplied by a persistent Maven/system
+configuration. Missing, blank, invalid and regular-file roots are rejected;
+a byte mismatch rejects the entire inventory. Check the historical report
+and process exit status, not just the ordinary Surefire total. Historical
+checks have no assumption-based skips. Platform-dependent skips in the
+ordinary filesystem suite retain the existing Task 2c policy.
+
+The acceptance suite independently remeasures each of the ten raw files,
+compares the immutable decoded snapshot, checks relocation/repeat determinism,
+and runs all 11 file mutations against each individual file in disposable
+JUnit temporary directories (including LF-to-CRLF, BOM, missing/renamed,
+same-length substitution, insertion/deletion, truncation, empty, whitespace
+and newline changes). It requires the precise first failure code/path and
+restoration acceptance. The 20 altered-length/digest claim cases do not
+edit any files. The original input is measured again after the suite; test
+diagnostics expose metadata, not decoded source. No historical content is
+written under main/test resources, packaged, parsed or executed. All mutation
+copies are disposable; test-only manifest metadata is not part of the
+application JAR. Do not point the test at a checkout that is changing
+concurrently. Following a successful build, inspect the packaged artifact
+with the JDK's `jar tf` (PowerShell example; expect no matches):
+
+```powershell
+jar tf target/project-zork-0.1.0.jar | Select-String '\.zil$|\.z[1-8]$|zork1-r119-880429\.json$'
+```
+
+Repeat the historical directory's revision, clean status and independent
+raw hash checks after verification. The application JAR must contain no
+historical source, binary, temporary mutation data or test-only manifest.
+
+### Interpret failures and review baseline changes
+
+* Missing directory/property: correct the explicit invocation; do not skip.
+* Missing file, wrong case, unexpected filesystem entries or links: obtain
+  a fresh checkout and confirm revision and exact paths.
+* Length or digest mismatch: compare raw Git blobs to working-tree bytes;
+  inspect checkout attributes, filters, line endings and encoding. BOM and
+  CRLF mutations of the historical files are rejected at the earlier length
+  stage as expected. Never automatically rewrite source or expected hashes.
+* A canonical manifest or evidence mismatch: review the committed golden,
+  independent evidence and codec before doing anything to the checkout.
+
+The reference model in `HistoricalBaseline.reviewedManifest()` is an explicit
+regression oracle transcribed from the evidence, not an acquisition tool.
+Do not generate expected values from the directory under examination.
+Changes to source revision, inventory, length/hash, encoding, build definitions,
+manifest bytes or importer contract require design review, independent
+evidence update as appropriate, a separately constructed manifest via
+`SourceManifestCodec.write`, a new reviewed manifest digest, and the full
+offline acceptance suite. Keep prior manifests/evidence traceable in Git.
+No automatic baseline regeneration. Importer-only changes do not change the
+source manifest; record the new implementation revision separately.
+
+### Current verification evidence (2026-12-25)
+
+The assistant compiled the unchanged Java source tooling using Java 25.0.1
+and the actual Jackson 3.1.8 libraries from the earlier verified build.
+The generated golden passed independent Python JSON/JSON Schema, evidence
+and SHA-256 checks. All ten pinned GitHub Contents base64 responses were
+materialized in an isolated temporary external directory; independent
+`git hash-object`, `sha256sum` and lengths matched Task 2d, 10/10.
+Using the actual codec, verifier and shared integration-check methods
+(with a temporary direct Java runner, **not** the JUnit engine), two
+complete runs of all 142 historical checks passed, including 110
+mutation/recovery and 20 edited-claim rejection cases; original source
+unchanged, all temporary source bytes removed. Metadata/canonical and
+invalid-root checks also passed through the direct runner.
+
+The external Git transport failed TLS certificate validation, so this was a
+pinned-byte snapshot, **not** a full Git clone/checkout. Offline Maven 3.9.12
+could not resolve the uncached Spring Boot 4.2.0 parent POM; no current Maven
+or JUnit-engine run, package or actual profile lifecycle execution is claimed.
+The production-code and main-resource boundary is unchanged by inspection;
+fresh artifact packaging and explicit-profile failure remain to be verified
+in the developer environment. Complete the clean-checkout procedure,
+ordinary Maven build, valid historical profile, missing-root failure check
+and confirm package isolation before closing Task 2e and opening 4f. Record
+the actual project commit, Git revision/tree, JDK/Maven versions, ordinary
+and integration counts (including any ordinary capability skips), golden
+digest and clean status before/after. A successful verifier run is not
+historical lexer/parser acceptance.

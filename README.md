@@ -57,6 +57,7 @@ The project is currently in pre-development, establishing source baselines, engi
 | --- | --- |
 | [Project Plan](docs/PROJECT_PLAN.md) | Vision, scope, architecture, roadmap, and milestones |
 | [Provenance](PROVENANCE.md) | Historical sources, licensing, derivation methodology, and research integrity |
+| [External source verification](docs/SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline) | Optional offline historical baseline checks using an external checkout; ordinary Maven builds do not require it |
 | [License](LICENSE) | Licensing and copyright notices |
 
 ## Origins and acknowledgments

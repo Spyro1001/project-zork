@@ -240,9 +240,15 @@ All temporary historical byte material was discarded.
 No source, story binary, generated historical data, temporary inspection
 scripts or tool artifacts were added to Project Zork. No historical code was
 executed. Reconcile the full external checkout and use the reviewed canonical
-manifest through the offline verifier in Task 2e. See
-[SOURCE_VERIFICATION.md](SOURCE_VERIFICATION.md) for its byte-preserving
-acquisition policy and [F-012](requirements/F-012.md) for check status.
+manifest through the offline verifier in Task 2e. The
+[committed baseline](../src/test/resources/zil/manifest/zork1-r119-880429.json)
+was generated from this independently established inventory. A second
+pinned-content acquisition and direct Java verification matched all ten
+files, and controlled rejection checks passed. The full clean Git checkout
+and Maven profile still require developer verification. See
+[SOURCE_VERIFICATION.md](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
+for byte-preserving acquisition and run evidence, and
+[F-012](requirements/F-012.md) for check status.
 
 ---
 

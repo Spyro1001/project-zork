@@ -144,9 +144,23 @@ These observations distinguish the 1988 compilation evidence, the 2025
 upstream publication commit, the 2026-12-16 baseline selection and the
 2026-12-25 independent verification. No historic compiler was run and
 source-to-binary correspondence remains unresolved: the archived release
-identity is not a certification of bit-identical recompilation. Task 2e
-will commit the reviewed manifest and demonstrate offline verification on a
-clean external checkout; historical corpus reconciliation remains gated.
+identity is not a certification of bit-identical recompilation. Task 2d
+developer review and fresh Java 25 Maven regression at
+`e81c7e179786389329aa9e7fae6f261e02bafd3c` passed (3,189 total,
+3,169 passed, 20 capability-based skips, 0 failures/errors).
+
+#### Zork I — Task 2e baseline
+
+The [canonical metadata-only manifest](src/test/resources/zil/manifest/zork1-r119-880429.json)
+is derived from the independent evidence above, not from the directory
+under verification. Its exact 1,822 canonical bytes have SHA-256
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`.
+The [verification procedure](docs/SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
+records a successful offline direct-Java verification of the pinned
+ten-file byte snapshot, mutation rejection and restoration. No historical
+source or binary is committed, parsed or executed. Full external
+clean-checkout and Java 25 Maven/profile acceptance are pending developer
+verification; historical corpus reconciliation remains gated.
 
 ## 4. Licensing and Intellectual Property
 

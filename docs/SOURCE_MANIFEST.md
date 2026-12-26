@@ -71,7 +71,7 @@ probe per eligible entry. These are not schema limits.
   literally in UTF-8. No Unicode normalization.
 * Exclude timestamps, local checkout paths, host, usernames, JVM/timing information,
   importer identity and self-referential manifest digests. A manifest fingerprint
-  is derived from canonical bytes later in Task 2e.
+  is derived from canonical bytes, separately from the manifest itself.
 
 The reader accepts arbitrary property, build-option and file order, valid alternate
 JSON escaping and insignificant JSON whitespace. It canonicalizes on write; a
@@ -123,10 +123,15 @@ this adds no new resolved runtime library. Domain records have no Jackson
 annotations or dependency. The private mapper has strict
 configuration, and parser/generator/pretty-printer state is invocation-local.
 
-All unit fixtures are synthetic, including the golden bytes, and tests do not
-require a checkout of historical sources or network access. Test strict reader
+Task 2b unit fixtures are synthetic, including its golden bytes, and ordinary
+tests do not require a checkout of historical sources or network access. Test strict reader
 mutations, record invariants, exact JSON bytes, escaping, resource ceilings,
 round trips, all 120 permutations of a five-file inventory, property/whitespace
 metamorphic changes and concurrent isolation. Actual source hashing and decoding are implemented by Task 2c, with a separate
-synthetic verification suite. Independent historical file evidence and a
-reproducibility baseline remain Tasks 2d–2e. Task 4f remains gated.
+synthetic verification suite. Task 2d established independent historical
+evidence. Task 2e adds a
+[metadata-only historical golden](../src/test/resources/zil/manifest/zork1-r119-880429.json)
+using this exact schema and canonical codec. See the
+[explicit offline integration checks](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
+for the fingerprint, acquisition, review policy and remaining acceptance gate.
+No historical source is a unit fixture. Task 4f remains gated.
