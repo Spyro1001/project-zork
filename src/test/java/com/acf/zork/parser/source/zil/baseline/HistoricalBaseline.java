@@ -76,7 +76,10 @@ final class HistoricalBaseline {
 
     /** Integration tests refuse an edited golden even when the external files match it. */
     static SourceManifest loadReviewed() throws IOException {
-        byte[] bytes = manifestBytes();
+        return validateReviewed(manifestBytes());
+    }
+
+    static SourceManifest validateReviewed(byte[] bytes) {
         var codec = new SourceManifestCodec();
         var manifest = codec.read(bytes);
         require(reviewedManifest().equals(manifest), "Manifest differs from Task 2d evidence");

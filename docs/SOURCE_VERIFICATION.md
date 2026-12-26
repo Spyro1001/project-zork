@@ -455,17 +455,20 @@ acceptance or source-to-binary correspondence.
 ## Task 4f — Historical corpus characterization (approved design)
 
 **Status:** Task 4f.1 approved following read-only review at Project Zork
-revision `0410ef77c8c340b7424e6a29e8b506cb655f11fe`. The following describes
-the planned test-only harness; the new profile, classes, commands and report
-paths are not yet implemented. No corpus execution or parser findings are
-claimed. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
+revision `0410ef77c8c340b7424e6a29e8b506cb655f11fe`. Task 4f.2 has implemented
+the test-only harness and 82 synthetic invocations. Java 25 compilation
+against real Jackson and standalone JUnit-compatible regression checks
+passed 3,290/3,290 invocations; actual Maven/JUnit verification is pending
+because the offline dependency cache is unavailable in the implementation
+environment. No historical corpus execution or historical parser findings
+are claimed. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
 twelve approved design decisions, test matrix and 24 acceptance criteria.
 
 ### Execution boundary
 
 Keep the existing Task 2e `historical-source` profile and its 142 historical
-verification cases independently executable and unchanged. Add a separate
-opt-in `historical-corpus` profile using the existing Surefire plugin in
+verification cases independently executable and unchanged. The separate
+opt-in `historical-corpus` profile is implemented using the existing Surefire plugin in
 the integration-test phase, including only `HistoricalCorpusIT`, with
 `failIfNoTests=true`. Ordinary tests remain synthetic/metadata-only, with
 no historical checkout prerequisite or network acquisition.
@@ -492,7 +495,38 @@ lexical/parse values in memory; normalize per-file report order for the
 reverse pass. A failed parse must have no certified document. The report
 is characterization evidence, not a semantic or compiler validation.
 
-### Prerequisites and planned invocation
+### Task 4f.2 developer verification (no historical checkout)
+
+First run the ordinary Java 25 Maven regression (expected 3,290 test
+invocations, including the 82 new synthetic tests; platform-dependent
+filesystem assumptions may result in skips). Then explicitly invoke
+the new profile **without** the two historical input properties; this is
+an expected build failure, not characterization.
+
+PowerShell:
+
+```powershell
+.\mvnw.cmd -o clean verify
+.\mvnw.cmd -o clean verify -P historical-corpus
+```
+
+Linux/Git Bash:
+
+```bash
+./mvnw -o clean verify
+./mvnw -o clean verify -P historical-corpus
+```
+
+For the second command confirm a nonzero exit code, a failed (not skipped)
+`HistoricalCorpusIT` prerequisite check in
+`target/historical-corpus-reports/`, and absence of
+`target/historical-corpus-results/corpus-report.json`. Do not provide a
+historical source root until Task 4f.3. Validate the ordinary application
+JAR does not include test harness classes or historical source material.
+The existing historical-source profile is independent; its accepted
+142-case historical evidence remains unchanged.
+
+### Prerequisites and invocation (Task 4f.3 only)
 
 Use the accepted Task 2e procedure above for clean pinned external source
 acquisition, independent raw fingerprints and checkout integrity. Use
@@ -506,7 +540,7 @@ revision. The harness requires the caller-supplied full revision and
 validates it through `GitRevision`; the format check is not an attestation
 that the supplied revision matches executing code.
 
-**Planned PowerShell invocation after implementation** (replace the example
+**PowerShell invocation for 4f.3 (not part of 4f.2)** (replace the example
 directory with the developer's external checkout):
 
 ```powershell
@@ -520,7 +554,7 @@ if ($LASTEXITCODE -ne 0 -or $status) { throw "Require a clean implementation che
     "-Dzork.importer.revision=$revision"
 ```
 
-The corresponding Linux/Git Bash invocation after implementation:
+The corresponding Linux/Git Bash invocation for 4f.3:
 
 ```bash
 revision=$(git rev-parse HEAD) || exit 1
@@ -543,12 +577,16 @@ historical source/story binaries nor test-only manifest/report content.
 
 ### Results and outcome classification
 
-Planned Surefire report directory: `target/historical-corpus-reports/`.
-Planned corpus evidence directory: `target/historical-corpus-results/`.
+Surefire report directory: `target/historical-corpus-reports/`.
+Corpus evidence directory: `target/historical-corpus-results/`.
 Publish the completed report only once all required passes, invariants,
 reproducibility checks and post-execution source integrity checks have
-succeeded. Failed or incomplete executions must not leave a current,
-apparently completed evidence artifact. The report writer must fail the run
+succeeded. A previous `corpus-report.json` is removed at the beginning
+of the integration test. After all three passes and the repeated source
+verification, the writer uses a sibling temporary file and atomically
+moves it to `corpus-report.json`; a failed move cleans up the temporary
+file and has no non-atomic fallback. Failed or incomplete executions must
+not leave a current, apparently completed evidence artifact. The report writer must fail the run
 on publication failure. Output a concise console summary rather than dumping
 individual findings or source strings to the build log.
 
@@ -570,13 +608,19 @@ tree-dependent statistics are absent for a failed parse. Keep timestamps,
 timings, absolute checkout paths, host/user data, unreviewed diagnostic
 messages, raw source, token spellings, ASTs and creative content out of
 canonical output. Any optional timing observations are separate from report
-equality. Existing diagnostic messages and JUnit record-equality failure
-rendering can reveal source spelling, so historical checks must use
-metadata-safe assertion messages. No historical inputs or reports are
+equality. Report schema version 1 counts UTF-16 units and tokens including
+one EOF per file; top-level expression counts are omitted for rejected
+documents. Aggregate and per-file counts are derived by stage, severity
+and stage-specific code (including zeros); diagnostic array order is
+occurrence order, and the containing file supplies the repository-relative
+path for each span. The three-pass check and source re-verification gates
+must succeed before publication. Existing diagnostic messages and JUnit
+record-equality failure rendering can reveal source spelling, so shared
+conservation checks and the historical runner use metadata-safe assertion
+messages and do not attach unexpected exception causes. No historical inputs or reports are
 committed or packaged.
 
-Task 4f.2 implements and tests the harness using independently authored
-synthetic inputs before the first historical execution (4f.3). The initial
+Task 4f.2 implements and synthetically exercises the harness before the first historical execution (4f.3); its Maven/JUnit acceptance remains a developer verification gate. The initial
 diagnostic distribution is evidence for subsequent language-level triage
 (4f.4), not a count of distinct bugs, and a successful characterization is
 not final corpus acceptance (4f.5).

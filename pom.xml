@@ -100,6 +100,43 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>historical-corpus</id>
+            <properties>
+                <!-- Missing explicit input must fail the integration test, never skip. -->
+                <zork.source.root></zork.source.root>
+                <zork.importer.revision></zork.importer.revision>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>historical-corpus-characterization</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <includes>
+                                        <include>**/HistoricalCorpusIT.java</include>
+                                    </includes>
+                                    <failIfNoTests>true</failIfNoTests>
+                                    <systemPropertyVariables>
+                                        <zork.source.root>${zork.source.root}</zork.source.root>
+                                        <zork.importer.revision>${zork.importer.revision}</zork.importer.revision>
+                                        <zork.corpus.results.directory>${project.build.directory}/historical-corpus-results</zork.corpus.results.directory>
+                                    </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/historical-corpus-reports</reportsDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
 </project>
