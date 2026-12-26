@@ -450,3 +450,133 @@ count. The independent evidence and manifest golden fingerprint are unchanged.
 **Task 2e is accepted and Task 2 is closed.** Task 4f can proceed to separate
 design review; a successful verifier run is not historical lexer/parser
 acceptance or source-to-binary correspondence.
+
+
+## Task 4f — Historical corpus characterization (approved design)
+
+**Status:** Task 4f.1 approved following read-only review at Project Zork
+revision `0410ef77c8c340b7424e6a29e8b506cb655f11fe`. The following describes
+the planned test-only harness; the new profile, classes, commands and report
+paths are not yet implemented. No corpus execution or parser findings are
+claimed. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
+twelve approved design decisions, test matrix and 24 acceptance criteria.
+
+### Execution boundary
+
+Keep the existing Task 2e `historical-source` profile and its 142 historical
+verification cases independently executable and unchanged. Add a separate
+opt-in `historical-corpus` profile using the existing Surefire plugin in
+the integration-test phase, including only `HistoricalCorpusIT`, with
+`failIfNoTests=true`. Ordinary tests remain synthetic/metadata-only, with
+no historical checkout prerequisite or network acquisition.
+
+The historical execution must independently load the reviewed manifest and
+verify its known SHA-256 and canonical bytes against Task 2d evidence.
+Require `SourceVerifier.verify()` to yield a complete `VerifiedSource`;
+reject the inventory otherwise, without invoking the lexer/parser on any
+file. The runner processes exactly the ordered manifest entries using their
+verified immutable decoded strings. Never reopen files downstream, normalize
+source, concatenate documents, interpret includes, execute reader operations,
+or extract historical game content. All original bytes remain external.
+Independent pre-/post-run byte verification is permitted as an integrity
+check, not as a downstream input source.
+
+Reuse the stateless lexer and parser, independent test-only conservation
+oracles and existing managed Jackson dependency. Validate full lexical
+coverage, within-run token identity/ordered tree conservation on successful
+parses, retained lexical evidence on failed parses, diagnostic locations
+and ordering, and state isolation. Execute three sequential passes: shared
+lexer/parser in canonical order, fresh instances per file in canonical order,
+and shared instances in reverse order. Compare complete corresponding
+lexical/parse values in memory; normalize per-file report order for the
+reverse pass. A failed parse must have no certified document. The report
+is characterization evidence, not a semantic or compiler validation.
+
+### Prerequisites and planned invocation
+
+Use the accepted Task 2e procedure above for clean pinned external source
+acquisition, independent raw fingerprints and checkout integrity. Use
+Java 25, a locally available Maven wrapper distribution and previously
+populated dependency/plugin cache. Any wrapper bootstrap or dependency
+download must occur separately from offline verification. Confirm that
+Project Zork is at the intended full Git HEAD and has a clean working tree,
+and that the external checkout remains pinned, clean and byte-correct.
+Record the implementation commit separately from the historical source
+revision. The harness requires the caller-supplied full revision and
+validates it through `GitRevision`; the format check is not an attestation
+that the supplied revision matches executing code.
+
+**Planned PowerShell invocation after implementation** (replace the example
+directory with the developer's external checkout):
+
+```powershell
+$revision = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw "Cannot determine implementation revision" }
+$status = git status --porcelain --untracked-files=all
+if ($LASTEXITCODE -ne 0 -or $status) { throw "Require a clean implementation checkout" }
+
+.\mvnw.cmd -o clean verify -P historical-corpus `
+    "-Dzork.source.root=C:\historical\zork1-baseline" `
+    "-Dzork.importer.revision=$revision"
+```
+
+The corresponding Linux/Git Bash invocation after implementation:
+
+```bash
+revision=$(git rev-parse HEAD) || exit 1
+status=$(git status --porcelain --untracked-files=all) || exit 1
+test -z "$status" || exit 1
+./mvnw -o clean verify -P historical-corpus \
+  -Dzork.source.root=/absolute/path/to/zork1-baseline \
+  -Dzork.importer.revision="$revision"
+```
+
+Use the verify lifecycle without selection or skip flags; `mvn test` alone
+does not reach integration-test. Missing, blank, invalid roots/revisions,
+a missing reviewed manifest or verification failure must fail rather than
+skip. `clean verify` is required for authoritative evidence so that a prior
+run's artifacts cannot be confused with a current result. Check the actual
+process exit status and the separate Surefire reports. After execution,
+reconfirm the implementation HEAD/status, external checkout revision/status
+and independent raw hashes. Verify the application JAR contains neither
+historical source/story binaries nor test-only manifest/report content.
+
+### Results and outcome classification
+
+Planned Surefire report directory: `target/historical-corpus-reports/`.
+Planned corpus evidence directory: `target/historical-corpus-results/`.
+Publish the completed report only once all required passes, invariants,
+reproducibility checks and post-execution source integrity checks have
+succeeded. Failed or incomplete executions must not leave a current,
+apparently completed evidence artifact. The report writer must fail the run
+on publication failure. Output a concise console summary rather than dumping
+individual findings or source strings to the build log.
+
+| Outcome | Interpretation |
+| --- | --- |
+| `COMPLETE_WITH_ERRORS` | Harness complete, lexical and/or structural compatibility findings present; Maven success is permitted during characterization. |
+| `COMPLETE_WITHOUT_ERRORS` | Harness complete without lexical or syntax errors; still requires independent review before structural compatibility is certified. |
+| Missing/invalid prerequisite, verification rejection, invariant violation, nondeterminism, unexpected exception, timeout/stack failure or publication failure | Execution failure: Maven must fail; no completed evidence report. |
+
+The report is deterministic UTF-8/LF JSON, with explicit fields/order,
+canonical manifest ordering and diagnostic ordering. Include the reviewed
+manifest SHA-256, source identity, importer name/version/full implementation
+revision, totals and per-file metadata (byte/decoded lengths, token and
+diagnostic counts, document acceptance, EOF accounting), every diagnostic
+occurrence with stage/code/severity, primary span and optional related span,
+and invariant/reproducibility results. Separate counts by stage and code;
+never deduplicate occurrences. Explicitly identify EOF inclusion in counts;
+tree-dependent statistics are absent for a failed parse. Keep timestamps,
+timings, absolute checkout paths, host/user data, unreviewed diagnostic
+messages, raw source, token spellings, ASTs and creative content out of
+canonical output. Any optional timing observations are separate from report
+equality. Existing diagnostic messages and JUnit record-equality failure
+rendering can reveal source spelling, so historical checks must use
+metadata-safe assertion messages. No historical inputs or reports are
+committed or packaged.
+
+Task 4f.2 implements and tests the harness using independently authored
+synthetic inputs before the first historical execution (4f.3). The initial
+diagnostic distribution is evidence for subsequent language-level triage
+(4f.4), not a count of distinct bugs, and a successful characterization is
+not final corpus acceptance (4f.5).
