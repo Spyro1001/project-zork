@@ -386,6 +386,17 @@ expected missing-root profile failure, clean pinned external checkout,
 142/142 actual historical JUnit tests passed without skips and clean JAR.
 See [F-012](requirements/F-012.md) and the
 [verification procedure](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline).
-Task 2 is closed. Task 4f is unblocked for historical corpus reconciliation
-design review; no parser acceptance is yet claimed for the historical corpus.
+Task 2 is closed. S-012 Tasks 3a–3e, 4a–4e and 4f.1–4f.3 are developer
+verified. The [initial corpus characterization](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
+processed the pinned ten-file Zork I inventory: 68,114 tokens including
+EOF, zero lexical diagnostics, 18 unsupported hash-prefixed syntax
+diagnostics (10 `#DECL`, 8 `#BYTE`), five accepted documents including
+`1dungeon.zil`, and equivalent internal passes and independent original
+reports. A clean-head confirmation at `f9f8559b` reproduced the aggregate
+finding and completed Maven verification (3,290 ordinary invocations,
+20 skips, historical integration 1/1 passed; BUILD SUCCESS).
+Next activity: S-012 Task 4f.4 — historical reader research, contract/design
+review, compatibility changes with synthetic tests and recharacterization.
+Task 4f.5 final structural acceptance remains pending; no semantic or
+compiler acceptance is claimed.
 M1 remains open until the playable slice passes its implementation checks.

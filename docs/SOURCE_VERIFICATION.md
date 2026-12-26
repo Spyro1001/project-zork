@@ -291,8 +291,10 @@ Stop on any command failure. Require HEAD
 `05aa5bb5e917b1c4d38b8dd876957acfe9c9de04`, an empty status, and
 the ten exact source paths in the reviewed inventory. The commands work in
 PowerShell as well (quote `"HEAD^{tree}"` if needed); check `$LASTEXITCODE`
-after each Git command. Do not change an existing working tree or globally
-change Git configuration just to make the test pass. Repository, system and
+after each Git command. Prefer a fresh isolated acquisition. Do not change a working tree with
+local edits or globally change Git configuration just to make the test pass.
+For an otherwise clean disposable reference checkout affected by CRLF
+conversion, see the controlled Windows remediation below. Repository, system and
 user attributes or filters can affect the checkout even with CRLF conversion
 disabled; inspect with `git check-attr -a -- <path>` and use an isolated
 byte-preserving configuration if necessary.
@@ -318,6 +320,69 @@ a text-reading PowerShell pipeline to hash raw Git objects. Do not edit,
 compile, execute or normalize the archived files. The verifier checks the
 external directory against the already reviewed manifest; it intentionally
 does not inspect Git metadata, so record these acquisition checks separately.
+
+### Windows checkout line-ending remediation
+
+On 2026-12-26 the initial Task 4f.3 run rejected all ten ZIL files with
+`SOURCE_LENGTH_MISMATCH`. The pinned external checkout was clean, but
+`git ls-files --eol -- "*.zil"` showed `i/lf w/crlf` for all ten files.
+System-level `core.autocrlf=true` had converted the working copies.
+Git's normalized clean status is not evidence of byte identity.
+
+The developer set repository-local `core.autocrlf=false`. Forcing
+`checkout-index` alone did not rewrite the existing files. Removing and
+restoring only the ten tracked ZIL working copies from the unchanged index
+produced `i/lf w/lf` for all ten and an empty Git status. The next
+characterization passed the raw-byte gate without changes to the manifest
+or verifier.
+
+Prefer a fresh no-checkout clone as above for new acquisitions, including
+future Zork II and III baselines. For an existing, disposable Zork I
+reference checkout, use the following PowerShell remediation **only** after
+confirming the expected revision and no tracked, staged or untracked changes.
+It deletes the tracked ZIL working copies and restores them from the index;
+never use it where there is local work.
+
+```powershell
+$sourceRoot = "C:\historical\zork1-baseline" # substitute actual checkout
+$expected = "97b7b3d68c075dd9af7da499c3e9690ada3471fd"
+$head = git -C $sourceRoot rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or $head -ne $expected) { throw "Wrong historical revision" }
+$status = git -C $sourceRoot status --porcelain --untracked-files=all
+if ($LASTEXITCODE -ne 0 -or $status) { throw "Require a clean historical checkout" }
+git -C $sourceRoot config --show-origin --get core.autocrlf
+git -C $sourceRoot ls-files --eol -- "*.zil"
+
+git -C $sourceRoot config --local core.autocrlf false
+if ($LASTEXITCODE -ne 0) { throw "Cannot set checkout configuration" }
+git -C $sourceRoot config --local core.eol lf
+if ($LASTEXITCODE -ne 0) { throw "Cannot set checkout line endings" }
+$paths = @(git -C $sourceRoot ls-files -- "*.zil")
+if ($LASTEXITCODE -ne 0 -or $paths.Count -ne 10) { throw "Unexpected ZIL inventory" }
+# Compare listed paths with the reviewed inventory before proceeding.
+$paths
+```
+
+After confirming the exact reviewed paths and absence of unexpected filters,
+run the restore step in the same terminal:
+
+```powershell
+foreach ($path in $paths) {
+    Remove-Item -LiteralPath (Join-Path $sourceRoot $path) -ErrorAction Stop
+}
+git -C $sourceRoot restore --worktree -- "*.zil"
+if ($LASTEXITCODE -ne 0) { throw "Restore failed" }
+git -C $sourceRoot ls-files --eol -- "*.zil"
+git -C $sourceRoot rev-parse HEAD
+git -C $sourceRoot status --porcelain --untracked-files=all
+```
+
+If interrupted, restore the same tracked paths from the unchanged index.
+Require all ten paths to show `i/lf w/lf`, the same revision and an empty
+status after restoration. Repeat the independent length/SHA-256 comparison
+and run the verification gate. Do not normalize source in Java, update
+expected fingerprints or globally change Git configuration to accommodate
+a bad checkout.
 
 ### Run the offline Maven checks
 
@@ -458,10 +523,11 @@ acceptance or source-to-binary correspondence.
 revision `0410ef77c8c340b7424e6a29e8b506cb655f11fe`. Task 4f.2 has implemented
 the test-only harness and 82 synthetic invocations. Java 25 compilation
 against real Jackson and standalone JUnit-compatible regression checks
-passed 3,290/3,290 invocations; actual Maven/JUnit verification is pending
-because the offline dependency cache is unavailable in the implementation
-environment. No historical corpus execution or historical parser findings
-are claimed. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
+passed 3,290/3,290 invocations in the standalone runner; the developer
+subsequently verified ordinary Java 25 Maven regression and the negative
+profile control. Task 4f.3 produced the first reproducible characterization
+with 18 syntax diagnostics, documented below. Reconciliation and final
+structural acceptance remain separate obligations. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
 twelve approved design decisions, test matrix and 24 acceptance criteria.
 
 ### Execution boundary
@@ -526,7 +592,7 @@ JAR does not include test harness classes or historical source material.
 The existing historical-source profile is independent; its accepted
 142-case historical evidence remains unchanged.
 
-### Prerequisites and invocation (Task 4f.3 only)
+### Prerequisites and invocation (Tasks 4f.3–4f.5)
 
 Use the accepted Task 2e procedure above for clean pinned external source
 acquisition, independent raw fingerprints and checkout integrity. Use
@@ -540,21 +606,33 @@ revision. The harness requires the caller-supplied full revision and
 validates it through `GitRevision`; the format check is not an attestation
 that the supplied revision matches executing code.
 
-**PowerShell invocation for 4f.3 (not part of 4f.2)** (replace the example
-directory with the developer's external checkout):
+**PowerShell invocation** (self-contained in a new terminal; replace the
+example directory with the developer's external checkout):
 
 ```powershell
+$sourceRoot = "C:\historical\zork1-baseline"
+if (-not (Test-Path -LiteralPath $sourceRoot -PathType Container)) { throw "Require a valid source root" }
+$sourceHead = git -C $sourceRoot rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or $sourceHead -ne "97b7b3d68c075dd9af7da499c3e9690ada3471fd") { throw "Wrong historical revision" }
+$sourceStatus = git -C $sourceRoot status --porcelain --untracked-files=all
+if ($LASTEXITCODE -ne 0 -or $sourceStatus) { throw "Require a clean historical checkout" }
 $revision = git rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw "Cannot determine implementation revision" }
 $status = git status --porcelain --untracked-files=all
 if ($LASTEXITCODE -ne 0 -or $status) { throw "Require a clean implementation checkout" }
 
 .\mvnw.cmd -o clean verify -P historical-corpus `
-    "-Dzork.source.root=C:\historical\zork1-baseline" `
+    "-Dzork.source.root=$sourceRoot" `
     "-Dzork.importer.revision=$revision"
+if ($LASTEXITCODE -ne 0) { throw "Historical characterization failed" }
 ```
 
-The corresponding Linux/Git Bash invocation for 4f.3:
+A new terminal does not inherit PowerShell variables. A missing
+`$sourceRoot` produced the expected fail-closed prerequisite failure
+during the attempted repeat in Task 4f.3; reinitializing all variables
+corrected it.
+
+The corresponding Linux/Git Bash invocation:
 
 ```bash
 revision=$(git rev-parse HEAD) || exit 1
@@ -620,7 +698,188 @@ conservation checks and the historical runner use metadata-safe assertion
 messages and do not attach unexpected exception causes. No historical inputs or reports are
 committed or packaged.
 
-Task 4f.2 implements and synthetically exercises the harness before the first historical execution (4f.3); its Maven/JUnit acceptance remains a developer verification gate. The initial
-diagnostic distribution is evidence for subsequent language-level triage
-(4f.4), not a count of distinct bugs, and a successful characterization is
-not final corpus acceptance (4f.5).
+Task 4f.2 was developer verified by the ordinary Java 25 Maven build and
+expected failure of the missing-root profile, with no completion report.
+The diagnostic distribution below is evidence for language-level triage
+(4f.4), not a count of distinct bugs. A successful characterization does
+not establish final corpus acceptance (4f.5).
+
+### Preserve and independently reproduce a completed report
+
+After the first successful run and before another `clean`, preserve the
+report outside `target/` (and outside the tracked project). Use a distinct
+baseline filename and confirm it does not already contain different evidence.
+
+```powershell
+$baseline = Join-Path $env:TEMP "project-zork-4f3-baseline.json"
+if (Test-Path -LiteralPath $baseline) { throw "Baseline already exists; preserve it" }
+Copy-Item .\target\historical-corpus-results\corpus-report.json $baseline -ErrorAction Stop
+Get-FileHash -LiteralPath $baseline -Algorithm SHA256
+```
+
+Independently repeat the complete invocation with the same source and
+importer identity; after a successful result, compare the raw hashes:
+
+```powershell
+$sourceRoot = "C:\historical\zork1-baseline" # substitute actual checkout
+$baseline = Join-Path $env:TEMP "project-zork-4f3-baseline.json"
+$secondReport = ".\target\historical-corpus-results\corpus-report.json"
+$firstHash = (Get-FileHash -LiteralPath $baseline -Algorithm SHA256 -ErrorAction Stop).Hash
+$secondHash = (Get-FileHash -LiteralPath $secondReport -Algorithm SHA256 -ErrorAction Stop).Hash
+[PSCustomObject]@{
+    BaselineSHA256 = $firstHash
+    SecondSHA256 = $secondHash
+    Identical = ($firstHash -eq $secondHash)
+}
+git -C $sourceRoot status --porcelain --untracked-files=all
+git status --porcelain --untracked-files=all
+```
+
+Require exact hash equality for the same identity. Changing the importer
+revision changes the report bytes by design, so compare metadata separately
+when assessing a new revision. Keep the generated report externally and
+record its digest and findings in versioned documentation, in accordance
+with the no-generated-reports policy above.
+
+### Task 4f.3 — Initial corpus characterization (2026-12-26)
+
+**Identity and evidence:** The original version-1 report records Zork I
+release 119, serial 880429, entry point `zork1.zil`, US-ASCII, empty
+external build definitions, historical source revision
+`97b7b3d68c075dd9af7da499c3e9690ada3471fd`, reviewed manifest SHA-256
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`,
+and importer `project-zork-zil-importer` version 1.0.0, supplied revision
+`f2d262ab5eda895273b2f50d14566baafb8c6a57`.
+
+The developer ran two independent Java 25 Maven wrapper `clean verify`
+executions with the explicit `historical-corpus` profile after correcting
+the checkout. Both reported **BUILD SUCCESS; HistoricalCorpusIT 1/1,
+0 failures, 0 errors, 0 skips**. The first completed at
+2026-12-26T11:43:32-07:00 (24.234 s); the second at
+2026-12-26T11:56:23-07:00 (24.153 s). These are build durations, not
+parser timings. Actual ordinary test counts/skips were not separately
+supplied. Each run performed three sequential corpus passes and verified
+the original source snapshot again before publishing. The developer preserved
+the first report outside the build directory and uploaded the file for
+review. The independently calculated SHA-256 of the 18,953-byte uploaded
+report agrees with both locally reported hashes:
+
+`9e606a1e656dcbd4d419fd262dff9dfecb8767a5c79eff16b3a4a96697ec50d7`
+
+The exact same report bytes were reproduced across the two Maven processes.
+No cross-platform corpus equality is claimed. The original JSON remains
+external; neither source material nor a generated report is committed.
+
+**Implementation provenance qualification:** The developer subsequently
+identified a local POM default-goal edit omitted from the commit at the
+time of the original characterization. After committing it as
+`f9f8559bb8d5b727af0d657abc8f58dc6c86c580`, both checkouts were reported
+clean. Review of that Git diff confirms the only change is
+`clean install` to `clean verify` as the default goal; both observed
+commands explicitly requested `clean verify`, so there is no intended
+execution change. The original report's identity field is retained exactly
+as emitted; the clean-implementation preflight was not attested for those
+two original runs. The source-byte and repeatability findings remain
+observations of those executions.
+
+**Clean-head confirmation:** The developer repeated the explicit
+characterization at `f9f8559bb8d5b727af0d657abc8f58dc6c86c580` after
+reporting both checkouts clean. The run completed at
+2026-12-26T13:03:46-07:00 (28.196 s): ordinary Surefire **3,290 run,
+0 failures, 0 errors, 20 skipped** (3,270 passed), JAR packaging and Spring
+Boot repackaging succeeded, and the historical profile reported
+**1/1 passed, 0 failures/errors/skips; BUILD SUCCESS**. The console
+confirms `COMPLETE_WITH_ERRORS`, 10 files, 5 accepted, 5 rejected and
+18 diagnostics. The historical test took 1.270 s (whole test, including
+verification and report generation). The new report's byte hash and
+per-occurrence comparison were not supplied; do not claim exact equality
+to the original report across different importer revisions. The historical
+integration test passed its pre/post byte-integrity and report-publication
+gates. This clean-head run corroborates the original aggregate findings;
+the two earlier identical reports establish observed same-identity
+reproducibility. No separate postflight Git transcript or JAR content
+inspection for this third run was supplied.
+
+**Source integrity discrepancy:** The earlier successful Task 2e Windows
+run used a verified checkout, but the record does not establish the same
+physical directory or acquisition state as the failing CRLF attempt.
+Comparing `20bdd0df` with `f2d262ab`, the production verifier, historical
+manifest, `HistoricalSourceIT`, `HistoricalSourceChecks`, and original
+Maven `historical-source` profile are unchanged. The only change to
+`HistoricalBaseline` is refactoring manifest byte validation into a helper
+used by the corpus tests. Both profiles use the same verified-manifest and
+raw-source checks; Task 2e itself rejects CRLF mutations. The differing
+checkout bytes are confirmed as the 4f.3 failure cause, but the exact
+earlier local acquisition history is unresolved. Do not infer that the
+earlier verifier accepted CRLF bytes; no changes to the verified historical
+identity or hashes are warranted.
+
+**Report status:** `COMPLETE_WITH_ERRORS`. All ten verified files were
+processed, totaling 345,199 raw bytes / UTF-16 code units, 68,114 tokens
+including ten EOF tokens (68,104 excluding EOF), five accepted and five
+rejected documents. There were zero lexical diagnostics, zero warnings and
+18 syntax errors, all `UNSUPPORTED_SYNTAX`; all other syntax codes
+(including delimiter, missing-prefix-operand and nesting-depth codes) were
+zero.
+
+| File | Raw bytes | Tokens incl. EOF | Syntax errors | Document accepted | Top-level expressions |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `1actions.zil` | 131,099 | 23,806 | 2 | No | — |
+| `1dungeon.zil` | 70,045 | 9,395 | 0 | Yes | 289 |
+| `gclock.zil` | 1,596 | 477 | 3 | No | — |
+| `gglobals.zil` | 7,959 | 1,411 | 0 | Yes | 35 |
+| `gmacros.zil` | 3,945 | 1,217 | 0 | Yes | 24 |
+| `gmain.zil` | 8,401 | 2,505 | 1 | No | — |
+| `gparser.zil` | 42,915 | 11,368 | 9 | No | — |
+| `gsyntax.zil` | 17,933 | 3,823 | 0 | Yes | 354 |
+| `gverbs.zil` | 60,681 | 14,006 | 3 | No | — |
+| `zork1.zil` | 625 | 106 | 0 | Yes | 20 |
+| **Total** | **345,199** | **68,114** | **18** | **5/10** | **722 (accepted only)** |
+
+All report checks were true: lexical coverage, token occurrence
+conservation, span/diagnostic provenance, document acceptance consistency,
+fresh-forward equivalence and shared-reverse equivalence. The three-pass
+checks are evidence against observed invocation-state and processing-order
+dependence, not a universal proof. The report omits AST-dependent counts
+for rejected documents, maximum nesting depth and total node counts. Zero
+diagnostics do not prove semantic or compilation correctness. In particular,
+`1dungeon.zil` was structurally accepted on the first characterization;
+this is not acceptance of extracted game data.
+
+**Ordered diagnostic reconciliation:** All primary spans have length one
+UTF-16 code unit and point to the hash character; 10 occurrences are
+`#DECL` and 8 are `#BYTE`, classified by inspecting the exact pinned
+source locations. All are syntax-stage ERROR / UNSUPPORTED_SYNTAX. The
+following table preserves their canonical file and occurrence order;
+offsets are zero-based and line/column coordinates are one-based.
+End offsets/columns are start + 1 on the same line.
+
+| File | Line | Column | Offset | Reader construct |
+| --- | ---: | ---: | ---: | --- |
+| `1actions.zil` | 3995 | 3 | 125498 | `#DECL` |
+| `1actions.zil` | 4027 | 3 | 126570 | `#DECL` |
+| `gclock.zil` | 22 | 3 | 329 | `#DECL` |
+| `gclock.zil` | 27 | 3 | 489 | `#DECL` |
+| `gclock.zil` | 44 | 3 | 1013 | `#DECL` |
+| `gmain.zil` | 236 | 2 | 6146 | `#DECL` |
+| `gparser.zil` | 35 | 22 | 702 | `#BYTE` |
+| `gparser.zil` | 35 | 30 | 710 | `#BYTE` |
+| `gparser.zil` | 37 | 22 | 779 | `#BYTE` |
+| `gparser.zil` | 37 | 30 | 787 | `#BYTE` |
+| `gparser.zil` | 39 | 22 | 858 | `#BYTE` |
+| `gparser.zil` | 39 | 30 | 866 | `#BYTE` |
+| `gparser.zil` | 86 | 26 | 2195 | `#BYTE` |
+| `gparser.zil` | 86 | 34 | 2203 | `#BYTE` |
+| `gparser.zil` | 1249 | 3 | 38381 | `#DECL` |
+| `gverbs.zil` | 527 | 3 | 14259 | `#DECL` |
+| `gverbs.zil` | 1405 | 2 | 38612 | `#DECL` |
+| `gverbs.zil` | 1901 | 3 | 52383 | `#DECL` |
+
+The report indicates one unsupported reader-syntax family rather than 18
+established independent defects. Although the two observed constructs appear
+to carry declarations and byte-sized data respectively, the exact reader
+grammar, contextual applicability and meaning remain for 4f.4 research.
+No historical source snippets or creative content are reproduced. No lexer,
+parser, harness, manifest or feature-flag changes are part of this
+documentation closeout. Zero errors are a target for reconciliation,
+not an acceptance criterion for characterization.

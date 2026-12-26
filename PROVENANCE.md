@@ -162,8 +162,31 @@ source or binary is committed, parsed or executed. The developer subsequently
 verified the pinned clean external checkout, successful ordinary build,
 expected missing-root profile failure, 142/142 actual historical profile
 checks (no skips, errors or failures) and a clean application JAR at
-Project Zork commit `20bdd0df`. Task 2 is accepted; historical corpus
-reconciliation is unblocked for design review, not yet certified.
+Project Zork commit `20bdd0df`. Task 2 is accepted; see the subsequent
+characterization below. Structural certification remains a separate gate.
+
+#### Zork I — Task 4f.3 initial characterization (2026-12-26)
+
+The [initial characterization evidence](docs/SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
+records two matching 18,953-byte version-1 reports with SHA-256
+`9e606a1e656dcbd4d419fd262dff9dfecb8767a5c79eff16b3a4a96697ec50d7`.
+The source revision, reviewed manifest and importer contract version are
+unchanged; the supplied importer implementation revision was
+`f2d262ab5eda895273b2f50d14566baafb8c6a57`. The developer subsequently
+committed a default Maven goal edit as `f9f8559b`; its explicit
+`clean verify` confirmation reproduced the original aggregate finding.
+The runbook records the original implementation provenance qualification.
+
+All ten source inputs passed raw length/digest and postflight snapshot
+verification; five documents were structurally accepted and five rejected
+with 18 syntax diagnostics and zero lexical diagnostics. All reported
+conservation and within-corpus reproducibility checks passed. The
+characterization is not semantic validation or source-to-binary equivalence.
+The original JSON is retained externally, with only metadata and diagnostic
+classification in project documentation. No historical source, binary,
+creative content, or generated corpus report is added to the repository.
+The initial Windows failure was resolved by preserving exact LF checkout
+bytes, not by changing the manifest or verifier.
 
 ## 4. Licensing and Intellectual Property
 

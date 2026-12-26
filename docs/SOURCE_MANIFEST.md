@@ -134,5 +134,6 @@ evidence. Task 2e adds a
 using this exact schema and canonical codec. See the
 [explicit offline integration checks](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
 for the fingerprint, acquisition, review policy and completed acceptance evidence.
-No historical source is a unit fixture. Task 2 is complete; Task 4f is
-unblocked for separate design review.
+No historical source is a unit fixture. Task 2 is complete. The unchanged
+reviewed manifest gated the [initial Task 4f.3 characterization](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26);
+Task 4f.4 reconciliation and Task 4f.5 final structural acceptance remain pending.
