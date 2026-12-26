@@ -133,5 +133,6 @@ evidence. Task 2e adds a
 [metadata-only historical golden](../src/test/resources/zil/manifest/zork1-r119-880429.json)
 using this exact schema and canonical codec. See the
 [explicit offline integration checks](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline)
-for the fingerprint, acquisition, review policy and remaining acceptance gate.
-No historical source is a unit fixture. Task 4f remains gated.
+for the fingerprint, acquisition, review policy and completed acceptance evidence.
+No historical source is a unit fixture. Task 2 is complete; Task 4f is
+unblocked for separate design review.

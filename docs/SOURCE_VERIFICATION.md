@@ -409,7 +409,7 @@ offline acceptance suite. Keep prior manifests/evidence traceable in Git.
 No automatic baseline regeneration. Importer-only changes do not change the
 source manifest; record the new implementation revision separately.
 
-### Current verification evidence (2026-12-25)
+### Verification evidence (2026-12-25)
 
 The assistant compiled the unchanged Java source tooling using Java 25.0.1
 and the actual Jackson 3.1.8 libraries from the earlier verified build.
@@ -427,13 +427,26 @@ invalid-root checks also passed through the direct runner.
 The external Git transport failed TLS certificate validation, so this was a
 pinned-byte snapshot, **not** a full Git clone/checkout. Offline Maven 3.9.12
 could not resolve the uncached Spring Boot 4.2.0 parent POM; no current Maven
-or JUnit-engine run, package or actual profile lifecycle execution is claimed.
-The production-code and main-resource boundary is unchanged by inspection;
-fresh artifact packaging and explicit-profile failure remain to be verified
-in the developer environment. Complete the clean-checkout procedure,
-ordinary Maven build, valid historical profile, missing-root failure check
-and confirm package isolation before closing Task 2e and opening 4f. Record
-the actual project commit, Git revision/tree, JDK/Maven versions, ordinary
-and integration counts (including any ordinary capability skips), golden
-digest and clean status before/after. A successful verifier run is not
-historical lexer/parser acceptance.
+or JUnit-engine run, package or actual profile lifecycle execution is claimed
+for that assistant run. The production-code and main-resource boundary was
+unchanged by inspection.
+
+### Developer acceptance (2026-12-25)
+
+At Project Zork commit `20bdd0df7de1ad7ac095e54fd2f82e0b918004b2`, the
+developer successfully ran the ordinary regression build using the Java 25
+Maven setup, observed the expected explicit profile failure without a root,
+and ran the historical profile from the Windows command line (Maven version
+reported as 3.10.3). The reported actual integration result was **142/142
+passed, zero failures, errors or skips; BUILD SUCCESS** (44.214 s,
+2026-12-25T23:04:40-07:00). The developer confirmed the external checkout is
+at the pinned revision and remains clean following verification, and the
+application JAR contains no historical source or story binaries. The profile
+itself checks the ten raw lengths/digests and original snapshot preservation.
+Ordinary exact invocation/skip counts and separate Git/tree transcripts were
+not supplied; the expected ordinary count is 3,208, not a newly observed
+count. The independent evidence and manifest golden fingerprint are unchanged.
+
+**Task 2e is accepted and Task 2 is closed.** Task 4f can proceed to separate
+design review; a successful verifier run is not historical lexer/parser
+acceptance or source-to-binary correspondence.
