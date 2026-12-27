@@ -199,7 +199,7 @@ no build or historical execution is claimed for this documentation update.
 ## 7. Next increments
 
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
-- **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented; developer Maven verification pending).
+- **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented and developer verified; accepted).
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection.
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
 
@@ -359,7 +359,7 @@ code, test, build, compiler execution or historical profile execution is
 claimed for this documentation closeout.
 
 
-## 9. Task 5c — Directive recognition and lookup (implemented; developer verification pending)
+## 9. Task 5c — Directive recognition and lookup (implemented and developer verified)
 
 The developer approved the model design and all 26 implementation acceptance
 criteria. This increment adds a package-private, stateless single-document
@@ -526,3 +526,16 @@ Java 25 Maven/JUnit build. Expected total 3,928 (3,908 passing and the
 Windows environment, if no environment conditions have changed).
 No application packaging, historical profile or compiler-equivalence
 verification is claimed by this increment.
+
+### Developer acceptance — 2026-12-26
+
+The developer reported actual ordinary Maven/JUnit verification at implementation
+commit `9af5bd1e`: **3,928 tests run, 3,908 passed, 20 previously established
+filesystem-capability skips, zero failures/errors; BUILD SUCCESS**. The Maven
+log also confirms ordinary JAR packaging and Spring Boot 4.2.0 repackaging.
+This developer-reported evidence is distinct from the assistant's local
+Linux compatibility-runner result. AC-5c-25 is satisfied; all 26 Task 5c
+criteria are accepted and Task 5c is closed. Task 5d traversal, caching,
+cycle detection and resource protection design review is next. No new
+executable changes, tests, historical profile execution or compiler-equivalence
+verification are claimed in this documentation closeout.
