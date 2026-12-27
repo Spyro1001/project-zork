@@ -438,7 +438,21 @@ filesystem-capability skips, zero failures/errors; BUILD SUCCESS including
 JAR and Spring Boot repackaging. All 26 Task 5c criteria accepted; Task 5c closed.
 See [Task 5c contract and evidence](INCLUDE_RESOLUTION.md#9-task-5c--directive-recognition-and-lookup-implemented-and-developer-verified).
 
-Next activity: Task 5d deterministic traversal and resource protection
-design review.
+Task 5d design and 31 acceptance criteria were developer-approved.
+The developer also upgraded Spring Boot to 4.2.1 and confirmed the
+unchanged 3,928-invocation ordinary Maven build with no failures/errors
+and 20 established skips. Implementation baseline `c74ac441` preserves
+that exact POM. The public stateless resolver, iterative DFS session,
+parse-once states, occurrence groups, cycle witnesses and four resource
+budgets are implemented. Five synthetic test classes add 137 invocations;
+Java 25 compilation and the compatible runner with a 768 MiB heap passed
+137/137 new and 4,065/4,065 total, no skips on Linux, including the
+default-boundary stress cases. Actual Maven verification blocked before
+build execution by uncached 4.2.1 parent POM and Maven Central DNS.
+Developer Maven confirmation and formal acceptance pending.
+See [Task 5d contract and evidence](INCLUDE_RESOLUTION.md#10-task-5d--deterministic-traversal-and-resource-protection-implemented-developer-verification-pending).
+
+Next activity: developer Java 25 Maven verification of Task 5d,
+then Task 5e integration and acceptance design review.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.

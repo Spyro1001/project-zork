@@ -200,7 +200,7 @@ no build or historical execution is claimed for this documentation update.
 
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented and developer verified; accepted).
-- **5d:** Deterministic traversal, caching, cycle detection and resource protection.
+- **5d:** Deterministic traversal, caching, cycle detection and resource protection (implemented; developer Maven verification pending).
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
 
 Regression additions include all three loading modes; absent/excess operands;
@@ -539,3 +539,198 @@ criteria are accepted and Task 5c is closed. Task 5d traversal, caching,
 cycle detection and resource protection design review is next. No new
 executable changes, tests, historical profile execution or compiler-equivalence
 verification are claimed in this documentation closeout.
+
+
+## 10. Task 5d — Deterministic traversal and resource protection (implemented; developer verification pending)
+
+The developer approved the design and all 31 implementation acceptance
+criteria, and independently reported the unchanged 3,928-invocation
+ordinary build with Spring Boot upgraded to 4.2.1 (zero failures/errors,
+20 established skips). The implementation baseline is the developer's
+merged feature-branch head `c74ac441`, including the exact 4.2.1 POM.
+No POM, dependency, build configuration, lexer/parser, runtime, or
+historical-source changes are introduced in this increment.
+
+### Resolver and traversal contract
+
+| Type | Responsibility |
+| --- | --- |
+| `IncludeResolver` | Public stateless two- and three-argument resolution facade; default or caller-supplied limits. |
+| `IncludeResolutionSession` | Package-private single-invocation state, iterative sequential DFS, analysis, diagnostics and aggregate accounting. |
+| `IncludeResolutionLimits` | Public immutable record of four nonnegative operation budgets. |
+
+Start from `VerifiedSource.entryPoint()`. A missing visit-map entry
+means UNVISITED; VISITING identifies the active DFS stack and VISITED
+means completed (including a failed structural parse). Each unique
+admitted file is lexed and parsed once by the genuine lexer and parser.
+Retain the original successful parse result; when parsing fails, publish
+its original findings, mark it VISITED and do not inspect its directives.
+Unreferenced inventory members are not parsed. The internal package-private
+test seam delegates to the real parser and permits spies to observe exact
+parse invocations and original diagnostic identity, without creating a
+public parser-provider abstraction.
+
+Analyze each admitted structurally accepted document entirely in the
+Task 5c source-preorder candidate walk before pursuing its outgoing edges.
+This deliberately is static dependency discovery, not interleaved compiler
+execution. Append its entire occurrence group in original expression order
+at first discovery, then traverse its occurrences sequentially using one
+iterator frame per active document. Retain all repeated occurrences,
+including parallel references, even when a target is already completed.
+Manifest order, document DFS preorder, grouped source-local occurrence order
+and canonical diagnostic order remain distinct. The independent Task 5b/5c
+publication guards still validate all claimed successful graph invariants.
+
+For an edge to a VISITING target, extract only the active-stack suffix
+beginning at that ancestor and append the closing edge. The resulting
+`IncludeCycle` contains the original occurrence instances, not reconstructed
+spans or a root-to-cycle prefix. A self-reference costs one witness
+occurrence. Parallel back edges each yield a separate witness; completed
+shared targets do not yield cycles. The active-index map supports constant
+time ancestor lookup; materializing each cycle costs its witness length.
+
+For lexical, structural, include-argument, missing-target, unsupported
+context and cycle errors, preserve findings and continue independently
+discoverable valid branches. A failed document is never retried. Any
+error prevents an authoritative graph; the existing Failure contract
+publishes identity, manifest and canonical immutable diagnostics only.
+No partial graph is returned. Success is constructed only after all
+reachable supported edges have been processed with no errors.
+
+### Deterministic resource boundaries
+
+The immutable defaults are:
+
+| Budget | Default |
+| --- | ---: |
+| Unique document admissions | 1,024 |
+| Aggregate decoded source UTF-16 units | 1,048,576 |
+| Include candidates examined | 32,768 |
+| Aggregate cycle-witness occurrences retained | 32,768 |
+
+These are importer operation limits validated by the synthetic boundary
+and stress tests below, not historical compiler limits, heap-size
+guarantees or compiler-closure assertions. Caller-supplied nonnegative
+values (including zero and maximum representable int/long) are supported.
+Existing manifest, source-verification and parser-depth limits remain in
+effect; the resolver cannot retroactively bound acquisition of the
+already-verified snapshot.
+
+Check document allowance first and then decoded-source allowance against
+`String.length()` before any lexing/parsing. Admit/charge both only if
+both fit; an admitted failed parse consumes its document and decoded
+units too. Repeated completed or visiting targets incur no second
+document/source charge. On admission exhaustion, the primary span is the
+original incoming target operand, or the zero-length point at the
+entry document's start for root rejection. The document analyzer receives
+the remaining aggregate candidate allowance, and charges every candidate,
+including inert, invalid, missing, unsupported or repeated candidates.
+On analyzer exhaustion, keep earlier findings and terminate immediately,
+without traversing outgoing edges of the partially analyzed document.
+The original analyzer-produced terminal finding is not duplicated.
+
+A witness is charged by its full occurrence count, before allocating or
+copying the witness. This independently bounds diagnostic amplification
+from many long cycle witnesses. Exhaustion is located at the back-edge
+directive. All allowances use remaining-budget comparisons/subtractions,
+not unchecked cumulative additions; exact exhaustion without a further
+operation is valid. A resource-limit error ends the invocation immediately
+with one terminal resource diagnostic, retaining earlier findings.
+Caller misuse raises ordinary exceptions, not synthetic include errors.
+No wall-clock limits, feature flags, parallel traversal, filesystem or
+network access are introduced.
+
+The graph traversal does O(V + E) ordinary DFS work with O(V) visit
+and active-frame state, plus the separately bounded work/materialization
+for cycle witnesses, the existing lexical/structural/document analysis,
+publication validation and diagnostic sorting. Each session is isolated.
+
+### Task 5d implementation acceptance criteria
+
+| ID | Criterion (developer-approved) |
+| --- | --- |
+| AC-5d-01 | Public resolver accepts verified source and tool identity. |
+| AC-5d-02 | Explicit immutable limits are supported. |
+| AC-5d-03 | Resolution begins at the manifest's declared entry point. |
+| AC-5d-04 | Traversal uses iterative DFS. |
+| AC-5d-05 | Visitation state is invocation-local. |
+| AC-5d-06 | Documents retain first-discovery order. |
+| AC-5d-07 | Each reachable document is lexed and parsed at most once. |
+| AC-5d-08 | Failed parses are not retried. |
+| AC-5d-09 | Original lexical and structural diagnostics retain their identities. |
+| AC-5d-10 | Failed structural documents do not undergo include analysis. |
+| AC-5d-11 | Every valid dependency occurrence is preserved. |
+| AC-5d-12 | Occurrences are grouped in canonical publication order. |
+| AC-5d-13 | Shared dependencies do not produce false cycle findings. |
+| AC-5d-14 | Self-reference cycles are detected. |
+| AC-5d-15 | Indirect cycles are detected. |
+| AC-5d-16 | Cycle witnesses preserve original ordered occurrence provenance. |
+| AC-5d-17 | Independent branches continue after recoverable errors. |
+| AC-5d-18 | Unreferenced documents are not parsed. |
+| AC-5d-19 | Document admission limits are enforced before parsing. |
+| AC-5d-20 | Aggregate decoded-source limits are enforced before parsing. |
+| AC-5d-21 | Candidate limits are enforced across documents. |
+| AC-5d-22 | Cycle-witness storage is bounded. |
+| AC-5d-23 | Exact resource-limit consumption is permitted. |
+| AC-5d-24 | Resource exhaustion terminates deterministically with source-located diagnostics. |
+| AC-5d-25 | Published diagnostics follow the existing deterministic ordering contract. |
+| AC-5d-26 | Failure cannot expose an authoritative partial graph. |
+| AC-5d-27 | Successful graphs satisfy all existing model publication invariants. |
+| AC-5d-28 | Concurrent resolver invocations remain independent. |
+| AC-5d-29 | Resource defaults are supported by synthetic stress testing. |
+| AC-5d-30 | All synthetic tests and existing Java 25 Maven regression tests pass. |
+| AC-5d-31 | No filesystem acquisition, network access, semantic evaluation or runtime dependencies are introduced. |
+
+### Synthetic coverage and verification
+
+| Test class | Invocations |
+| --- | ---: |
+| IncludeResolverTraversalTest | 42 |
+| IncludeResolverCycleTest | 18 |
+| IncludeResolutionLimitsTest | 51 |
+| IncludeResolverDeterminismTest | 16 |
+| IncludeResolverDefaultStressTest | 10 |
+| **Total** | **137** |
+
+Test fixtures are synthetic and use the real source verifier, lexer and
+parser. Cover entry-only, chains, wide branching, diamond and parallel
+edges, independent failures, original parse/diagnostic identity, exact
+admission precedence, UTF-16 versus byte accounting, admitted failed-parse
+charges, ignored/invalid/missing/unsupported candidate charges, zero/exact/
+over-budget boundaries, repeated and ancestor-only cycle witnesses,
+canonical diagnostics, snapshot isolation after physical deletion,
+seeded independent small acyclic graph oracle (including seed 42), repeated
+inventory permutations and concurrent success/failure/limit invocations.
+Default stress checks include 1,023/1,024/1,025-document chains,
+32,768/32,769 repeated edges, exact/over 1,048,576 decoded UTF-16 units,
+1,048,576 dense single-character source tokens plus EOF, and
+32,768 witness occurrences across repeated back edges of a 512-vertex
+cycle, including the next over-budget witness. The approved initial
+numerical defaults are retained based on those tests, not a general
+heap-bound proof. No new environment-dependent skips.
+
+At baseline `c74ac441`, all 234 cached build inputs (source-tooling
+production files, all tests/resources and POM) were checked against
+exact repository blob SHAs; the sole differing cached file was the
+POM, refreshed to the developer's exact Spring Boot 4.2.1 blob
+`cd8b9fc210894a03e6e5dced4bbf2e0a52510bf1`. Eclipse Temurin Java
+25.0.1 compiled all source-tooling production/test classes with the
+existing actual Jackson libraries. A temporary JUnit-compatible
+reflection/assertion runner (not Maven or the JUnit engine), using
+`-Xmx768m`, passed **137/137 new and 4,065/4,065 total ordinary
+source-tooling invocations**, no failures/skips on Linux. All new default
+stress cases completed within that heap setting. The runner/stubs are
+not committed. No actual JUnit-engine, application packaging or
+historical profile results are claimed for this local run.
+
+Maven 3.9.12 with Java 25 attempted `clean verify` on the exact updated
+POM; model resolution failed before build execution because the Spring
+Boot 4.2.1 parent POM was not cached and Maven Central DNS/network
+resolution was unavailable. No build/dependency changes or workarounds
+were made. AC-5d-01 through AC-5d-29 and AC-5d-31 have local
+implementation and synthetic evidence; AC-5d-30 and formal Task 5d
+acceptance await the developer's ordinary actual Maven/JUnit build.
+Expected ordinary total 4,065, including 4,045 pass and 20 established
+filesystem-capability skips on the developer's Windows environment
+assuming unchanged conditions. Task 5e integration and final acceptance
+remain pending.
