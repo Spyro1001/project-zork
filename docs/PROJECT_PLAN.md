@@ -386,8 +386,7 @@ expected missing-root profile failure, clean pinned external checkout,
 142/142 actual historical JUnit tests passed without skips and clean JAR.
 See [F-012](requirements/F-012.md) and the
 [verification procedure](SOURCE_VERIFICATION.md#task-2e--reproducible-external-source-baseline).
-Task 2 is closed. S-012 Tasks 3a–3e, 4a–4e and 4f.1–4f.3 are developer
-verified. The [initial corpus characterization](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
+Task 2 is closed. S-012 Task 3 and Tasks 4a–4f are developer verified. The [initial corpus characterization](SOURCE_VERIFICATION.md#task-4f3--initial-corpus-characterization-2026-12-26)
 processed the pinned ten-file Zork I inventory: 68,114 tokens including
 EOF, zero lexical diagnostics, 18 unsupported hash-prefixed syntax
 diagnostics (10 `#DECL`, 8 `#BYTE`), five accepted documents including
@@ -395,8 +394,17 @@ diagnostics (10 `#DECL`, 8 `#BYTE`), five accepted documents including
 reports. A clean-head confirmation at `f9f8559b` reproduced the aggregate
 finding and completed Maven verification (3,290 ordinary invocations,
 20 skips, historical integration 1/1 passed; BUILD SUCCESS).
-Next activity: S-012 Task 4f.4 — historical reader research, contract/design
-review, compatibility changes with synthetic tests and recharacterization.
-Task 4f.5 final structural acceptance remains pending; no semantic or
-compiler acceptance is claimed.
+Task 4f.4 reconciliation and recharacterization are complete at tested
+implementation `31d6f167`: two independent byte-identical reports, ten of
+ten documents accepted, 68,114 tokens including EOF, 1,547 top-level
+expressions, zero diagnostics, and every structural/reproducibility check
+true. Ordinary Java 25 Maven regression: 3,542 invocations, 3,522 passed,
+20 established capability skips, zero failures/errors. The developer's
+fresh package-isolation audit returned no matches. [Final structural acceptance](SOURCE_VERIFICATION.md#task-4f5--final-structural-acceptance-verified-2026-12-26)
+verified 24/24 harness criteria and the parent Task 4 criteria. Task 4f.5,
+Task 4f and Task 4 are closed. No semantic or compiler equivalence is claimed.
+
+Next activity: S-012 Task 5 — deterministic supported include resolution
+and missing-file/cycle diagnostics, beginning with design review. S-012 and
+F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.

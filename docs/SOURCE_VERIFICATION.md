@@ -526,9 +526,11 @@ against real Jackson and standalone JUnit-compatible regression checks
 passed 3,290/3,290 invocations in the standalone runner; the developer
 subsequently verified ordinary Java 25 Maven regression and the negative
 profile control. Task 4f.3 produced the first reproducible characterization
-with 18 syntax diagnostics, documented below. Reconciliation and final
-structural acceptance remain separate obligations. See [F-012 Task 4f](requirements/F-012.md) for the decomposition,
-twelve approved design decisions, test matrix and 24 acceptance criteria.
+with 18 syntax diagnostics, documented below. Reconciliation (4f.4) and
+final structural acceptance (4f.5) are now independently verified; see the
+[final acceptance evidence](#task-4f5--final-structural-acceptance-verified-2026-12-26)
+and [F-012 Task 4f](requirements/F-012.md) for the decomposition, twelve
+approved design decisions, test matrix and 24 acceptance criteria.
 
 ### Execution boundary
 
@@ -989,9 +991,73 @@ supply six passes and exact same-identity report reproducibility.
 Completion also requires the harness's repeated source verification
 and integrity gates. No cross-platform report comparison is claimed.
 
-**Disposition:** 4f.4e is verified. Final structural acceptance (4f.5)
-still requires review of the Task 4 and harness acceptance criteria and
-a fresh package-isolation audit; successful packaging alone does not
-establish JAR contents. The documentation closeout records the tested
-implementation revision without relabeling the reports to the later
-documentation revision.
+**Disposition:** 4f.4e is verified. The subsequent 4f.5 review below records
+final structural acceptance and the fresh package-isolation audit;
+successful packaging alone did not establish JAR contents. The documentation
+closeout records the tested implementation revision without relabeling the
+reports to the later documentation revision.
+
+### Task 4f.5 — Final structural acceptance (verified 2026-12-26)
+
+The read-only final acceptance review used Project Zork branch head
+`c7ed6ee508357bd8b9c792f06a219290a39bbeac`. The Git comparison against the
+actual recharacterization implementation
+`31d6f167f6496e2fb266b247099b413b68e74b82` confirmed one subsequent
+documentation-only commit changing only this runbook and F-012 requirements.
+The importer revision in both reports remains the tested implementation;
+this closeout does not relabel the reports or claim a new parser execution.
+
+**Evidence reviewed:** The two independently executed 4f.4e runs supply the
+required repeatability evidence. The assistant re-compared the uploaded
+reports byte-for-byte, independently rechecked their source identity, ordered
+file paths, raw lengths and SHA-256 entries against the reviewed manifest,
+and reconciled the aggregate counts against individual file metadata. Both
+reports are 12,754 bytes with SHA-256
+`99c67952662e50d2351e7f2280bddca800127d0a9a2ebd454814884dfb827526`.
+All ten manifest entries are accepted: 345,199 raw bytes/UTF-16 units,
+68,114 conserved token occurrences including ten EOF tokens, 1,547 top-level
+expressions, and zero lexical/syntax diagnostics or warnings. All
+report invariants and internal pass comparisons are true. The original 18
+diagnostic locations are individually traceable to the 4f.3 evidence and
+their dispositions in [historical reader research](HISTORICAL_READER_RESEARCH.md#5-historical-occurrence-reconciliation).
+No original report or external source is changed, and the provenance
+qualification for the original characterization is retained.
+
+The developer-verified ordinary Java 25 Maven regression at the actual
+implementation ran 3,542 tests: 3,522 passed, 20 established Windows
+filesystem-capability skips, zero failures/errors; BUILD SUCCESS. Both
+historical corpus builds succeeded, with the first reporting
+HistoricalCorpusIT 1/1 passed without skips. The historical-source profile,
+HistoricalSourceIT and HistoricalSourceChecks were independently compared
+against the accepted Task 2e revision and are unchanged; the test-only
+manifest loader refactor retains the original byte-validation path.
+The prior 142/142 Task 2e results remain separately recorded, not a new
+historical-source suite execution.
+
+**Final package-isolation audit (AC-4f-H20):** The developer executed the
+following PowerShell entry-name inspection against the application JAR from
+the last successful clean build:
+
+```powershell
+$jarEntries = & jar tf target/project-zork-0.1.0.jar
+if ($LASTEXITCODE -ne 0) { throw "JAR inspection failed" }
+$jarEntries | Select-String -Pattern '\.zil$|\.mud$|\.mdl$|\.z[1-8]$|zork1-r119-880429\.json$|corpus-report\.json$|/zil/baseline/|HistoricalSourceIT|HistoricalCorpusIT|CorpusConservationChecks|BOOT-INF/classes/zil/'
+```
+
+The developer confirmed that nothing was returned (no matching entries).
+Combined with the previously verified external-source integrity, clean
+checkout attestations and the test-only harness configuration, this satisfies
+the agreed final package-isolation check. The result is developer-reported
+entry-name inspection, not direct assistant access to the local JAR or an
+exhaustive byte-content attestation of every archive entry.
+
+**Final disposition:** The [24/24 harness and parent Task 4 acceptance
+criteria](requirements/F-012.md#4f5--final-structural-acceptance-developer-verified-2026-12-26)
+are satisfied, including AC-4f-H20. Task 4f.5 is verified; Task 4f and Task 4
+are accepted and closed. No new tests, code changes, dependencies, Maven
+configuration, source acquisition or fresh JAR build are required by this
+documentation closeout. Acceptance is limited to the supported syntax
+contract and the reviewed pinned ten-file inventory: no general compiler
+or semantic/runtime equivalence, include resolution, other release coverage
+or cross-platform report equality is claimed. The remaining S-012 work starts
+with deterministic supported include resolution.
