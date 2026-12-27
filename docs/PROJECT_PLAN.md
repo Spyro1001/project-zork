@@ -404,7 +404,14 @@ fresh package-isolation audit returned no matches. [Final structural acceptance]
 verified 24/24 harness criteria and the parent Task 4 criteria. Task 4f.5,
 Task 4f and Task 4 are closed. No semantic or compiler equivalence is claimed.
 
-Next activity: S-012 Task 5 — deterministic supported include resolution
-and missing-file/cycle diagnostics, beginning with design review. S-012 and
+S-012 Task 5 preliminary architecture and 25 design acceptance criteria
+are developer-approved. Task 5a historical include-language research and
+all ten design criteria are accepted; see the
+[approved static include contract and archival references](INCLUDE_RESOLUTION.md).
+No new executable code, test, build, compiler execution or source acquisition
+is claimed. Task 5 remains open.
+
+Next activity: S-012 Task 5b — immutable dependency model, provenance,
+result and diagnostic contracts, beginning with design review. S-012 and
 F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.
