@@ -449,10 +449,14 @@ Java 25 compilation and the compatible runner with a 768 MiB heap passed
 137/137 new and 4,065/4,065 total, no skips on Linux, including the
 default-boundary stress cases. Actual Maven verification blocked before
 build execution by uncached 4.2.1 parent POM and Maven Central DNS.
-Developer Maven confirmation and formal acceptance pending.
-See [Task 5d contract and evidence](INCLUDE_RESOLUTION.md#10-task-5d--deterministic-traversal-and-resource-protection-implemented-developer-verification-pending).
+The developer subsequently verified ordinary Maven/JUnit at `7f6ba5f4`:
+4,065 run, 4,045 passed, 20 established filesystem-capability skips,
+zero failures/errors; BUILD SUCCESS. The developer reported an approximately
+29-second test phase (local observation, not a performance SLA).
+All 31 Task 5d criteria accepted; Task 5d closed.
+See [Task 5d contract and evidence](INCLUDE_RESOLUTION.md#10-task-5d--deterministic-traversal-and-resource-protection-implemented-and-developer-verified).
 
-Next activity: developer Java 25 Maven verification of Task 5d,
-then Task 5e integration and acceptance design review.
+Next activity: Task 5e synthetic resolver integration and final
+acceptance design review.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.

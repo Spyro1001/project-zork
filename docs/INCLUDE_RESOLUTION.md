@@ -200,7 +200,7 @@ no build or historical execution is claimed for this documentation update.
 
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented and developer verified; accepted).
-- **5d:** Deterministic traversal, caching, cycle detection and resource protection (implemented; developer Maven verification pending).
+- **5d:** Deterministic traversal, caching, cycle detection and resource protection (implemented and developer verified; accepted).
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
 
 Regression additions include all three loading modes; absent/excess operands;
@@ -541,7 +541,7 @@ executable changes, tests, historical profile execution or compiler-equivalence
 verification are claimed in this documentation closeout.
 
 
-## 10. Task 5d — Deterministic traversal and resource protection (implemented; developer verification pending)
+## 10. Task 5d — Deterministic traversal and resource protection (implemented and developer verified)
 
 The developer approved the design and all 31 implementation acceptance
 criteria, and independently reported the unchanged 3,928-invocation
@@ -734,3 +734,19 @@ Expected ordinary total 4,065, including 4,045 pass and 20 established
 filesystem-capability skips on the developer's Windows environment
 assuming unchanged conditions. Task 5e integration and final acceptance
 remain pending.
+
+### Developer acceptance — 2026-12-26
+
+The developer reported actual ordinary Maven/JUnit verification at
+implementation commit `7f6ba5f4` using the updated Spring Boot 4.2.1 POM:
+**4,065 tests run, 4,045 passed, 20 previously established filesystem-
+capability skips, zero failures/errors; BUILD SUCCESS**. The developer
+reported approximately 29 seconds for the test phase of this local build;
+this is an observed developer-environment timing, not a performance SLA,
+a pipeline benchmark, or a measurement of the opt-in historical profile.
+The actual Maven evidence is separate from the assistant's local Linux
+compatibility-runner verification. AC-5d-30 is satisfied; all 31 Task 5d
+criteria are accepted and Task 5d is closed. Task 5e synthetic resolver
+integration and final acceptance design review is next. No executable
+changes, new test execution, historical profile or compiler-equivalence
+verification are claimed in this documentation closeout.
