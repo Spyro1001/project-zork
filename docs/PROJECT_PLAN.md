@@ -432,10 +432,13 @@ classes add 234 invocations. Java 25 compilation and compatible runner:
 234/234 new and 3,928/3,928 ordinary source-tooling invocations passed
 (no skips on Linux). Actual Maven verification was blocked before build
 execution by uncached Spring Boot parent POM and Maven Central DNS.
-Developer Maven verification and formal acceptance pending.
-See [Task 5c contract and evidence](INCLUDE_RESOLUTION.md#9-task-5c--directive-recognition-and-lookup-implemented-developer-verification-pending).
+The developer subsequently verified actual ordinary Maven/JUnit at
+implementation `9af5bd1e`: 3,928 run, 3,908 passed, 20 established
+filesystem-capability skips, zero failures/errors; BUILD SUCCESS including
+JAR and Spring Boot repackaging. All 26 Task 5c criteria accepted; Task 5c closed.
+See [Task 5c contract and evidence](INCLUDE_RESOLUTION.md#9-task-5c--directive-recognition-and-lookup-implemented-and-developer-verified).
 
-Next activity: developer Java 25 Maven verification of Task 5c, then
-Task 5d deterministic traversal and resource protection design review.
+Next activity: Task 5d deterministic traversal and resource protection
+design review.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.
