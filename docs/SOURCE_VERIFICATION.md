@@ -885,7 +885,7 @@ documentation closeout. Zero errors are a target for reconciliation,
 not an acceptance criterion for characterization.
 
 
-### Task 4f.4e — Recharacterization gate (pending)
+### Task 4f.4e — Recharacterization (verified 2026-12-26)
 
 The [approved ordinary typed-expression extension](requirements/F-012.md#4f4d--ordinary-hash-typed-structural-expressions)
 is a structural parser change only. Complete developer Java 25 Maven
@@ -913,4 +913,85 @@ no warnings, and every invariant/reproducibility gate satisfied, accounting
 for all 18 original error locations and investigating any new findings.
 Compare actual ordered metadata rather than merely aggregate counts. Do not
 infer historical compilation, runtime semantic correctness or structural
-certification from report completion. No new historical run is claimed here.
+certification from report completion.
+
+**Observed results:** The developer verified the ordinary Java 25 Maven
+regression (4f.4d) and two independent historical-corpus builds on
+2026-12-26. The first historical build completed at 19:33:40-07:00
+(24.888 s), with ordinary Surefire 3,542 tests run, 0 failures, 0 errors,
+20 established Windows filesystem-capability skips, successful JAR and
+Spring Boot packaging, and HistoricalCorpusIT 1/1 passed, 0 failures,
+0 errors, 0 skips (1.054 s for the integration test, not parser-only
+timing). The console reported COMPLETE_WITHOUT_ERRORS, 10 files, 10
+accepted, 0 rejected, 0 diagnostics. The developer confirmed the second
+historical build succeeded, both checkouts remained clean, and an ordinary
+build also succeeded with the same ordinary test counts. The second
+historical build's exact timing and console test counts were not supplied.
+
+Both uploaded canonical reports identify the importer
+`project-zork-zil-importer`, version 1.0.0, implementation revision
+`31d6f167f6496e2fb266b247099b413b68e74b82`, report schema 1, and the
+unchanged historical revision
+`97b7b3d68c075dd9af7da499c3e9690ada3471fd` (release 119, serial 880429,
+US-ASCII, no external build definitions). The reviewed manifest
+SHA-256 remains
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`.
+The manifest fingerprint and all ten per-file paths, raw lengths and
+SHA-256 values were independently compared against the pinned manifest.
+The developer's clean-checkout attestation is not a direct assistant
+inspection of the developer's filesystem.
+
+The assistant independently compared the two uploaded metadata-only
+reports: each is 12,754 bytes, UTF-8/LF with a terminal newline and no
+BOM. They are byte-for-byte identical, with SHA-256:
+
+`99c67952662e50d2351e7f2280bddca800127d0a9a2ebd454814884dfb827526`
+
+The original 4f.3 report remains separately preserved externally, with
+its 18,953-byte length, original identity qualification and SHA-256
+`9e606a1e656dcbd4d419fd262dff9dfecb8767a5c79eff16b3a4a96697ec50d7`.
+Neither source nor generated reports are committed.
+
+**Per-file reconciliation:** All raw lengths, decoded UTF-16 lengths,
+token counts and EOF counts match the original characterization. The
+five previously accepted files retain their top-level expression counts;
+the five previously rejected files now have certified structural documents.
+
+| File | Raw bytes | Tokens incl. EOF | Original → new syntax errors | Original → new top-level expressions |
+| --- | ---: | ---: | ---: | ---: |
+| `1actions.zil` | 131,099 | 23,806 | 2 → 0 | — → 371 |
+| `1dungeon.zil` | 70,045 | 9,395 | 0 → 0 | 289 → 289 |
+| `gclock.zil` | 1,596 | 477 | 3 → 0 | — → 13 |
+| `gglobals.zil` | 7,959 | 1,411 | 0 → 0 | 35 → 35 |
+| `gmacros.zil` | 3,945 | 1,217 | 0 → 0 | 24 → 24 |
+| `gmain.zil` | 8,401 | 2,505 | 1 → 0 | — → 20 |
+| `gparser.zil` | 42,915 | 11,368 | 9 → 0 | — → 176 |
+| `gsyntax.zil` | 17,933 | 3,823 | 0 → 0 | 354 → 354 |
+| `gverbs.zil` | 60,681 | 14,006 | 3 → 0 | — → 245 |
+| `zork1.zil` | 625 | 106 | 0 → 0 | 20 → 20 |
+| **Total** | **345,199** | **68,114** | **18 → 0** | **722 (accepted subset) → 1,547** |
+
+All ten documents are accepted with 68,104 non-EOF tokens, ten EOF
+tokens, zero lexical diagnostics, zero syntax diagnostics, zero warnings
+and empty diagnostic arrays. The
+[historical occurrence reconciliation](HISTORICAL_READER_RESEARCH.md#5-historical-occurrence-reconciliation)
+accounts for ten DECL-list and eight BYTE-decimal typed expressions;
+the original locations remain traceable in the 4f.3 record. All files
+containing these errors now have zero diagnostics, and no new findings
+appear elsewhere. Report metadata does not provide direct old/new AST
+equality or individual typed-node inspection.
+
+Every report check is true: lexical coverage, token occurrence
+conservation, span and diagnostic provenance, document acceptance,
+fresh-forward equivalence and shared-reverse equivalence. Each completed
+report records three execution passes; two independent runs therefore
+supply six passes and exact same-identity report reproducibility.
+Completion also requires the harness's repeated source verification
+and integrity gates. No cross-platform report comparison is claimed.
+
+**Disposition:** 4f.4e is verified. Final structural acceptance (4f.5)
+still requires review of the Task 4 and harness acceptance criteria and
+a fresh package-isolation audit; successful packaging alone does not
+establish JAR contents. The documentation closeout records the tested
+implementation revision without relabeling the reports to the later
+documentation revision.
