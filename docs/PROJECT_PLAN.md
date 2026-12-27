@@ -417,10 +417,13 @@ including independent Kahn topology and supplied DFS-order checks. Ten
 new synthetic test classes add 152 invocations. Java 25 compilation and
 the temporary compatibility runner passed 152/152 new and 3,694/3,694
 ordinary source-tooling invocations (zero failures/skips on Linux).
-Maven Central DNS was unavailable and the parent POM uncached; actual
-Maven/JUnit developer verification is pending. See
-[Task 5b model and verification](INCLUDE_RESOLUTION.md#8-task-5b--immutable-dependency-model-implemented-maven-verification-pending).
+Maven Central DNS was unavailable and the parent POM uncached in the
+assistant environment. The developer subsequently verified actual ordinary
+Java 25 Maven/JUnit at implementation `73917f4d`: 3,694 run, 3,674 passed,
+20 established filesystem-capability skips, zero failures/errors;
+BUILD SUCCESS. All 24 Task 5b criteria are accepted and Task 5b is closed.
+See [Task 5b model and verification](INCLUDE_RESOLUTION.md#8-task-5b--immutable-dependency-model-implemented-and-developer-verified).
 
-Next activity: developer Java 25 Maven clean verify and Task 5b acceptance,
-then Task 5c directive recognition and lookup. S-012 and F-012 remain open.
+Next activity: S-012 Task 5c — directive recognition and exact verified
+inventory lookup, beginning with design review. S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.

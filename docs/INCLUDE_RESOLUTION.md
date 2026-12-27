@@ -5,7 +5,7 @@
 Status: developer-approved language contract and preliminary architecture.
 This is a static source-dependency analysis contract, not a ZIL compiler,
 reader evaluator, game-content extraction contract or semantic-equivalence claim.
-Task 5b implementation and local verification are recorded below; ordinary Maven/JUnit developer verification and Tasks 5c–5e remain pending.
+Task 5b implementation and developer verification are recorded below; Tasks 5c–5e remain pending.
 
 ## 1. Historical evidence
 
@@ -198,7 +198,7 @@ no build or historical execution is claimed for this documentation update.
 
 ## 7. Next increments
 
-- **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented; developer Maven verification pending).
+- **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup.
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection.
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
@@ -210,7 +210,7 @@ single/double-percent contexts, and nested reader evaluation; explicit
 extensions and malformed names; repeated references; chains, diamonds,
 cycles and unreferenced documents. Task 5b model test counts are recorded in §8; subsequent recognition/traversal counts remain unassigned.
 
-## 8. Task 5b — Immutable dependency model (implemented; Maven verification pending)
+## 8. Task 5b — Immutable dependency model (implemented and developer verified)
 
 The developer approved the model design and all 24 implementation acceptance
 criteria before implementation. All production additions are in the existing
@@ -344,6 +344,16 @@ but model resolution failed before build execution: the Spring Boot
 4.2.0 parent POM was not cached and Maven Central DNS/network resolution
 was unavailable. No POM or dependency changes/workarounds were made.
 AC-5b-01 through AC-5b-23 have local implementation and synthetic evidence;
-developer verification of AC-5b-24 remains required. Expected ordinary
-Maven total: 3,694 tests run (the 20 previously established capability-based
-Windows skips may remain). Task 5b is implemented, not yet developer-accepted.
+the assistant's actual Maven/JUnit verification was initially pending.
+
+### Developer acceptance — 2026-12-26
+
+The developer confirmed the ordinary Java 25 Maven build at implementation
+commit `73917f4d`: **3,694 tests run, 3,674 passed, 20 previously established
+filesystem-capability skips, zero failures and zero errors; BUILD SUCCESS**.
+This is developer-reported actual Maven/JUnit evidence, separate from the
+assistant's Linux compatibility-runner evidence above. AC-5b-24 is satisfied;
+all 24 Task 5b criteria are accepted and Task 5b is closed. Task 5c directive
+recognition and exact verified-inventory lookup are next. No new executable
+code, test, build, compiler execution or historical profile execution is
+claimed for this documentation closeout.
