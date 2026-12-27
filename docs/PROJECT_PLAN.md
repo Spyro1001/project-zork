@@ -456,7 +456,21 @@ zero failures/errors; BUILD SUCCESS. The developer reported an approximately
 All 31 Task 5d criteria accepted; Task 5d closed.
 See [Task 5d contract and evidence](INCLUDE_RESOLUTION.md#10-task-5d--deterministic-traversal-and-resource-protection-implemented-and-developer-verified).
 
-Next activity: Task 5e synthetic resolver integration and final
-acceptance design review.
+Task 5e design and 22 acceptance criteria were developer-approved.
+Added five test classes (107 invocations) and a synthetic fixture helper
+in a separate public-API acceptance package. Independent transitive
+closure/graph/occurrence oracle, token/span conservation, metamorphic,
+permutation, diagnostic/combined-boundary and snapshot/concurrent checks
+passed without identifying a production defect; no production or POM
+changes. Java 25 compiler and compatibility runner with 768 MiB heap:
+107/107 new and 4,172/4,172 total, no skips on Linux. An import/source
+audit of the include package found no acquisition/runtime references.
+Actual Maven blocked before execution by uncached 4.2.1 parent POM and
+Maven Central DNS. All 25 parent Task 5 AC have traceability evidence,
+with actual final developer Maven verification and formal closeout
+pending. See [Task 5e acceptance evidence and parent traceability](INCLUDE_RESOLUTION.md#11-task-5e--synthetic-integration-and-final-acceptance-implemented-developer-verification-pending).
+
+Next activity: developer Java 25 Maven verification of Task 5e and
+final Task 5 acceptance review.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.

@@ -201,7 +201,7 @@ no build or historical execution is claimed for this documentation update.
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented and developer verified; accepted).
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection (implemented and developer verified; accepted).
-- **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
+- **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance (implemented; developer Maven verification and parent closeout pending).
 
 Regression additions include all three loading modes; absent/excess operands;
 computed targets/modes; ASCII case and Turkish-locale independence; entry
@@ -750,3 +750,195 @@ criteria are accepted and Task 5d is closed. Task 5e synthetic resolver
 integration and final acceptance design review is next. No executable
 changes, new test execution, historical profile or compiler-equivalence
 verification are claimed in this documentation closeout.
+
+
+## 11. Task 5e — Synthetic integration and final acceptance (implemented; developer verification pending)
+
+The developer approved the design and all 22 acceptance criteria.
+This increment is deliberately test/documentation only: no production
+defect was identified by the new acceptance suite, so no production class,
+POM, dependency, build configuration, lexer/parser, runtime or historical
+source was changed. All new fixtures contain independently generated
+synthetic source text. This is a static dependency resolver subsystem
+acceptance, not a historical profile run, application-level integration
+test, general compiler dependency-closure, evaluation or equivalence claim.
+
+### Independent subsystem acceptance
+
+Five acceptance test classes and one synthetic fixture helper reside in the
+separate `parser.source.zil.include.acceptance` test package. The tests use
+only public production APIs: create original-byte digests and a manifest,
+write the synthetic inventory, verify it with SourceVerifier, and invoke
+the genuine public IncludeResolver. No mocking, package-private parser
+seam, production analyzer helper, new framework or new Maven profile is
+used in this increment.
+
+- Graph specifications precede synthetic text rendering. Expected
+  occurrence metadata includes independently calculated top-level
+  expression indices, loading modes, target paths and directive/operand
+  spans. Boolean transitive closure (Warshall, without initializing
+  the diagonal) independently determines reachable vertices and the
+  presence of nonempty reachable closed walks. A small recursive
+  reference traversal determines expected discovery order for acyclic
+  graphs. Compare successful document/edge collections exactly, including
+  parallel occurrences and unreferenced inventory. For a cyclic reachable
+  subgraph require failure and independently check each emitted witness
+  against the original occurrence specification and closed-chain rules;
+  no claim is made that DFS enumerates all mathematical cycles.
+  Cover all 16 directed two-vertex graphs including self-loops, with both
+  root choices (32 graph resolutions), seeded general and acyclic
+  multigraphs, reachable acyclic graphs with unreachable cycles, and
+  independently specified multiple-back-edge witness paths.
+- Conservation compares each published document's entry and unchanged
+  decoded source to original bytes/digests, and compares the retained
+  full lexical and structural value results to direct independent
+  invocations of the existing lexer/parser on exactly the same original
+  source. A test-only recursive AST token flattening (including typed,
+  prefixed, suppressed and compound nodes and EOF) checks original token
+  instance identity, order, raw substring, independently calculated
+  UTF-16 offsets and line/column coordinates. LF, CRLF, CR, supplementary
+  characters, whitespace, comments, loading-mode representations and
+  directive spans are covered.
+- Exact structural equality is asserted across independent verified
+  snapshots with separately permuted manifest-input/file-creation
+  orders. Metamorphic transformations of whitespace, ordinarily inert
+  suppression/quotation, effective comments and target-name ASCII case
+  must preserve dependency topology, not unchanged coordinates/digests
+  or exact structural equality. Adding a verified unreferenced document
+  (including malformed/missing/cyclic content) preserves existing
+  documents/occurrences; adding a duplicate active include adds
+  an occurrence rather than a document; adding an edge back into the
+  reachable graph changes success to cycle failure. Seeded repetitions
+  include seed 42.
+- Negative fixtures specify original expected lexical, structural and
+  include diagnostic codes, spans, secondary opening-delimiter
+  locations, cycle and missing-target payloads in canonical publication
+  order, independently of the resolver's sort helper. Combine
+  document, UTF-16, candidate and witness limits at exact/over/zero
+  boundaries. Check admission precedence, terminal resource location and
+  retention of earlier local findings; later branches are not traversed
+  after exhaustion. Failure returns only its public metadata/findings
+  result contract. Verify immutable public collections.
+- Snapshot-isolation fixtures delete, replace or add physical files
+  after acquisition; a new unverified file cannot satisfy a missing
+  target. Concurrent public facade invocations over different verified
+  snapshots, including failure and limit cases, retain deterministic
+  independent results after physical deletion.
+- A read-only import/source-reference audit of the production include
+  package found imports only from the dedicated source-tooling namespace
+  and java.util, with no direct filesystem/network, runtime, Spring,
+  process or environment-access references in that package. Production
+  sources and the exact Spring Boot 4.2.1 POM are unchanged. The
+  snapshot isolation tests exercise the genuine acquisition boundary,
+  not a claim of general security sandboxing.
+
+### Task 5e implementation acceptance criteria
+
+| ID | Criterion (developer-approved) |
+| --- | --- |
+| AC-5e-01 | Exercise the complete verified-source-to-resolution pipeline. |
+| AC-5e-02 | Independent oracle establishes expected reachable vertices. |
+| AC-5e-03 | Independent oracle establishes expected dependency occurrences. |
+| AC-5e-04 | Independent cycle classification agrees with resolver outcomes. |
+| AC-5e-05 | Generated cyclic and acyclic graphs are covered. |
+| AC-5e-06 | Unreachable cycles do not incorrectly invalidate reachable acyclic graphs. |
+| AC-5e-07 | Every published document matches its verified source identity. |
+| AC-5e-08 | Original token and expression sequences are conserved. |
+| AC-5e-09 | Original directive and operand provenance is conserved. |
+| AC-5e-10 | Every supported active dependency occurrence is accounted for. |
+| AC-5e-11 | Repeated references are neither lost nor improperly deduplicated. |
+| AC-5e-12 | Unreferenced inventory members remain correctly identified. |
+| AC-5e-13 | Independent resolutions of identical input produce equivalent results. |
+| AC-5e-14 | Manifest and filesystem ordering do not affect resolution. |
+| AC-5e-15 | Metamorphic source transformations preserve the appropriate invariants. |
+| AC-5e-16 | Cycle witnesses are independently validated against the generated graph. |
+| AC-5e-17 | Negative cases preserve deterministic diagnostic identities and ordering. |
+| AC-5e-18 | Failures never publish authoritative partial graphs. |
+| AC-5e-19 | Combined resource boundaries terminate safely and deterministically. |
+| AC-5e-20 | Resolver remains isolated from acquisition, runtime and semantic evaluation. |
+| AC-5e-21 | Actual Java 25 Maven regression succeeds. |
+| AC-5e-22 | All 25 parent Task 5 acceptance criteria have documented verification evidence. |
+
+### Synthetic acceptance tests and verification
+
+| Test class | Invocations |
+| --- | ---: |
+| ResolverGraphAcceptanceTest | 57 |
+| ResolverConservationAcceptanceTest | 4 |
+| ResolverMetamorphicAcceptanceTest | 29 |
+| ResolverFailureAcceptanceTest | 16 |
+| ResolverIsolationAcceptanceTest | 1 |
+| **Total** | **107** |
+
+The 16 exhaustive two-vertex parametrized invocations each check both
+entry choices; the seeded permutation and concurrent invocations also
+perform multiple independent resolutions. JUnit invocation totals are
+distinct from the number of graphs or calls exercised. No new
+environment-dependent skips; the existing Task 5d default resource stress
+suite is retained and run with the ordinary regression. New fixture code
+and tests only; no excessive duplication of previous component tests.
+
+At baseline `2a724b06`, all 242 cached source-tooling production,
+ordinary/test-resource and POM inputs matched their repository Git blob
+SHAs, including the unchanged developer Spring Boot 4.2.1 POM
+`cd8b9fc210894a03e6e5dced4bbf2e0a52510bf1`. Eclipse Temurin Java 25.0.1
+compiled all production source-tooling and test classes with the existing
+actual Jackson libraries. A temporary JUnit-compatible reflection/
+assertion runner (not the actual JUnit engine or Maven) with
+`-Xmx768m` passed **107/107 new and 4,172/4,172 ordinary source-tooling
+invocations**, zero failures/skips on Linux. No runner/stubs are committed.
+This is local compatibility-runner evidence, not an application-packaging,
+actual Maven/JUnit or historical-profile result.
+
+Maven 3.9.12/Java 25 `clean verify` was attempted with the unchanged
+POM but failed before build execution: Spring Boot 4.2.1 parent POM
+uncached and Maven Central DNS/network resolution unavailable. No
+dependency changes or workarounds. AC-5e-01 through AC-5e-20 have
+implementation/acceptance evidence; AC-5e-22 has the traceability review
+below, with the actual final Maven confirmation still pending under
+AC-5e-21. Expected developer ordinary total 4,172: 4,152 pass, 20
+established filesystem-capability skips if unchanged, zero failures/errors.
+No timing SLA is asserted.
+
+### Parent Task 5 acceptance traceability
+
+All 25 parent criteria in §5 are reconciled below against accepted
+increment evidence and Task 5e local synthetic evidence. The final
+developer Maven verification (AC-5-24 / AC-5e-21) and formal
+parent acceptance remain pending; the earlier actual developer
+Maven confirmations are independently documented in §§8–10.
+The traceability record is not itself proof of full compiler behavior.
+
+| Parent AC | Primary evidence (earlier accepted increments plus Task 5e) |
+| --- | --- |
+| AC-5-01 | §10 AC-5d-03, ResolverGraphAcceptanceTest (both entry choices, reachable-set and entry assertions). |
+| AC-5-02 | §9 AC-5c-17, §10 public verified-snapshot resolver, ResolverFailureAcceptanceTest unverified additional file. |
+| AC-5-03 | §9 AC-5c-26, §10 AC-5d-31, §11 import/source audit, snapshot deletion/replacement and concurrent isolation tests. |
+| AC-5-04 | §§2–3, 6 (approved static profile), §9 AC-5c-02–13, generated directive grammar/provenance fixtures. |
+| AC-5-05 | §9 AC-5c-14–18 and IncludeTargetMapperTest locale/namespace/exact-case tests, metamorphic logical-name case. |
+| AC-5-06 | §9 AC-5c-18, ResolverFailureAcceptanceTest exact missing-target span/payload and unverified-file test. |
+| AC-5-07 | §9 AC-5c-10–14, mixed-stage diagnostic expected arity/type/target/mode spans. |
+| AC-5-08 | §9 AC-5c-04, 07–09, 11; mixed-stage computed/reader-evaluated context errors and fail-closed result. |
+| AC-5-09 | §10 AC-5d-14, exhaustive loop cases and synthetic default/self-cycle boundaries. |
+| AC-5-10 | §8 AC-5b-06, §10 AC-5d-15–16, independent Warshall/witness and multiple-back-edge tests. |
+| AC-5-11 | §10 AC-5d-13, seeded acyclic multigraph success and diamond/parallel-reference tests. |
+| AC-5-12 | §10 AC-5d-07–08, genuine parsing spy verifies exactly-once attempts and failed-target non-retry. |
+| AC-5-13 | §9 AC-5c-20, §10 AC-5d-11, independent expected occurrence lists and duplicate-edge transformations. |
+| AC-5-14 | §8 AC-5b-05, 12; §9 AC-5c-06, 19; ResolverConservationAcceptanceTest direct baseline and complete token-identity/span checks. |
+| AC-5-15 | §10 AC-5d-06, 12; independent DFS preorder and separately permuted manifest/physical creation. |
+| AC-5-16 | §8 AC-5b-20; §10 AC-5d-18; oracle inventory complement and unreferenced metamorphics, including unreachable cycles. |
+| AC-5-17 | §8 AC-5b-19, 21; §9 AC-5c-21; public result/graph/document immutability tests. |
+| AC-5-18 | §8 AC-5b-22, §10 AC-5d-25; independent mixed-stage diagnostic order and repeated permutation equality. |
+| AC-5-19 | §10 AC-5d-09 original diagnostic identity via real parser spy, §11 exact lexical/structural spans and related span. |
+| AC-5-20 | §9 AC-5c-22, §10 AC-5d-19–24, 29; combined boundaries and default stress regression. |
+| AC-5-21 | §8 AC-5b-21, §10 AC-5d-26; public failure outcomes for independent cycle/negative/limit tests. |
+| AC-5-22 | §9 AC-5c-24, §10 AC-5d-05, 28; public concurrent multi-snapshot resolver invocation tests. |
+| AC-5-23 | §11 107 public-pipeline acceptance invocations and independently generated graph oracle/metamorphics passed via local compatibility runner. |
+| AC-5-24 | Actual earlier developer Maven builds in §§8–10; **final 4,172-invocation actual Java 25 Maven/JUnit verification pending**. |
+| AC-5-25 | §§4, 9–10 explicit static non-evaluating resolver boundaries; §11 unchanged production code, import/source audit and synthetic-only verification. |
+
+No authoritative partial result, historical source execution,
+compiler-equivalence certification or runtime integration is part of
+this acceptance. Once the developer's final ordinary build is verified,
+record the evidence, close Task 5e and reconcile the Task 5 parent
+disposition in the documentation.
