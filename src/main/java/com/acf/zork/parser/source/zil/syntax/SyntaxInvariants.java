@@ -80,12 +80,25 @@ final class SyntaxInvariants {
         }
     }
 
+    /** Find the terminal expression without recursive calls across reader wrappers. */
+    static SourceSpan terminalSpan(SyntaxNode node) {
+        SyntaxNode terminal = node;
+        while (true) {
+            switch (terminal) {
+                case PrefixNode prefix -> terminal = prefix.operand();
+                case TypedNode typed -> terminal = typed.operand();
+                default -> { return terminal.span(); }
+            }
+        }
+    }
+
     /** Get the first token in O(1), even for a nested prefix. */
     static Token leadingToken(SyntaxNode node) {
         return switch (node) {
             case AtomNode atom -> atom.token();
             case CompoundNode compound -> compound.opening();
             case PrefixNode prefix -> prefix.prefix();
+            case TypedNode typed -> typed.marker();
         };
     }
 }

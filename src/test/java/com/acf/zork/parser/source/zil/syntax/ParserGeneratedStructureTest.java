@@ -100,8 +100,8 @@ class ParserGeneratedStructureTest {
                     List.of(new Finding(MISSING_CLOSING_DELIMITER, length + 1, 0, 0, 1)));
             case 3 -> new Mutation(original.withSource(src + "\n<(X>"),
                     List.of(new Finding(MISMATCHED_CLOSING_DELIMITER, length + 4, 1, length + 2, 1)));
-            case 4 -> new Mutation(original.withSource(src + "\n#TYPE A"),
-                    List.of(new Finding(UNSUPPORTED_SYNTAX, length + 1, 1)));
+            case 4 -> new Mutation(original.withSource(src + "\n#TYPE"),
+                    List.of(new Finding(MISSING_TYPED_OPERAND, length + 6, 0, length + 1, 1)));
             case 5 -> new Mutation(original.withSource(src + "\n! X"),
                     List.of(new Finding(UNSUPPORTED_SYNTAX, length + 1, 1)));
             case 6 -> new Mutation(original.withSource("[\n" + src + "\n)"),

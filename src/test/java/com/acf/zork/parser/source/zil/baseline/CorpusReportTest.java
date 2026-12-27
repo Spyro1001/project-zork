@@ -115,6 +115,36 @@ class CorpusReportTest {
     }
 
     @Test
+    void typedStructuresAndNewCodesRemainMetadataOnlyInVersionOne(@TempDir Path root) throws Exception {
+        var report = CorpusSyntheticFixtures.report(root, Map.of(
+                "a.zil", "#" + CorpusSyntheticFixtures.SENTINEL + " 42 #T (A)",
+                "b.zil", "#", "c.zil", "#T"));
+        var writer = new CorpusReportWriter();
+        byte[] bytes = writer.render(report);
+        assertArrayEquals(bytes, writer.render(report));
+        var text = new String(bytes, StandardCharsets.UTF_8);
+        assertFalse(text.contains(CorpusSyntheticFixtures.SENTINEL));
+        var json = JsonMapper.builder().build().readTree(text);
+        assertEquals(1, json.get("schemaVersion").intValue());
+        var totals = json.get("totals");
+        assertEquals(1, totals.get("acceptedFiles").intValue());
+        assertEquals(2, totals.get("rejectedFiles").intValue());
+        assertEquals(2, totals.get("diagnosticCount").intValue());
+        var codes = totals.get("byCode").get("SYNTAX");
+        assertEquals(1, codes.get("MISSING_TYPE_DESIGNATOR").intValue());
+        assertEquals(1, codes.get("MISSING_TYPED_OPERAND").intValue());
+        assertEquals(0, codes.get("UNSUPPORTED_SYNTAX").intValue());
+        var files = json.get("files");
+        assertEquals(2, files.get(0).get("topLevelExpressions").intValue());
+        assertFalse(files.get(1).has("topLevelExpressions"));
+        assertFalse(files.get(2).has("topLevelExpressions"));
+        assertEquals("MISSING_TYPE_DESIGNATOR", files.get(1).get("diagnostics").get(0).get("code").stringValue());
+        assertEquals("MISSING_TYPED_OPERAND", files.get(2).get("diagnostics").get(0).get("code").stringValue());
+        assertTrue(files.get(1).get("diagnostics").get(0).has("relatedSpan"));
+        assertTrue(files.get(2).get("diagnostics").get(0).has("relatedSpan"));
+    }
+
+    @Test
     void preparationRemovesStaleCompletionAndPublicationIsExact(@TempDir Path root) throws Exception {
         var resultDir = Files.createDirectory(root.resolve("results"));
         var writer = new CorpusReportWriter();

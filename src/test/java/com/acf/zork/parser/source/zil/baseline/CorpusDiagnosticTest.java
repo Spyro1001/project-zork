@@ -55,7 +55,9 @@ class CorpusDiagnosticTest {
             case MISMATCHED_CLOSING_DELIMITER -> "<A )";
             case MISSING_CLOSING_DELIMITER -> "<A";
             case MISSING_PREFIX_OPERAND -> "'";
-            case UNSUPPORTED_SYNTAX -> "#";
+            case UNSUPPORTED_SYNTAX -> "#42 X";
+            case MISSING_TYPE_DESIGNATOR -> "#";
+            case MISSING_TYPED_OPERAND -> "#T";
             case NESTING_DEPTH_EXCEEDED -> "'".repeat(129) + "A";
         };
         var lexical = new Lexer().lex(PATH, text);

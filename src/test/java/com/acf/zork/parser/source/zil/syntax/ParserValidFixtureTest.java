@@ -55,6 +55,11 @@ class ParserValidFixtureTest {
                 new Case("escaped-text", List.of(form(symbol("TEXT"),
                         atom(STRING, "\"one; \\\"two\\\"\nline 😀 ()<>\"")),
                         prefix(SEMICOLON, ";", form(symbol("NOTE"), list(symbol("A"), symbol("B")))))),
+                new Case("typed", List.of(
+                        form(typed("T", atom(INTEGER, "42")), typed("T", list(symbol("A"), symbol("B")))),
+                        prefix(QUOTE, "'", typed("OUTER", typed("INNER", atom(CHARACTER, "!\\#")))),
+                        prefix(SEMICOLON, ";", typed("Quoted", atom(STRING, "\"😀 #\""))),
+                        typed("T", list(prefix(SEMICOLON, ";", typed("U", symbol("A"))), symbol("B"))))),
                 new Case("whitespace", List.of()),
                 new Case("repetitions", List.of(form(symbol("DEFINE"), symbol("SAME"), list(symbol("A"))),
                         form(symbol("DEFINE"), symbol("SAME"), list(symbol("A"))),

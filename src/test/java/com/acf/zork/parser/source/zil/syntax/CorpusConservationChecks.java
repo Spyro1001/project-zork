@@ -111,6 +111,11 @@ public final class CorpusConservationChecks {
                 tokens.add(prefix.prefix());
                 flatten(prefix.operand(), tokens);
             }
+            case TypedNode typed -> {
+                tokens.add(typed.marker());
+                tokens.add(typed.designator());
+                flatten(typed.operand(), tokens);
+            }
             case CompoundNode compound -> {
                 tokens.add(compound.opening());
                 compound.children().forEach(child -> flatten(child, tokens));
@@ -170,6 +175,20 @@ public final class CorpusConservationChecks {
                 require(prefix.prefix().span().end().offset() <= prefix.operand().span().start().offset(),
                         "Prefix overlaps operand");
                 node(path, positions, prefix.operand());
+            }
+            case TypedNode typed -> {
+                var marker = typed.marker().span();
+                var designator = typed.designator().span();
+                var operand = typed.operand().span();
+                span(path, positions, marker);
+                span(path, positions, designator);
+                require(typed.marker().type() == TokenType.HASH
+                        && typed.designator().type() == TokenType.SYMBOL, "Invalid typed token categories");
+                require(marker.start().equals(whole.start()) && operand.end().equals(whole.end()),
+                        "Typed expression extent differs");
+                require(marker.end().offset() <= designator.start().offset()
+                        && designator.end().offset() <= operand.start().offset(), "Typed expression overlaps");
+                node(path, positions, typed.operand());
             }
             case CompoundNode compound -> {
                 require(compound.opening().span().start().equals(whole.start())

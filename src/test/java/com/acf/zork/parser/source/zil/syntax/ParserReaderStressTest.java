@@ -32,7 +32,7 @@ class ParserReaderStressTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"<.>", "(,)", "<;'>", "<)>" , "(<A)", "<!X>", "<#T X>"})
+    @ValueSource(strings = {"<.>", "(,)", "<;'>", "<)>" , "(<A)", "<!X>", "<#T>"})
     void recoversFromTenThousandIndependentErrors(String defective) {
         var lexical = input(defective.repeat(10_000) + "<VALID>");
         var result = parser.parse(lexical);

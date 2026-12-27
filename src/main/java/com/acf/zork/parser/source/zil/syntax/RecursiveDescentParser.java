@@ -50,17 +50,34 @@ final class RecursiveDescentParser {
     private Optional<SyntaxNode> parseExpression(int depth) {
         int before = cursor.position();
         Optional<SyntaxNode> expression = switch (cursor.peek().type()) {
-            case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT -> parsePrefixes(depth);
+            case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT, HASH -> parseReaders(depth);
             default -> parseTerminal(depth);
         };
         requireProgress(before);
         return expression;
     }
 
-    /** Collect reader tokens horizontally, then bind one complete terminal expression. */
-    private Optional<SyntaxNode> parsePrefixes(int depth) {
-        List<Token> prefixes = new ArrayList<>();
-        while (SyntaxInvariants.isUnaryPrefix(cursor.peek().type())) {
+    private sealed interface PendingReader permits PendingPrefix, PendingTyped {
+        Token marker();
+        SyntaxNode wrap(SyntaxNode operand);
+    }
+
+    private record PendingPrefix(Token marker) implements PendingReader {
+        @Override public SyntaxNode wrap(SyntaxNode operand) {
+            return new PrefixNode(marker, operand);
+        }
+    }
+
+    private record PendingTyped(Token marker, Token designator) implements PendingReader {
+        @Override public SyntaxNode wrap(SyntaxNode operand) {
+            return new TypedNode(marker, designator, operand);
+        }
+    }
+
+    /** Collect reader wrappers horizontally, then bind one complete terminal expression. */
+    private Optional<SyntaxNode> parseReaders(int depth) {
+        List<PendingReader> readers = new ArrayList<>();
+        while (cursor.check(TokenType.HASH) || SyntaxInvariants.isUnaryPrefix(cursor.peek().type())) {
             Token marker = cursor.peek();
             if (depth >= MAX_NESTING_DEPTH) {
                 abortDepth(marker);
@@ -70,22 +87,48 @@ final class RecursiveDescentParser {
                 unsupported(marker, "Unsupported exclamation reader context");
                 return Optional.empty();
             }
-            if (marker.type() == TokenType.SEMICOLON && !prefixes.isEmpty()) {
+            if (marker.type() == TokenType.SEMICOLON && !readers.isEmpty()) {
                 // Comment elimination could change a pending reader's operand.
-                // Do not publish a tree that guesses at that binding.
                 unsupported(marker, "Suppression inside a pending reader prefix is not supported");
                 return Optional.empty();
             }
-            prefixes.add(cursor.advance());
+            cursor.advance();
+            if (marker.type() == TokenType.HASH) {
+                Token designator = cursor.peek();
+                if (isCloser(designator.type()) || designator.type() == TokenType.EOF) {
+                    reportRelated(SyntaxDiagnosticCode.MISSING_TYPE_DESIGNATOR,
+                            "Expected a symbol type designator after hash", designator, marker);
+                    return Optional.empty();
+                }
+                if (designator.type() == TokenType.UNKNOWN) {
+                    // Reuse the existing lexical-recovery policy without a duplicate finding.
+                    parseTerminal(depth);
+                    return Optional.empty();
+                }
+                if (designator.type() != TokenType.SYMBOL) {
+                    reportRelated(SyntaxDiagnosticCode.UNSUPPORTED_SYNTAX,
+                            "Unsupported type designator category: " + designator.type(), designator, marker);
+                    // Hash was consumed; preserve lookahead for diagnostic-only synchronization.
+                    return Optional.empty();
+                }
+                readers.add(new PendingTyped(marker, cursor.advance()));
+            } else {
+                readers.add(new PendingPrefix(marker));
+            }
             depth++;
         }
 
         Token boundary = cursor.peek();
         if (isCloser(boundary.type()) || boundary.type() == TokenType.EOF) {
-            Token pending = prefixes.getLast();
-            reportRelated(SyntaxDiagnosticCode.MISSING_PREFIX_OPERAND,
-                    "Expected an expression after reader prefix " + pending.lexeme(),
-                    boundary, pending);
+            PendingReader pending = readers.getLast();
+            if (pending instanceof PendingTyped) {
+                reportRelated(SyntaxDiagnosticCode.MISSING_TYPED_OPERAND,
+                        "Expected an expression after type designator", boundary, pending.marker());
+            } else {
+                reportRelated(SyntaxDiagnosticCode.MISSING_PREFIX_OPERAND,
+                        "Expected an expression after reader prefix " + pending.marker().lexeme(),
+                        boundary, pending.marker());
+            }
             // The current sequence owns its closer/EOF. Do not consume it here.
             return Optional.empty();
         }
@@ -96,8 +139,8 @@ final class RecursiveDescentParser {
             return Optional.empty();
         }
         SyntaxNode operand = terminal.orElseThrow();
-        for (int i = prefixes.size() - 1; i >= 0; i--) {
-            operand = new PrefixNode(prefixes.get(i), operand);
+        for (int i = readers.size() - 1; i >= 0; i--) {
+            operand = readers.get(i).wrap(operand);
         }
         return Optional.of(operand);
     }
@@ -134,11 +177,7 @@ final class RecursiveDescentParser {
                 cursor.advance();
                 yield Optional.empty();
             }
-            case HASH -> {
-                unsupported(token, "Typed hash notation is not supported");
-                yield Optional.empty();
-            }
-            case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT, EOF ->
+            case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT, HASH, EOF ->
                     throw new IllegalStateException("Not a terminal expression: " + token.type());
         };
     }

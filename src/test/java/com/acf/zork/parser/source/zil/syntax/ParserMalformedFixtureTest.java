@@ -35,7 +35,6 @@ class ParserMalformedFixtureTest {
                         new Finding(MISSING_CLOSING_DELIMITER, 26, 0, 10, 1))),
                 new Case("reader-context", List.of(
                         new Finding(UNSUPPORTED_SYNTAX, 6, 1),
-                        new Finding(UNSUPPORTED_SYNTAX, 17, 1),
                         new Finding(UNSUPPORTED_SYNTAX, 34, 1),
                         new Finding(MISSING_PREFIX_OPERAND, 46, 1, 45, 1))),
                 new Case("mixed-lexical", List.of(

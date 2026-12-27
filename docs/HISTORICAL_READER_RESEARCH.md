@@ -258,6 +258,8 @@ For subsequent review:
 
 **Status:** Historical source inspection and documentation corroboration
 recorded; occurrence-level structural reconciliation completed for all 18
-baseline diagnostics. Task 4f.4a remains open pending developer review.
-No importer implementation, regression test, historical compilation or new
-corpus acceptance result is claimed by this record.
+baseline diagnostics. Task 4f.4a developer review is complete. The developer
+subsequently approved the ordinary typed-expression subset and design in
+4f.4b/4f.4c; see the [implementation and focused regression record](requirements/F-012.md#4f4d--ordinary-hash-typed-structural-expressions).
+This document remains the historical evidence record; no historical compiler
+execution, new corpus characterization or semantic acceptance is claimed.

@@ -96,7 +96,7 @@ class ParserMetamorphicTest {
     }
 
     private enum Wrap {
-        FORM, LIST, QUOTED_FORM, COMMA_FORM, DOT_FORM, SUPPRESSED_FORM, SEGMENT_FORM, PERCENT_FORM, DOUBLE_PERCENT_FORM
+        FORM, LIST, QUOTED_FORM, COMMA_FORM, DOT_FORM, SUPPRESSED_FORM, SEGMENT_FORM, PERCENT_FORM, DOUBLE_PERCENT_FORM, TYPED_FORM
     }
 
     static Stream<Arguments> wrappingCases() {
@@ -142,6 +142,10 @@ class ParserMetamorphicTest {
             case DOUBLE_PERCENT_FORM -> {
                 source = "%%" + source;
                 expected = prefix(PERCENT, "%", prefix(PERCENT, "%", expected));
+            }
+            case TYPED_FORM -> {
+                source = "#TYPE" + source;
+                expected = typed("TYPE", expected);
             }
             case FORM -> { }
         }

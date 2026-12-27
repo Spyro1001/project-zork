@@ -7,7 +7,9 @@ public enum SyntaxDiagnosticCode {
     MISSING_CLOSING_DELIMITER(DiagnosticSeverity.ERROR),
     MISSING_PREFIX_OPERAND(DiagnosticSeverity.ERROR),
     UNSUPPORTED_SYNTAX(DiagnosticSeverity.ERROR),
-    NESTING_DEPTH_EXCEEDED(DiagnosticSeverity.ERROR);
+    NESTING_DEPTH_EXCEEDED(DiagnosticSeverity.ERROR),
+    MISSING_TYPE_DESIGNATOR(DiagnosticSeverity.ERROR),
+    MISSING_TYPED_OPERAND(DiagnosticSeverity.ERROR);
 
     private final DiagnosticSeverity severity;
 

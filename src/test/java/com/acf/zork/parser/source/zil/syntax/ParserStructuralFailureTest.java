@@ -93,7 +93,7 @@ class ParserStructuralFailureTest {
     }
 
     static Stream<Arguments> readerConstructs() {
-        return Stream.of("!", "#")
+        return Stream.of("!")
                 .flatMap(marker -> Stream.of(
                         Arguments.of(marker + "X <AFTER>", 0),
                         Arguments.of("<A " + marker + "(B)>", 3)));
@@ -110,7 +110,7 @@ class ParserStructuralFailureTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"!X", "! <A>", "!'(A)", "#TYPE <A>"})
+    @ValueSource(strings = {"!X", "! <A>", "!'(A)"})
     void doesNotGuessAtContextualReaderSemantics(String source) {
         var lexical = input(source);
         var diagnostic = onlySyntaxFailure(lexical, SyntaxDiagnosticCode.UNSUPPORTED_SYNTAX);

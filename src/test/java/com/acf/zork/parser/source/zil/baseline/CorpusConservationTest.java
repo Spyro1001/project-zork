@@ -12,6 +12,7 @@ import com.acf.zork.parser.source.zil.syntax.CorpusConservationChecks;
 import com.acf.zork.parser.source.zil.syntax.ParseResult;
 import com.acf.zork.parser.source.zil.syntax.Parser;
 import com.acf.zork.parser.source.zil.syntax.SyntaxDocument;
+import com.acf.zork.parser.source.zil.syntax.TypedNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -27,7 +28,7 @@ class CorpusConservationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "A B", " <A (B) ;<C>>\r\n", "\"😀\"\r\nA\rB\nC",
-            "[ )", "<A", "'", "'xxxxxxxx", "\t\f"})
+            "[ )", "<A", "'", "'xxxxxxxx", "\t\f", "#T 42", "<#T>"})
     void checksValidAndInvalidResults(String source) {
         var lexical = new Lexer().lex(PATH, source);
         var original = new ArrayList<>(lexical.tokens());
@@ -89,6 +90,30 @@ class CorpusConservationTest {
         var terminal = mutation.equals("substituted-eof") ? new Token(eof.type(), eof.lexeme(), eof.span()) : eof;
         var tree = new SyntaxDocument(List.copyOf(nodes), terminal);
         assertThrows(AssertionError.class, () -> CorpusConservationChecks.assertTokenIdentity(lexical, tree));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"marker", "designator", "operand", "omitted-hash"})
+    void typedTreeOracleRejectsMissingOrSubstitutedOriginalComponents(String mutation) {
+        var lexical = new Lexer().lex(PATH, "#T A");
+        var marker = lexical.tokens().get(0);
+        var designator = lexical.tokens().get(1);
+        var operand = lexical.tokens().get(2);
+        var eof = lexical.tokens().getLast();
+        var tree = switch (mutation) {
+            case "marker" -> new SyntaxDocument(List.of(new TypedNode(cloneToken(marker),
+                    designator, new AtomNode(operand))), eof);
+            case "designator" -> new SyntaxDocument(List.of(new TypedNode(marker,
+                    cloneToken(designator), new AtomNode(operand))), eof);
+            case "operand" -> new SyntaxDocument(List.of(new TypedNode(marker,
+                    designator, new AtomNode(cloneToken(operand)))), eof);
+            default -> new SyntaxDocument(List.of(new AtomNode(designator), new AtomNode(operand)), eof);
+        };
+        assertThrows(AssertionError.class, () -> CorpusConservationChecks.assertTokenIdentity(lexical, tree));
+    }
+
+    private static Token cloneToken(Token token) {
+        return new Token(token.type(), token.lexeme(), token.span());
     }
 
     @Test

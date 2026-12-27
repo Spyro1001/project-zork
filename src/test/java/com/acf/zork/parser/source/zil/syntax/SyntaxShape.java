@@ -33,6 +33,10 @@ record SyntaxShape(TokenType type, String raw, List<SyntaxShape> children) {
         return new SyntaxShape(type, raw, List.of(operand));
     }
 
+    static SyntaxShape typed(String designator, SyntaxShape operand) {
+        return new SyntaxShape(HASH, "#", List.of(symbol(designator), operand));
+    }
+
     static List<SyntaxShape> of(SyntaxDocument document) {
         return document.expressions().stream().map(SyntaxShape::of).toList();
     }
@@ -41,6 +45,7 @@ record SyntaxShape(TokenType type, String raw, List<SyntaxShape> children) {
         return switch (node) {
             case AtomNode a -> atom(a.token().type(), a.token().lexeme());
             case PrefixNode p -> prefix(p.prefix().type(), p.prefix().lexeme(), of(p.operand()));
+            case TypedNode t -> typed(t.designator().lexeme(), of(t.operand()));
             case FormNode f -> new SyntaxShape(FORM_OPEN, f.opening().lexeme(),
                     f.children().stream().map(SyntaxShape::of).toList());
             case ListNode l -> new SyntaxShape(LIST_OPEN, l.opening().lexeme(),
@@ -53,6 +58,7 @@ record SyntaxShape(TokenType type, String raw, List<SyntaxShape> children) {
         return switch (type) {
             case FORM_OPEN -> "<" + renderChildren() + ">";
             case LIST_OPEN -> "(" + renderChildren() + ")";
+            case HASH -> raw + renderChildren();
             case COMMA, DOT, QUOTE, SEMICOLON, EXCLAMATION, PERCENT -> raw + children.getFirst().render();
             default -> raw;
         };

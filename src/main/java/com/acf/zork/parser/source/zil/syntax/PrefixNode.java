@@ -33,12 +33,6 @@ public record PrefixNode(Token prefix, SyntaxNode operand) implements SyntaxNode
 
     @Override
     public SourceSpan span() {
-        // Derive the terminal boundary without recursive span calls or a cached,
-        // redundant record component. Each prefix has already checked its operand.
-        SyntaxNode terminal = operand;
-        while (terminal instanceof PrefixNode nested) {
-            terminal = nested.operand();
-        }
-        return SyntaxInvariants.covering(prefix.span(), terminal.span());
+        return SyntaxInvariants.covering(prefix.span(), SyntaxInvariants.terminalSpan(operand));
     }
 }

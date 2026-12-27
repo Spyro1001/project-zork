@@ -58,7 +58,7 @@ final class ZilFixtureGenerator {
         if (depth == 0 || budget == 1) {
             return randomAtom();
         }
-        return switch (random.nextInt(10)) {
+        return switch (random.nextInt(11)) {
             case 0 -> randomAtom();
             case 1 -> compound(true, depth, budget);
             case 2 -> compound(false, depth, budget);
@@ -72,6 +72,9 @@ final class ZilFixtureGenerator {
                     : prefix(PERCENT, "%", expression(depth - 1, budget - 1, false));
             case 8 -> depth >= 2 && budget >= 3
                     ? prefix(EXCLAMATION, "!", prefix(COMMA, ",", expression(depth - 2, budget - 2, false)))
+                    : randomAtom();
+            case 9 -> budget >= 3
+                    ? typed("T!-OB", expression(depth - 1, budget - 2, false))
                     : randomAtom();
             default -> depth >= 2 && budget >= 3
                     ? prefix(EXCLAMATION, "!", compound(true, depth - 1, budget - 1)) : randomAtom();

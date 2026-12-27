@@ -65,6 +65,7 @@ class ParserCompoundTest {
             case FormNode form -> "F" + childShapes(form.children());
             case ListNode list -> "L" + childShapes(list.children());
             case PrefixNode prefix -> throw new AssertionError("Compound-only fixture unexpectedly produced a reader node");
+            case TypedNode typed -> throw new AssertionError("Compound-only fixture unexpectedly produced a typed node");
         };
     }
 

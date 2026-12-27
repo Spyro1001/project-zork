@@ -50,7 +50,7 @@ class ParserContextualReaderTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"!", "!X", "!42", "!<A !>", "! <A>", "!\n.X", "!\r\n,X",
-            "!(A)", "!'X", "!;X", "!%X", "!!\\>", "#", "#TYPE X", "#T <A>", "#123"})
+            "!(A)", "!'X", "!;X", "!%X", "!!\\>"})
     void rejectsUnmodeledReaderContextsAtMarker(String source) {
         var lexical = input(source);
         var result = parser.parse(lexical);

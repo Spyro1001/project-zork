@@ -883,3 +883,34 @@ No historical source snippets or creative content are reproduced. No lexer,
 parser, harness, manifest or feature-flag changes are part of this
 documentation closeout. Zero errors are a target for reconciliation,
 not an acceptance criterion for characterization.
+
+
+### Task 4f.4e — Recharacterization gate (pending)
+
+The [approved ordinary typed-expression extension](requirements/F-012.md#4f4d--ordinary-hash-typed-structural-expressions)
+is a structural parser change only. Complete developer Java 25 Maven
+regression for 4f.4d before another historical characterization.
+The source manifest and pinned historical identity, original report and its
+SHA-256, tool version 1.0.0, report schema 1, report metadata-only policy,
+three-pass comparisons and integrity gates are unchanged. The version-1
+diagnostic-code dictionary is extensible; it now includes the two appended
+syntax error codes MISSING_TYPE_DESIGNATOR and MISSING_TYPED_OPERAND.
+
+Use the existing clean-head preflight, explicit actual implementation revision,
+verified inventory, historical-corpus profile and independent repeat/postflight
+procedures. Keep the 4f.3 original report immutable. Different implementation
+revision and additional diagnostic dictionary keys mean a new report is not
+expected to have the same bytes as the old one; same-identity repetitions
+must still be byte-identical.
+
+Compare the new report against the preserved 4f.3 evidence: ten files,
+345,199 raw bytes/UTF-16 units, 68,114 tokens including ten EOF tokens,
+zero lexical findings, 18 prior syntax-error occurrences across five rejected
+files. With no lexer changes, per-file lexical counts and accepted-file
+top-level expression counts for the five previously accepted documents should
+remain unchanged. Target ten accepted documents, zero syntax/lexical errors,
+no warnings, and every invariant/reproducibility gate satisfied, accounting
+for all 18 original error locations and investigating any new findings.
+Compare actual ordered metadata rather than merely aggregate counts. Do not
+infer historical compilation, runtime semantic correctness or structural
+certification from report completion. No new historical run is claimed here.
