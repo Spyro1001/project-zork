@@ -5,7 +5,7 @@
 Status: developer-approved language contract and preliminary architecture.
 This is a static source-dependency analysis contract, not a ZIL compiler,
 reader evaluator, game-content extraction contract or semantic-equivalence claim.
-Task 5b–5e implementation and verification remain pending.
+Task 5b implementation and local verification are recorded below; ordinary Maven/JUnit developer verification and Tasks 5c–5e remain pending.
 
 ## 1. Historical evidence
 
@@ -198,7 +198,7 @@ no build or historical execution is claimed for this documentation update.
 
 ## 7. Next increments
 
-- **5b:** Immutable dependency model, result contracts, provenance and diagnostics.
+- **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented; developer Maven verification pending).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup.
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection.
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
@@ -208,4 +208,142 @@ computed targets/modes; ASCII case and Turkish-locale independence; entry
 point in a directory; exact physical path lookup; suppression, quotation,
 single/double-percent contexts, and nested reader evaluation; explicit
 extensions and malformed names; repeated references; chains, diamonds,
-cycles and unreferenced documents. No test counts have yet been assigned.
+cycles and unreferenced documents. Task 5b model test counts are recorded in §8; subsequent recognition/traversal counts remain unassigned.
+
+## 8. Task 5b — Immutable dependency model (implemented; Maven verification pending)
+
+The developer approved the model design and all 24 implementation acceptance
+criteria before implementation. All production additions are in the existing
+`parser.source.zil.include` tooling package. There is no executable include
+resolver yet; this increment does not recognize a corpus's directives, map
+logical names, acquire targets, execute ZIL, or perform dependency discovery.
+The graph constructors have package-private production construction boundaries;
+public values expose read-only contracts.
+
+| Type | Contract |
+| --- | --- |
+| `IncludeLoadMode` | Distinct omitted, explicit true and explicit false syntactic states. |
+| `IncludeOccurrence` | One metadata-only edge occurrence; original zero-based top-level expression index, directive/target/mode spans, exact target path and loading mode. Including path is derived from the directive span. Validate nonempty strictly interior operand spans, same source, coordinate compatibility, order and exact mode/span presence. Self-reference is representable as evidence. |
+| `IncludeCycle` | Immutable ordered nonempty simple closed chain of occurrences; adjacent paths match, intermediate vertices are unique; final occurrence closes the cycle. One-edge self-cycle is valid. |
+| `IncludeDiagnosticCode`, `IncludeDiagnostic` | Eight approved ERROR codes, nonblank messages, precise primary location and code-specific missing-target/cycle payload. Cycle primary span equals closing directive. |
+| `ResolvedDocument` | Immutable verified file entry and original successful ParseResult, SyntaxDocument and token identities. Check exact path and decoded extent, original EOF identity and raw token slices against verified text; no copied decoded string. Local construction checks consistency, not a proof of semantic correctness or provenance of unrelated unrepresented whitespace. |
+| `ResolvedSource` | Immutable entry-rooted acyclic multigraph, verified inventory membership, source manifest/derived ImportIdentity, ordered document/edge collections, exact path lookup and canonical unreferenced inventory members. |
+| `IncludeResolutionResult` | Sealed Success and Failure. Success contains a resolved graph (and existing parse findings); failure contains source manifest/tool identity and original findings with at least one error, not a partial graph. |
+| `IncludeDiagnostics` | Package-private stable three-stage ordering and immutable finding publication; recognized immutable lexical, syntax and include finding types only; primary paths and participant paths in manifest, missing target absent from manifest. |
+
+### Publication invariants and ordering
+
+The caller supplies documents in first-discovery DFS order (entry point first)
+and occurrences grouped by including-document discovery rank and strictly
+increasing original expression index. Include occurrences are distinct
+even when their endpoints coincide. Original top-level form/head and direct
+operand provenance are checked against the unchanged AST; explicit mode
+representations must agree. Recognition of the complete supported argument
+structure, suppressed/quoted/reader-evaluated contexts, name mapping and
+the absence of missed directives are responsibilities of Tasks 5c–5d.
+No model instance by itself establishes that all actual directives have
+been recognized or that the compiler's evaluation closure is complete.
+
+Use an independent iterative Kahn topology guard over the supplied graph,
+beginning at the sole declared entry point and counting every parallel
+occurrence separately. Reject incoming edges to the root and any cycle or
+unreachable vertex. An additional iterative check verifies the supplied DFS
+preorder against the already-resolved, source-ordered adjacency lists.
+Neither guard recognizes directives, loads documents, resolves targets or
+changes publication order. Both run in O(V + E) time, with bounded iterative
+state; the extra ordering check does not replace Task 5d resolution.
+
+Documents and occurrence lists are immutable snapshots; path and adjacency
+indexes are private and used only for exact lookup. A known leaf has an
+empty outgoing list; an absent/unreferenced vertex is not a leaf and
+`outgoing` rejects it. `document` returns an optional. Unreferenced files
+retain canonical manifest order. Graph equality uses ordered structural
+values, not backing map iteration or token instance identity. Within one
+invocation original objects are retained; independent parses can have equal
+values. Source-containing model string representations use summaries.
+
+Diagnostic publication uses a stable comparator over exact canonical source
+path, primary start offset, primary end offset, lexical-before-syntax-before-
+include stage, and original emission order for remaining ties. Failure
+preserves payload metadata and original findings without retaining
+VerifiedSource, decoded text or a partial graph. All currently supported
+analysis codes report errors; the failure contract still requires at least
+one ERROR rather than assuming nonempty is sufficient.
+
+### Task 5b implementation acceptance criteria
+
+| ID | Criterion (developer-approved) |
+| --- | --- |
+| AC-5b-01 | Models reside entirely within the dedicated include tooling package. |
+| AC-5b-02 | Loading-mode representations are distinct and immutable. |
+| AC-5b-03 | Occurrence indices and spans satisfy provenance invariants. |
+| AC-5b-04 | Optional mode spans agree with loading modes. |
+| AC-5b-05 | Original raw syntax positions remain unchanged. |
+| AC-5b-06 | Cycle witnesses form valid closed dependency chains. |
+| AC-5b-07 | Self-cycle witnesses are representable. |
+| AC-5b-08 | Include diagnostic payloads agree with their codes. |
+| AC-5b-09 | Diagnostic severity derives from diagnostic identity. |
+| AC-5b-10 | Resolved documents require successful structural parsing. |
+| AC-5b-11 | Verified file identity and syntax document identity agree. |
+| AC-5b-12 | Original syntax documents and tokens are preserved. |
+| AC-5b-13 | Resolved documents uniquely belong to the verified inventory. |
+| AC-5b-14 | Declared entry point is present and first. |
+| AC-5b-15 | Every dependency endpoint identifies a resolved document. |
+| AC-5b-16 | Repeated dependencies retain distinct occurrences. |
+| AC-5b-17 | Invalid occurrence positions and duplicate occurrence identities are rejected. |
+| AC-5b-18 | Successful result graphs are reachable and acyclic. |
+| AC-5b-19 | Published collections are immutable and follow defined ordering contracts. |
+| AC-5b-20 | Unreferenced files are deterministically identified. |
+| AC-5b-21 | Success and failure are mutually exclusive; failure exposes no authoritative partial graph. |
+| AC-5b-22 | Diagnostics retain their original identities and deterministic ordering. |
+| AC-5b-23 | Independently constructed equivalent models have structural value equality. |
+| AC-5b-24 | Synthetic model tests and the existing Java 25 Maven suite pass. |
+
+### Synthetic test coverage and local verification
+
+Ten new JUnit test classes plus the synthetic `IncludeFixtures` helper
+exercise genuine verifier, lexer and parser outputs, independently composed
+graph witnesses, and positive/negative model boundaries. No historical
+source is loaded by these new tests.
+
+| Test class | Invocations |
+| --- | ---: |
+| IncludeLoadModeTest | 4 |
+| IncludeOccurrenceTest | 27 |
+| IncludeCycleTest | 11 |
+| IncludeDiagnosticTest | 26 |
+| ResolvedDocumentTest | 14 |
+| ResolvedSourceTest | 44 |
+| IncludeResolutionResultTest | 14 |
+| IncludeDiagnosticOrderingTest | 6 |
+| IncludeModelImmutabilityTest | 2 |
+| IncludeModelEqualityTest | 4 |
+| **Total** | **152** |
+
+Coverage includes exact-case source lookup, null/invalid construction,
+multiline/adjacent spans, successful and failed parsing, same-path same-length
+but altered token spelling, copied EOF, real source positions, parallel
+edges, diamonds, disconnected and cyclic graphs, deep 512-document chains,
+incorrect edge grouping/DFS order, nested versus direct operand provenance,
+cross-stage/path diagnostic ties, fixed seeds including 42L, defensive
+snapshots and structural equality across independent verified snapshots.
+
+At the approved baseline `15589e7f`, the assistant recreated the build
+inputs from exact Git blob-matched files. Eclipse Temurin Java 25.0.1
+compiled all source-tooling production/test classes using the previously
+available actual Jackson libraries. A temporary JUnit-compatible
+reflection/assertion runner (not the JUnit engine or Maven) executed all
+152 new invocations and all 3,694 ordinary source-tooling invocations
+(3,542 prior + 152): zero failures and zero skips on Linux. The runner
+and its stubs are not committed. This is local compatibility-runner evidence,
+not actual Maven/JUnit conformance, application packaging verification,
+historical profile execution, or full compiler-equivalence evidence.
+
+Maven 3.9.12 with Java 25 attempted the unmodified project's `clean verify`,
+but model resolution failed before build execution: the Spring Boot
+4.2.0 parent POM was not cached and Maven Central DNS/network resolution
+was unavailable. No POM or dependency changes/workarounds were made.
+AC-5b-01 through AC-5b-23 have local implementation and synthetic evidence;
+developer verification of AC-5b-24 remains required. Expected ordinary
+Maven total: 3,694 tests run (the 20 previously established capability-based
+Windows skips may remain). Task 5b is implemented, not yet developer-accepted.
