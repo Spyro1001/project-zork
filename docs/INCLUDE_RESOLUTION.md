@@ -199,7 +199,7 @@ no build or historical execution is claimed for this documentation update.
 ## 7. Next increments
 
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
-- **5c:** Literal directive recognition, verified name mapping and inventory lookup.
+- **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented; developer Maven verification pending).
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection.
 - **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance.
 
@@ -208,7 +208,7 @@ computed targets/modes; ASCII case and Turkish-locale independence; entry
 point in a directory; exact physical path lookup; suppression, quotation,
 single/double-percent contexts, and nested reader evaluation; explicit
 extensions and malformed names; repeated references; chains, diamonds,
-cycles and unreferenced documents. Task 5b model test counts are recorded in §8; subsequent recognition/traversal counts remain unassigned.
+cycles and unreferenced documents. Task 5b model test counts are recorded in §8 and Task 5c recognition counts in §9; traversal counts remain unassigned.
 
 ## 8. Task 5b — Immutable dependency model (implemented and developer verified)
 
@@ -357,3 +357,172 @@ all 24 Task 5b criteria are accepted and Task 5b is closed. Task 5c directive
 recognition and exact verified-inventory lookup are next. No new executable
 code, test, build, compiler execution or historical profile execution is
 claimed for this documentation closeout.
+
+
+## 9. Task 5c — Directive recognition and lookup (implemented; developer verification pending)
+
+The developer approved the model design and all 26 implementation acceptance
+criteria. This increment adds a package-private, stateless single-document
+analyzer, not the public corpus resolver. It consumes a `VerifiedSource`, an
+accepted `ResolvedDocument` whose verified entry and raw token slices match
+that snapshot, and a nonnegative remaining candidate budget. No AST mutation,
+lexing, parsing, source acquisition, target parsing, traversal, semantic
+evaluation or runtime dependency is introduced by the analyzer.
+
+| Internal type | Responsibility |
+| --- | --- |
+| `IncludeDocumentAnalyzer` | Iterative source-preorder AST walk using invocation-local iterator frames, context classification and candidate accounting; retain original top-level expression indices and spans. |
+| `IncludeDirectiveShape` | Shared effective-child recognition, argument validation and exact lookup; accepted occurrence or one source-located diagnostic per active candidate. |
+| `IncludeTargetMapper` | Pure portable logical-name mapping under the declared entry point's directory. |
+| `DocumentIncludeAnalysis` | Immutable occurrence and diagnostic lists plus candidates examined; internal evidence, not a published dependency graph. |
+
+### Recognition and context
+
+A candidate is a `FormNode` whose first effective child is the exact SYMBOL
+`INSERT-FILE`. Ignore immediate semicolon-prefix children in selecting the
+head and arguments, and in determining whether an explicit false-mode form
+is effectively empty. Never remove them from the original structure. Four
+effective children suffice to detect excess arity; the helper does not copy
+a wide original child list. Ordinary atoms, strings, lists with an
+include-looking head, and different head token types or spellings do not
+become candidates. Recognition is case-sensitive; logical-name normalization
+is a separate policy.
+
+Visit every compound child and every prefix/typed operand in source preorder,
+including descendants of malformed candidates and ordinarily inert expressions.
+Only direct top-level candidates can establish edges. Ordinary semicolon
+suppression and direct top-level quote prefix or exact two-effective-child
+`<QUOTE ...>` establish inert contexts, but never prune their descendants.
+A quote nested within otherwise potentially evaluated syntax is conservatively
+unsupported for include recognition rather than presumed inert.
+Single/double percent reader evaluation overrides ordinary suppression and
+quotation and is propagated down that subtree. An explicit candidate in a
+potentially evaluated nested or reader-evaluated context produces
+`UNSUPPORTED_INCLUDE_CONTEXT` at the entire candidate's span, regardless of
+argument validity. Inert candidates produce no occurrence or argument
+finding but consume candidate budget.
+
+### Deterministic validation and lookup
+
+For an active direct candidate, apply these checks in order; the first
+failure produces the only finding for that candidate:
+
+| Precedence | Condition | Diagnostic | Primary span |
+| --- | --- | --- | --- |
+| 1 | Effective arity other than head + target + optional mode | `INVALID_INCLUDE_DIRECTIVE` | Directive |
+| 2a | Non-string atomic target | `INVALID_INCLUDE_DIRECTIVE` | Target |
+| 2b | Compound, prefixed or typed target | `UNSUPPORTED_INCLUDE_TARGET` | Target |
+| 3 | Mode other than exact SYMBOL T or effectively empty form | `UNSUPPORTED_INCLUDE_LOAD_MODE` | Mode |
+| 4 | Invalid raw logical name | `INVALID_INCLUDE_PATH` | Target |
+| 5 | Mapped path absent in verified snapshot | `INCLUDE_TARGET_NOT_FOUND` | Target |
+
+Absent mode, explicit true and explicit false all establish an occurrence if
+valid; preserve their distinct representation and original operand spans.
+A raw string token must have surrounding double quotes and a nonempty ASCII
+logical name matching `[A-Za-z0-9][A-Za-z0-9_-]*`, without escapes,
+trimming or extension. Lowercase with `Locale.ROOT`, append `.zil`, and
+prepend the exact parent namespace of the manifest's declared entry path
+using portable string operations. The including document's own directory is
+not a search location. Resolve only the resulting exact `SourcePath`
+against `VerifiedSource.file`; a miss retains that path as diagnostic
+payload. No filesystem, network, extension/case fallback, or target parsing.
+Even a structurally malformed target is simply an inventory member at this
+stage; Task 5d decides whether it can be parsed.
+
+The `ResolvedSource` publication guard now reuses the same effective-child
+grammar, validation and mapping to verify each claimed occurrence against its
+original top-level form. This strengthens the Task 5b guard to reject wrong
+mapped endpoints and incomplete argument structure, and permits comments in
+valid forms without changing source provenance. It does not scan for missing
+occurrences or replace Task 5d traversal. The independent topology and
+discovery-order guards remain unchanged.
+
+### Resource and result contracts
+
+Count each explicit candidate once, including ignored, malformed, missing,
+unsupported and repeated candidates. Immediately before processing a
+candidate beyond the caller's remaining allowance, stop the document walk
+and emit one `INCLUDE_RESOURCE_LIMIT_EXCEEDED` at that candidate's entire
+span. The count remains at the allowance; prior internal findings remain
+available. Exact exhaustion at the final candidate is not itself an error.
+An empty/noncandidate-only document with zero allowance succeeds locally.
+This supplies the accounting boundary for Task 5d; aggregate limits and
+numerical defaults are not selected in 5c.
+
+The iterative walk has O(depth) cursor frames rather than a recursive or
+whole-width pending-node stack; the source is already bounded by verification
+and parser contracts. Internal results retain occurrences in original
+expression order and diagnostics by the shared path/start/end/stage
+comparator, with stable emission order on ties (not necessarily candidate
+visit order). Each call owns its collections and cursor state; the public
+result model and lexer/parser are unchanged.
+
+### Task 5c implementation acceptance criteria
+
+| ID | Criterion (developer-approved) |
+| --- | --- |
+| AC-5c-01 | Only accepted structural documents matching the verified snapshot are analyzed. |
+| AC-5c-02 | Recognition uses AST nodes, not source-text search. |
+| AC-5c-03 | Candidate head type and spelling are exact. |
+| AC-5c-04 | Distinguish direct top-level and potentially evaluated nested candidates. |
+| AC-5c-05 | Suppression-aware effective operands and arity. |
+| AC-5c-06 | Original syntax, comments, document and tokens are retained unchanged. |
+| AC-5c-07 | Ordinary direct quotation and suppression are inert. |
+| AC-5c-08 | Reader-evaluated candidates produce unsupported-context findings. |
+| AC-5c-09 | Reader evaluation cannot be hidden by ordinary quotation or suppression. |
+| AC-5c-10 | Missing or excess operands receive deterministic arity diagnostics. |
+| AC-5c-11 | Distinguish wrong atomic target type from unsupported computed target. |
+| AC-5c-12 | Preserve all three loading modes. |
+| AC-5c-13 | Unsupported loading mode is diagnosed at its original span. |
+| AC-5c-14 | Only valid raw ASCII logical names map. |
+| AC-5c-15 | Name normalization is locale independent. |
+| AC-5c-16 | Mapping is relative to the declared entry namespace. |
+| AC-5c-17 | Lookup is exact and exclusively within VerifiedSource. |
+| AC-5c-18 | Missing targets retain the expected path and original target span. |
+| AC-5c-19 | Occurrences preserve original expression indices and directive/operand spans. |
+| AC-5c-20 | Repeated references remain separate occurrences. |
+| AC-5c-21 | Internal results are immutable and deterministically ordered. |
+| AC-5c-22 | Candidate budget exhaustion safely stops analysis with an explicit finding. |
+| AC-5c-23 | Model publication shares recognition and mapping invariants. |
+| AC-5c-24 | Stateless concurrent reuse and invocation isolation. |
+| AC-5c-25 | New synthetic tests and the existing actual Java 25 Maven regression pass. |
+| AC-5c-26 | No filesystem acquisition, target traversal, evaluation or runtime dependency. |
+
+### Synthetic tests and local implementation evidence
+
+| Test class | Invocations |
+| --- | ---: |
+| IncludeTargetMapperTest | 78 |
+| IncludeDocumentAnalyzerTest | 114 |
+| IncludeAnalysisBoundaryTest | 42 |
+| **Total** | **234** |
+
+Fixtures use only synthetic source text and exercise the real verifier,
+lexer and parser; independent mapping and occurrence assertions, negative
+and precedence cases, all loading modes and effective comment placements,
+nested reader evaluation, no case/directory fallback, Turkish and other
+locales, post-acquisition physical-file deletion/addition, missing paths,
+deep ASTs up to the parser's 128-form boundary, wide suppression-heavy forms,
+budget zero/exact/one-over/interrupted cases, stable diagnostic order,
+seeded metamorphic transformations (including seed 42), concurrent facade
+reuse, defensive snapshots, and rejection of falsely claimed graph edges.
+No tests introduce new platform-dependent skips.
+
+The assistant verified all 227 cached production tooling/test/POM build
+inputs against the exact Git blobs at approved baseline `7937b209`.
+Eclipse Temurin Java 25.0.1 compiled the changed source tooling and all
+test classes with the existing actual Jackson libraries. The temporary
+JUnit-compatible reflection/assertion runner (not the JUnit engine or Maven)
+passed **234/234 new, 3,928/3,928 total ordinary source-tooling invocations**,
+zero failures/skips on Linux. No runner or stubs are committed.
+The unchanged POM's Maven 3.9.12 Java 25 `clean verify` attempt failed during
+parent-POM resolution before execution: Spring Boot 4.2.0 was uncached and
+Maven Central DNS/network resolution was unavailable. No POM, dependency,
+lexer, parser, runtime or historical-source changes were made. AC-5c-01
+through AC-5c-24 and AC-5c-26 have local implementation/synthetic evidence;
+AC-5c-25 and formal Task 5c acceptance await the developer's ordinary
+Java 25 Maven/JUnit build. Expected total 3,928 (3,908 passing and the
+20 previously established filesystem-capability skips on the developer's
+Windows environment, if no environment conditions have changed).
+No application packaging, historical profile or compiler-equivalence
+verification is claimed by this increment.

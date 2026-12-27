@@ -38,12 +38,14 @@ final class IncludeDiagnostics {
             }
         }
         // Stream sorting is stable; findings retain their original instances.
-        return snapshot.stream().sorted(Comparator
-                .comparing((SourceDiagnostic finding) -> finding.span().sourcePath().value())
-                .thenComparingInt(finding -> finding.span().start().offset())
-                .thenComparingInt(finding -> finding.span().end().offset())
-                .thenComparingInt(IncludeDiagnostics::stage)).toList();
+        return snapshot.stream().sorted(ORDER).toList();
     }
+
+    static final Comparator<SourceDiagnostic> ORDER = Comparator
+            .comparing((SourceDiagnostic finding) -> finding.span().sourcePath().value())
+            .thenComparingInt(finding -> finding.span().start().offset())
+            .thenComparingInt(finding -> finding.span().end().offset())
+            .thenComparingInt(IncludeDiagnostics::stage);
 
     private static int stage(SourceDiagnostic finding) {
         return switch (finding) {

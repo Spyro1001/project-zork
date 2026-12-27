@@ -2,15 +2,11 @@ package com.acf.zork.parser.source.zil.include;
 
 import com.acf.zork.parser.source.diagnostic.SourceDiagnostic;
 import com.acf.zork.parser.source.location.SourcePath;
-import com.acf.zork.parser.source.location.SourceSpan;
 import com.acf.zork.parser.source.zil.ImportIdentity;
 import com.acf.zork.parser.source.zil.ToolIdentity;
-import com.acf.zork.parser.source.zil.lexer.TokenType;
 import com.acf.zork.parser.source.zil.manifest.SourceFileEntry;
 import com.acf.zork.parser.source.zil.manifest.SourceManifest;
-import com.acf.zork.parser.source.zil.syntax.AtomNode;
 import com.acf.zork.parser.source.zil.syntax.FormNode;
-import com.acf.zork.parser.source.zil.syntax.SyntaxNode;
 import com.acf.zork.parser.source.zil.verification.VerifiedSource;
 
 import java.util.ArrayDeque;
@@ -26,7 +22,7 @@ import java.util.Optional;
 /** Immutable, entry-rooted acyclic dependency multigraph.
  * The producer supplies document discovery order and occurrences grouped by
  * including-document discovery order, then increasing original expression index.
- * Topology validation does not perform directive recognition or resolve targets. */
+ * Topology validation does not discover directives or traverse source documents. */
 public final class ResolvedSource {
     private final SourceManifest manifest;
     private final ImportIdentity identity;
@@ -75,7 +71,7 @@ public final class ResolvedSource {
             if (rank < lastRank || (rank == lastRank && occurrence.expressionIndex() <= lastIndex)) {
                 throw new IllegalArgumentException("Occurrences must be unique and in document/expression order");
             }
-            requireOriginalOccurrence(including, occurrence);
+            requireOriginalOccurrence(source, including, occurrence);
             adjacency.get(occurrence.includingPath()).add(occurrence);
             lastRank = rank;
             lastIndex = occurrence.expressionIndex();
@@ -90,42 +86,19 @@ public final class ResolvedSource {
         diagnostics = IncludeDiagnostics.ordered(manifest, findings);
     }
 
-    private static void requireOriginalOccurrence(ResolvedDocument document, IncludeOccurrence occurrence) {
+    private static void requireOriginalOccurrence(VerifiedSource source, ResolvedDocument document,
+                                                  IncludeOccurrence occurrence) {
         var expressions = document.document().expressions();
         int index = occurrence.expressionIndex();
-        if (index >= expressions.size() || !(expressions.get(index) instanceof FormNode form)
-                || !form.span().equals(occurrence.directiveSpan())
-                || form.children().isEmpty() || !(form.children().getFirst() instanceof AtomNode head)
-                || head.token().type() != TokenType.SYMBOL || !head.token().lexeme().equals("INSERT-FILE")) {
+        if (index >= expressions.size() || !(expressions.get(index) instanceof FormNode form)) {
             throw new IllegalArgumentException("Occurrence must identify its original top-level directive");
         }
-        // Confirm the provenance is a direct original operand, not merely a
-        // contained coordinate. Exact argument recognition belongs to Task 5c.
-        SyntaxNode target = childAt(form, occurrence.targetSpan());
-        if (!(target instanceof AtomNode atom) || atom.token().type() != TokenType.STRING) {
-            throw new IllegalArgumentException("Target span must identify an original string operand");
+        var shape = new IncludeDirectiveShape(form);
+        if (!shape.isCandidate()
+                || !(shape.assess(source, index) instanceof IncludeDirectiveShape.Accepted accepted)
+                || !accepted.occurrence().equals(occurrence)) {
+            throw new IllegalArgumentException("Occurrence must agree with the original directive and mapped target");
         }
-        if (occurrence.modeSpan().isPresent()) {
-            SyntaxNode mode = childAt(form, occurrence.modeSpan().get());
-            boolean matches = switch (occurrence.loadMode()) {
-                case OMITTED -> false;
-                case EXPLICIT_TRUE -> mode instanceof AtomNode a
-                        && a.token().type() == TokenType.SYMBOL && a.token().lexeme().equals("T");
-                case EXPLICIT_FALSE -> mode instanceof FormNode f && f.children().isEmpty();
-            };
-            if (!matches) {
-                throw new IllegalArgumentException("Mode span must identify the original mode representation");
-            }
-        }
-    }
-
-    private static SyntaxNode childAt(FormNode form, SourceSpan span) {
-        for (SyntaxNode child : form.children()) {
-            if (child.span().equals(span)) {
-                return child;
-            }
-        }
-        throw new IllegalArgumentException("Operand span must match a direct child of the directive");
     }
 
     /** Independent Kahn topology guard. Counts parallel occurrences separately.

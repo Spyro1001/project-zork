@@ -424,6 +424,18 @@ Java 25 Maven/JUnit at implementation `73917f4d`: 3,694 run, 3,674 passed,
 BUILD SUCCESS. All 24 Task 5b criteria are accepted and Task 5b is closed.
 See [Task 5b model and verification](INCLUDE_RESOLUTION.md#8-task-5b--immutable-dependency-model-implemented-and-developer-verified).
 
-Next activity: S-012 Task 5c — directive recognition and exact verified
-inventory lookup, beginning with design review. S-012 and F-012 remain open.
+Task 5c directive recognition and all 26 acceptance criteria were
+developer-approved. Implemented the stateless document analyzer, shared
+effective-child grammar, exact verified target mapping, contextual and
+argument diagnostics, and candidate-budget boundary. Three synthetic test
+classes add 234 invocations. Java 25 compilation and compatible runner:
+234/234 new and 3,928/3,928 ordinary source-tooling invocations passed
+(no skips on Linux). Actual Maven verification was blocked before build
+execution by uncached Spring Boot parent POM and Maven Central DNS.
+Developer Maven verification and formal acceptance pending.
+See [Task 5c contract and evidence](INCLUDE_RESOLUTION.md#9-task-5c--directive-recognition-and-lookup-implemented-developer-verification-pending).
+
+Next activity: developer Java 25 Maven verification of Task 5c, then
+Task 5d deterministic traversal and resource protection design review.
+S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.
