@@ -201,7 +201,7 @@ no build or historical execution is claimed for this documentation update.
 - **5b:** Immutable dependency model, result contracts, provenance and diagnostics (implemented and developer verified; accepted).
 - **5c:** Literal directive recognition, verified name mapping and inventory lookup (implemented and developer verified; accepted).
 - **5d:** Deterministic traversal, caching, cycle detection and resource protection (implemented and developer verified; accepted).
-- **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance (implemented; developer Maven verification and parent closeout pending).
+- **5e:** Synthetic integration, conservation, determinism, isolation and final acceptance (implemented and developer verified; accepted; parent Task 5 closed).
 
 Regression additions include all three loading modes; absent/excess operands;
 computed targets/modes; ASCII case and Turkish-locale independence; entry
@@ -752,7 +752,7 @@ changes, new test execution, historical profile or compiler-equivalence
 verification are claimed in this documentation closeout.
 
 
-## 11. Task 5e — Synthetic integration and final acceptance (implemented; developer verification pending)
+## 11. Task 5e — Synthetic integration and final acceptance (implemented and developer verified)
 
 The developer approved the design and all 22 acceptance criteria.
 This increment is deliberately test/documentation only: no production
@@ -903,10 +903,10 @@ No timing SLA is asserted.
 ### Parent Task 5 acceptance traceability
 
 All 25 parent criteria in §5 are reconciled below against accepted
-increment evidence and Task 5e local synthetic evidence. The final
-developer Maven verification (AC-5-24 / AC-5e-21) and formal
-parent acceptance remain pending; the earlier actual developer
-Maven confirmations are independently documented in §§8–10.
+increment evidence, Task 5e local synthetic evidence, and the final
+developer Maven verification recorded in §12 (AC-5-24 / AC-5e-21).
+Earlier actual developer Maven confirmations are independently documented
+in §§8–10.
 The traceability record is not itself proof of full compiler behavior.
 
 | Parent AC | Primary evidence (earlier accepted increments plus Task 5e) |
@@ -933,12 +933,35 @@ The traceability record is not itself proof of full compiler behavior.
 | AC-5-20 | §9 AC-5c-22, §10 AC-5d-19–24, 29; combined boundaries and default stress regression. |
 | AC-5-21 | §8 AC-5b-21, §10 AC-5d-26; public failure outcomes for independent cycle/negative/limit tests. |
 | AC-5-22 | §9 AC-5c-24, §10 AC-5d-05, 28; public concurrent multi-snapshot resolver invocation tests. |
-| AC-5-23 | §11 107 public-pipeline acceptance invocations and independently generated graph oracle/metamorphics passed via local compatibility runner. |
-| AC-5-24 | Actual earlier developer Maven builds in §§8–10; **final 4,172-invocation actual Java 25 Maven/JUnit verification pending**. |
+| AC-5-23 | §11 107 public-pipeline acceptance invocations and independently generated graph oracle/metamorphics passed via local compatibility runner; final developer ordinary build verified in §12. |
+| AC-5-24 | Actual developer Maven builds in §§8–10 and final 4,172-invocation Java 25 Maven/JUnit verification in §12; BUILD SUCCESS. |
 | AC-5-25 | §§4, 9–10 explicit static non-evaluating resolver boundaries; §11 unchanged production code, import/source audit and synthetic-only verification. |
 
 No authoritative partial result, historical source execution,
 compiler-equivalence certification or runtime integration is part of
-this acceptance. Once the developer's final ordinary build is verified,
-record the evidence, close Task 5e and reconcile the Task 5 parent
-disposition in the documentation.
+this acceptance. The developer's final ordinary build and the Task 5e
+and parent Task 5 acceptance dispositions are recorded in §12.
+
+## 12. Task 5e and parent Task 5 — Final acceptance (2026-12-26)
+
+The developer reported actual ordinary Maven/JUnit verification at Task 5e
+implementation commit `8dddbdca` with the unchanged Spring Boot 4.2.1
+POM: **4,172 tests run, 4,152 passed, 20 established filesystem-capability
+skips, zero failures/errors; BUILD SUCCESS**. This is distinct from the
+assistant's local Java 25 compilation and compatibility-runner evidence
+in §11. The earlier verified ordinary regressions in §§8–10 remain valid.
+No new platform-dependent skips were reported.
+
+AC-5e-21 is satisfied. The parent traceability review in §11 satisfies
+AC-5e-22; actual final Maven verification satisfies AC-5-24, completing
+the 25 parent criteria. All **22 Task 5e criteria** and all **25 parent
+Task 5 criteria** are accepted. Task 5a–5e and parent Task 5 are closed.
+The accepted result is a deterministic, source-preserving, bounded static
+resolver for the explicitly supported dependency profile over verified
+source snapshots. Unsupported constructs, missing targets, structural
+errors, cycles and resource exhaustion prevent authoritative success.
+The accepted scope does not establish general compiler dependency closure,
+semantic evaluation, historical-profile execution or game-content
+extraction. No production code, tests, POM, historical source acquisition,
+or new build execution is claimed in this documentation closeout.
+F-012 and S-012 remain open for subsequent design review.

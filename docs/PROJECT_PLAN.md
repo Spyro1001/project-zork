@@ -466,11 +466,14 @@ changes. Java 25 compiler and compatibility runner with 768 MiB heap:
 107/107 new and 4,172/4,172 total, no skips on Linux. An import/source
 audit of the include package found no acquisition/runtime references.
 Actual Maven blocked before execution by uncached 4.2.1 parent POM and
-Maven Central DNS. All 25 parent Task 5 AC have traceability evidence,
-with actual final developer Maven verification and formal closeout
-pending. See [Task 5e acceptance evidence and parent traceability](INCLUDE_RESOLUTION.md#11-task-5e--synthetic-integration-and-final-acceptance-implemented-developer-verification-pending).
+Maven Central DNS. All 25 parent Task 5 AC have traceability evidence.
+The developer subsequently verified ordinary Maven/JUnit at `8dddbdca`:
+4,172 run, 4,152 passed, 20 established filesystem-capability skips,
+zero failures/errors; BUILD SUCCESS. All 22 Task 5e and 25 parent Task 5
+criteria accepted; both Task 5e and Task 5 closed. See [Task 5e acceptance evidence and parent traceability](INCLUDE_RESOLUTION.md#11-task-5e--synthetic-integration-and-final-acceptance-implemented-and-developer-verified).
 
-Next activity: developer Java 25 Maven verification of Task 5e and
-final Task 5 acceptance review.
+See [final Task 5 acceptance](INCLUDE_RESOLUTION.md#12-task-5e-and-parent-task-5--final-acceptance-2026-12-26).
+
+Next activity: read-only design review of the next F-012 increment.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.
