@@ -4,8 +4,7 @@
 
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
-increment; Task 6b is implemented and developer-verified; Task 6c is implemented
-with local synthetic evidence and awaits developer Maven verification.
+increment; Tasks 6b and 6c are implemented, developer-verified and closed.
 Tasks 6d–6f remain pending. No publicly completed semantic analyzer,
 historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
@@ -535,7 +534,7 @@ baseline. All 36 Task 6b acceptance criteria are accepted; Task 6b is
 closed. Task 6c is ready for design review.
 
 
-## 12. Task 6c — Declaration recognition and symbol indexing (implemented; developer verification pending)
+## 12. Task 6c — Declaration recognition and symbol indexing (implemented and developer verified)
 
 The developer approved all sixteen design recommendations and 34 acceptance
 criteria against the Task 6b closeout at
@@ -683,7 +682,7 @@ No timing guarantee is inferred from stress-suite success.
 | AC-6c-30 | Independent seed-42 fixtures, reordering, whitespace/CRLF, harmless suppression and repeat-include invariants. |
 | AC-6c-31 | Property interpretation, reference analysis and evaluation deferred. |
 | AC-6c-32 | No new production dependency, feature flag, engine coupling or baseline behavior change. |
-| AC-6c-33 | **Pending developer verification:** ordinary Java 25 Maven clean verify. |
+| AC-6c-33 | **Developer verified:** ordinary Java 25 Maven clean verify at `8ccb78bb`: 4,740 tests run, 0 failures, 0 errors, 20 established capability-based skips; BUILD SUCCESS. |
 | AC-6c-34 | Approved design, limits, implementation evidence and scope documented here and in F-012 requirements. |
 
 ### Test and verification evidence
@@ -724,7 +723,12 @@ Maven Central DNS failure. No actual Maven/JUnit regression, packaging
 or historical semantic characterization is claimed by the assistant.
 No temporary runner, stubs, reports or generated files are committed.
 
-Expected developer ordinary Maven total is **4,740** (4,720 passing,
-20 established Windows capability-based skips if unchanged). AC-6c-33
-and formal Task 6c acceptance await that result. Task 6d remains
-design-review gated.
+**Developer verification (2026-12-27):** The developer reported ordinary Maven
+clean verify at implementation commit `8ccb78bb3d372728fdb9cbe71f40ba861441aecc`:
+**BUILD SUCCESS; 4,740 tests run, 4,720 passed, 0 failures, 0 errors,
+20 established Windows capability-based skips.** This matches the predicted
+regression count and skip baseline. AC-6c-33 is satisfied; all 34 Task 6c
+acceptance criteria are accepted and Task 6c is closed. Task 6d is ready
+for design review. This documentation-only closeout does not change the
+verified implementation or claim a new assistant Maven run or historical
+semantic characterization.
