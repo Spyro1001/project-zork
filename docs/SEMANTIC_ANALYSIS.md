@@ -4,7 +4,8 @@
 
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
-increment; Tasks 6b–6f remain pending. No executable semantic analyzer,
+increment; Task 6b is implemented and assistant-validated, awaiting the
+developer Maven regression. Tasks 6c–6f remain pending. No executable semantic analyzer,
 historical characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -368,3 +369,164 @@ each increment review.
 No general interpretation or macro expansion, runtime movement/behavior,
 historical game-content reconstruction, canonical JSON, format-independent
 world model or source-provider integration is introduced by this task.
+
+
+## 11. Task 6b — Immutable semantic model (implemented; developer verification pending)
+
+The developer approved the sixteen model design recommendations and all
+36 Task 6b acceptance criteria. Implementation is based on the approved
+Task 6a contract at project revision
+`30508e2ce60c71d1bec5263a6e47495f76f88d93`.
+
+### Concrete representations
+
+All types are in the existing `parser.source.zil.semantic` package, using
+the existing sealed syntax hierarchy, source spans, immutable resolved
+source, and diagnostic interfaces. The small record/enum types do not
+introduce services, dependencies, mutable caches, new feature flags or
+runtime coupling.
+
+- `DeclarationCandidate` preserves the original form, context, category and
+  source-local provenance. The primary `Declaration` list contains only
+  accepted active headers; the separate unaccepted-candidate list retains
+  explicitly supplied other occurrences. A recognized header is not a
+  certification of its body. Actual recognition, effective-child handling,
+  contextual precedence, and malformed-candidate diagnostics belong to 6c.
+- `SourceProvenance` is the original top-level expression index and
+  original `SourceSpan` (including exact path). `DeclarationId` uses that
+  provenance, not a symbol name or generated ID. Source revision, importer
+  identity, inventory, original AST and include graph are retained through
+  the accepted `ResolvedSource` on the aggregate. Unlike an expanded
+  include stream, repeated include edges do not duplicate declarations.
+- `DeclaredSymbol` retains the exact original symbol atom and its owning
+  declaration, domain, and ordinary/review-required eligibility. The named
+  categories supply exactly one symbol occurrence; DIRECTIONS supplies one
+  or more individual occurrences. Even a repeated direction name within
+  the same declaration retains a separate member span. No synthetic names
+  are assigned. Eligibility (including escape and oblist qualification)
+  is supplied by the later recognizer rather than interpreted by the model.
+- `SymbolIndex` is an immutable insertion-ordered map of exact
+  `SymbolKey` to immutable, nonempty `SymbolCandidates`. Groups preserve
+  every eligible occurrence in encounter order. Missing lookup returns an
+  immutable empty list. Index equality includes observable key order;
+  neither duplicate declarations nor duplicate direction names overwrite
+  prior occurrences. ROOM and OBJECT share ENTITY. The other five domains
+  correspond exactly to §4.
+- `PropertyOccurrence` retains an original list, symbol head and ordered
+  expression annotations. Constructor checks constrain supplied annotations
+  to direct children in source order; they do not recognize property roles,
+  require guessed operand cardinalities, or infer omitted annotations.
+  The source tree retains routine bodies, initializers, and unclassified
+  or suppressed expressions without duplicating the AST.
+- The sealed `SemanticExpression` hierarchy includes literal, symbolic,
+  computed, quoted, structured, type-designated, and review-required
+  variants. The eleven `ExpressionKind` values include the three literal
+  and three symbolic/value subcategories. This is a deliberate refinement
+  of the preliminary three-variant sketch so that all approved §6 shapes
+  remain distinguishable. The original AST is retained; no escape decoding,
+  integer conversion, execution or evaluation occurs. Exact quotation
+  form shape and reader-evaluation precedence are still 6d responsibilities.
+- `SymbolReference` retains a domain, original expression, and optional
+  exact name; complex or unsupported references need not invent a symbol.
+  `ReferenceAnalysis` associates a reference with one of four sealed
+  resolution outcomes, independent of reference occurrence identity.
+  Ordinary outcomes require an exact named symbolic expression; resolved
+  targets and ambiguous groups agree with that key. Candidate groups are
+  shared with the index, avoiding repeated copying of large groups.
+- `SemanticModel` retains the accepted source, declarations, unaccepted
+  candidates, index, analyzed references and ordered semantic findings.
+  It checks unique identities, DFS document/source encounter ordering,
+  reachable source and top-level index/span consistency, exact direct-node
+  association, complete index membership/order, and outcomes consistent
+  with indexed candidates. Nested occurrences retain their source node
+  and enclosing-expression span; complete nested discovery/conservation
+  remains the analyzer's responsibility. These checks validate supplied
+  model integrity, not ZIL recognition or analysis.
+- `SemanticAnalysisResult.Success` publishes a completed model.
+  `Failure` retains source evidence and diagnostics only and requires an
+  error; no partial model is exposed. A completed model rejects fatal
+  semantic diagnostics. The semantic-only collection and the combined
+  diagnostics preserve original instances and order by exact path, start,
+  end, lexical/syntax/include/semantic precedence and stable emission ties.
+
+**Severity choice for the restricted profile:** INVALID_DECLARATION,
+INVALID_PROPERTY_DECLARATION and SEMANTIC_RESOURCE_LIMIT_EXCEEDED are
+errors. Unsupported context/identifier/property/reference, duplicate
+declaration, unresolved reference and ambiguous reference are warnings.
+These warnings describe a completed *restricted static analysis*, not
+compiler correctness or runtime completeness. In particular, ambiguity
+must be retained rather than silently resolved. Diagnostic emission and
+its precedence remain deferred to 6c–6e; the severity mapping may be
+revisited during those reviews if new requirements demonstrate a need.
+
+### Task 6b acceptance evidence
+
+| ID | Approved criterion / implementation evidence |
+| --- | --- |
+| AC-6b-01 | All new production types in the pre-existing semantic tooling package. |
+| AC-6b-02 | Seven declaration categories, tested independently against the contract. |
+| AC-6b-03 | Records, immutable structural constituents and immutable collections. |
+| AC-6b-04 | Sealed expression, resolution and result hierarchies. |
+| AC-6b-05 | Required constructor arguments and elements reject null. |
+| AC-6b-06 | Value equality and hash-code consistency across independently allocated nodes and snapshots. |
+| AC-6b-07 | Declaration identity independent of symbol name. |
+| AC-6b-08 | Source path, expression index and span provide deterministic identity. |
+| AC-6b-09 | Same-name declaration and direction-member occurrences remain distinct. |
+| AC-6b-10 | Exact original lexical spelling retained. |
+| AC-6b-11 | Case-sensitive equality and lookup. |
+| AC-6b-12 | No trimming, normalization, case folding or decoding. |
+| AC-6b-13 | Explicit domain mapping, shared ENTITY, separate remaining domains. |
+| AC-6b-14 | DIRECTIONS can introduce multiple individually located members, without synthetic names. |
+| AC-6b-15 | Separate contextual candidates; only active headers accepted. |
+| AC-6b-16 | Ordered property occurrence collection. |
+| AC-6b-17 | Repeated property occurrences retained. |
+| AC-6b-18 | Empty property collections and zero-operand property lists supported. |
+| AC-6b-19 | Literal, symbolic, computed and additional approved expression kinds. |
+| AC-6b-20 | Every annotation retains its original node and exact span. |
+| AC-6b-21 | Computed forms remain unevaluated. |
+| AC-6b-22 | Multiple eligible occurrences under a lookup key. |
+| AC-6b-23 | Immutable ordered index keys and candidate lists, aggregate encounter-order validation. |
+| AC-6b-24 | Immutable empty missing lookup. |
+| AC-6b-25 | All four sealed resolution outcomes. |
+| AC-6b-26 | Single eligible resolved target and exact aggregate index consistency. |
+| AC-6b-27 | At least two distinct eligible ambiguous candidates, preserving the complete group. |
+| AC-6b-28 | Unresolved and review-required outcomes distinct. |
+| AC-6b-29 | Reference occurrence constructible without any resolution. |
+| AC-6b-30 | Provenance retained and location-bearing semantic diagnostics ordered with prior-stage findings. |
+| AC-6b-31 | Defensive collection copies, immutable views and nested groups verified. |
+| AC-6b-32 | Aggregate identity, index conservation, provenance and referential integrity checks. |
+| AC-6b-33 | Empty model over an accepted resolved source. |
+| AC-6b-34 | No reacquisition, parsing, evaluation, engine or framework dependency; deletion-after-acquisition test. |
+| AC-6b-35 | Positive, negative and mixed model tests, including duplicate-heavy group sharing. |
+| AC-6b-36 | **Pending developer verification:** ordinary Java 25 Maven/JUnit regression, no unexpected skips. |
+
+### Verification and checkpoint
+
+Seven new test classes plus a synthetic fixture helper add **343**
+invocations: declaration 55, expression 101, index/reference 44, property
+12, diagnostic 18, aggregate model 21, and values/domain/provenance 92.
+By test-method assertions, 154 invocations are positive-only, 172
+negative-only, and 17 mixed (189 exercise an expected rejection).
+The fixtures contain independently authored source only.
+
+Assistant validation: the previous Task 5e source/test/resource baseline
+of 247 files and the manifest schema were SHA-verified against the
+approved Task 6a branch tree. Java 25.0.1 compiled the source tooling
+and tests directly, using the previously available Jackson API jars.
+A temporary standalone compatibility runner (JUnit-compatible
+annotations/assertions, **not the actual JUnit engine**) passed
+**343/343 new and 4,515/4,515 total** invocations with zero failures or
+skips (Linux, 768 MiB heap). An initial combined run lacked the unchanged
+manifest schema fixture; the hash-verified original schema was restored
+to the local verification workspace and the full combined run passed.
+No baseline files were changed.
+
+The exact Spring Boot 4.2.1 POM was left unchanged. Both offline Maven
+parent resolution and an ordinary clean-verify attempt failed before
+compilation because the uncached parent could not be resolved from Maven
+Central (DNS unavailable). No actual Maven/JUnit regression or historical
+semantic characterization is claimed by the assistant. Developer
+verification of ordinary `mvn clean verify` is required before closing
+Task 6b; expected total is 4,515 tests with the same 20 established
+Windows capability-based skips and no failures/errors. Task 6c remains
+pending.
