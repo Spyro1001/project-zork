@@ -5,7 +5,7 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Task 6d is implemented, developer-verified and closed; Tasks 6e–6f remain pending. No publicly completed semantic analyzer,
+Task 6d is implemented, developer-verified and closed. Task 6e is implemented and awaits developer Maven verification; Task 6f remains pending. No publicly completed semantic analyzer,
 historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -1012,3 +1012,222 @@ acceptance criteria are accepted and Task 6d is closed. Task 6e is ready
 for design review. This documentation-only closeout does not change the
 verified implementation or claim a new assistant Maven run or historical
 semantic characterization.
+
+## 14. Task 6e — Symbolic reference analysis (implemented, pending developer verification)
+
+The developer approved the Task 6e design, coding/testing recommendations
+and 28 acceptance criteria following the Task 6d closeout at
+`d4e45df836b63cf89c5d72b76d12a9aebc8d6a64`. This increment is generic
+static language tooling for independently authored source, not a
+world-model extractor, interpreter or completed public analyzer. It
+introduces five package-private components in the existing semantic package.
+
+| Component | Responsibility |
+| --- | --- |
+| `ReferencePass` | Stateless accepted-input orchestration; invocation-local limits, binding evidence and diagnostics. |
+| `ReferenceSites` | Identify reference positions from the completed property classifications and explicit symbolic expressions; stop on exhaustion. |
+| `ReferenceBinder` | Bind a typed occurrence against the existing exact index; retain one disjoint immutable outcome. |
+| `ReferencePassResult` | Immutable internal evidence, conservation, source order and index identity checks; no usable index on failure. |
+| `ReferenceLimits` | Independent deterministic traversal, occurrence and new-finding allowances. |
+
+### Reconciliation with the accepted contracts
+
+The pass consumes a successful `PropertyPassResult` only; it preserves the
+original accepted `ResolvedSource`, source/importer identity, declarations,
+unaccepted candidate instances, property operand annotations and original
+syntax nodes, index instance, and prior findings. The completed index covers
+eligible declarations from the resolved entry-rooted source only. No
+additional source acquisition, parsing, source mutation, runtime lookup,
+index construction or historical source extraction occurs.
+
+The agreed architectural outcome names are realized by the already approved
+Task 6b types: `ResolvedReference`, `UnresolvedReference`,
+`AmbiguousReference` and `ReviewRequiredReference`. They are not four new
+symbols or a second hierarchy. `ReferenceAnalysis` pairs a `SymbolReference`
+(lookup domain, exact optional symbol name, original semantic expression
+and provenance) with one outcome. Source path, top-level expression index
+and precise span preserve occurrence identity and its containing declaration;
+repetition is not deduplicated. Case-sensitive matching and the six domains
+in §4 remain authoritative, including the shared ROOM/OBJECT ENTITY domain.
+No case folding, namespace rewriting, additional room/object subtype
+filter, or fallback to a different domain is performed.
+
+### Restricted reference positions
+
+Identify references from the roles and direct annotations of Task 6d,
+not from arbitrary symbol-shaped syntax. The following table is an explicit
+restricted analysis convention, not a compiler-equivalence or runtime type
+assertion. Positions are zero-based within the effective operand sequence
+(role-specific markers and suppressed children are not extra references).
+
+| Classified role | Reference position and domain |
+| --- | --- |
+| NUMERIC | Single non-integer operand, CONSTANT. Integer is literal, not a reference. |
+| ACTION | Single operand, ROUTINE. |
+| CONTAINMENT | Single operand, ENTITY. |
+| DECLARED_DEFAULT | Exact property head, PROPERTY_DEFAULT; explicit direct comma/global-value operands, VARIABLE. Other value forms do not establish domains. |
+| UNKNOWN | Explicit direct comma/global-value operands retain VARIABLE review evidence, without binding or inference from the unknown property's name. |
+| DIRECT_DESTINATION | Head DIRECTION; operand 1 after exact TO, ENTITY. |
+| CONDITIONAL_DESTINATION | Head DIRECTION; operand 1 after TO, ENTITY; operand 3 after IF, VARIABLE. This models a restricted named predicate reference, never its value, truth or execution. No general flag domain is added. |
+| OBJECT_STATE_DESTINATION | Head DIRECTION; operand 1 after TO and operand 3 after IF, ENTITY. Neither IS nor OPEN denotes a declaration reference in this profile. |
+| ROUTINE_DIRECTION | Head DIRECTION; operand 1 after PER, ROUTINE. |
+| MESSAGE_DIRECTION | Head DIRECTION; message remains literal. |
+| DIRECTIONAL | Head DIRECTION review evidence; if no approved pattern, no speculative operand lookup. |
+| DESCRIPTION, FLAGS, VOCABULARY | No inferred declaration references. |
+
+Only legal reference positions in a SUPPORTED property can ordinarily bind.
+A recognized position within a REVIEW_REQUIRED property is kept as review
+evidence, even if its local spelling is simple: a reader-dependent or
+otherwise unsupported context may alter its interpretation. This is a
+deliberately conservative property-wide restriction. An unregistered
+directional-looking IN property retains review evidence without asserting
+direction membership. The prior role rules still govern registered IN
+versus containment, conflicts with fixed roles, and ordinary invalid-shape
+rejection. No binding of malformed or inactive declarations occurs.
+
+A normal role-defined operand expects bare symbolic identifier syntax.
+An explicit direct global-value occurrence requires the existing GLOBAL_VALUE
+annotation and exact ordinary symbol operand. Computed, typed, quoted,
+complex prefix operands, qualified/escaped spelling, and unsupported
+contexts in an otherwise identifiable reference position retain their
+whole original annotation as `ReviewRequiredReference`. A review value
+cannot acquire a fabricated synthetic name or target. A local-value
+annotation has no approved standalone lookup domain; it remains prior
+annotation evidence unless occupying a known reference position, in
+which case the expected reference is review-required. Unsupported
+arbitrary nested/quoted/list syntax does not generate speculative
+descendant reference occurrences. Routine bodies, declaration initializers
+and other non-property syntax remain original AST evidence, not new
+recursive annotations. Head references are restricted to approved
+direction/default roles; ordinary property heads, marker tokens, strings,
+flag/vocabulary data, and declaration identifiers are not reference sites.
+
+### Binding, diagnostics and resource protection
+
+For each recognized occurrence in discovery document and original
+source-local declaration, property and operand order:
+
+1. Admit the occurrence under the independent reference allowance.
+2. Construct a provenance-bearing `SymbolReference` from the direct
+   annotation (or an annotation of the original eligible property head).
+3. If the context, representation or identifier is unsupported, retain
+   review evidence without lookup.
+4. Otherwise perform exactly one lookup by the approved exact
+   `SymbolKey` in the completed index. Zero candidates are unresolved,
+   one is resolved by original symbol instance, two or more are
+   ambiguous by the **same immutable candidate-group instance**.
+5. Retain the outcome. Emit one location-bearing UNRESOLVED_REFERENCE,
+   AMBIGUOUS_REFERENCE or UNSUPPORTED_REFERENCE warning for nonresolved
+   outcomes. Candidate count is included for ambiguity; full candidate
+   data and exact spelling remain in the reference and index rather than
+   copying large lists into diagnostic strings. Earlier-stage findings
+   retain identity and precede new findings at an equal span.
+
+Self-reference, cycles, forward/backward references and cross-document
+references require no target traversal, recursion, second evaluation
+pass, or precedence based on the location of declarations. An incompatible
+lookup domain cannot supply a target even if its exact name matches.
+Unresolved and review-required are distinct limitations of the profile,
+not proof of an error in the original language or runtime behavior.
+
+| Allowance | Default | Accounting |
+| --- | ---: | --- |
+| Traversal units | 1,049,600 | Accepted declaration span length for each declaration with classified properties; no charge when no properties are present. |
+| Reference occurrences | 98,304 | At most one admitted occurrence per classified property head or direct operand (32,768 + 65,536 from the preceding defaults). |
+| New ordinary diagnostics | 32,768 | Each new reference finding; excludes prior-stage findings. |
+
+Each allowance is nonnegative; exact exhaustion is permitted. The first
+attempted excess produces exactly one terminal SEMANTIC_RESOURCE_LIMIT_EXCEEDED
+error at the excess declaration, occurrence, or attempted diagnostic span,
+respectively. An over-budget occurrence is not admitted; if the diagnostic
+budget is exhausted after binding, the admitted outcome remains internal
+evidence. Processing stops immediately with earlier findings and admitted
+occurrences retained, but the usable index is withheld. Completed evidence
+enforces occurrence-count conservation, strict document/source order,
+original top-level expression span consistency and original indexed target
+or candidate-group identity. No partial public model is exposed. Overall
+cross-pass acceptance and public orchestration remain Task 6f.
+
+The traversal and occurrence admissions are bounded by the accepted
+property output and the stage allowances. Expected work is linear in
+admitted property spans/occurrences and name lengths, with expected
+constant-time index lookups, plus O(k log k) canonical diagnostic sorting
+for k findings. Large duplicate groups are not repeatedly scanned,
+copied, or formatted per reference. The 10,000-candidate/10,000-reference
+synthetic stress test asserts shared group identity, not a wall-clock or
+heap-size performance guarantee.
+
+### Task 6e acceptance criteria and implementation evidence
+
+| ID | Approved criterion / current evidence |
+| --- | --- |
+| AC-6e-01 | Contextual reference discovery from accepted classifications. |
+| AC-6e-02 | No ordinary reference inference for operators, literals, declaration names, or unmodeled property/data names. Direction/default heads are explicit typed exceptions. |
+| AC-6e-03 | Supported direct reference slots preserve their annotations; unsupported nested representations remain whole review evidence, not speculative nested bindings. |
+| AC-6e-04 | Reuse completed Task 6c index by identity. |
+| AC-6e-05 | Exact case-sensitive approved domains; explicit role-position table. |
+| AC-6e-06 | Forward and backward binding synthetic cases. |
+| AC-6e-07 | Cross-document binding through existing resolved discovery order. |
+| AC-6e-08 | Repeated/shared include, unused inventory, incompatible domain, independent input isolation. |
+| AC-6e-09 | Self and cyclic reference cases; no target traversal. |
+| AC-6e-10 | Exactly one indexed symbol instance for unique resolution. |
+| AC-6e-11 | Explicit unresolved outcome and source-located warning. |
+| AC-6e-12 | Complete shared ambiguity group in original encounter order, no selected winner. |
+| AC-6e-13 | Explicit review outcome for identifiable unsupported contexts/representations. |
+| AC-6e-14 | No synthesized target, normalization or cross-domain fallback. |
+| AC-6e-15 | Original node, containing expression, exact span and target provenance retained. |
+| AC-6e-16 | Distinct repeated occurrences and independent conservation. |
+| AC-6e-17 | Immutable internal result and existing completed-model contract exercised. |
+| AC-6e-18 | Deterministic reference/candidate order and canonical diagnostic ordering, including same-span ties. |
+| AC-6e-19 | Preceding artifacts and finding identities retained, no modification or reacquisition. |
+| AC-6e-20 | Shared/fresh and concurrent success, unresolved and exhausted invocation isolation. |
+| AC-6e-21 | No evaluation, runtime condition inference or execution. |
+| AC-6e-22 | No dependencies, feature flags or runtime graph infrastructure. |
+| AC-6e-23 | Restricted static contract above; resource and diagnostic limits, no public analyzer or historical source extraction. |
+| AC-6e-24 | 120 new focused synthetic invocations passed local compatibility execution. |
+| AC-6e-25 | Seed-42, reordering, case, whitespace, suppression, candidate add/remove, rename and independent-input metamorphic cases passed. |
+| AC-6e-26 | Synthetic characterization of binding outcomes and lookup domains only; representative historical metadata characterization remains deferred to 6f, not performed or claimed. |
+| AC-6e-27 | Local compatibility regression passed 5,130/5,130; actual Maven/JUnit regression pending developer verification. |
+| AC-6e-28 | **Pending:** actual Java 25 Maven clean verify; local attempt blocked before compilation (see below). |
+
+### Test and verification evidence
+
+Four independently authored synthetic test classes and one fixture helper add
+**120** ordinary parameterized or standalone invocations.
+
+| Class | Invocations |
+| --- | ---: |
+| ReferenceRoleTest | 63 |
+| ReferenceResolutionTest | 15 |
+| ReferenceDeterminismTest | 17 |
+| ReferenceResourceLimitTest | 25 |
+| **Total** | **120** |
+
+They exercise the real source verification, lexer, parser, deterministic
+include, declaration and property passes before reference analysis. No
+historical game source, narrative, geography or assets were acquired or
+reconstructed. The targeted historical metadata characterization proposed
+in design is not an executed Task 6e result. All evidence here is synthetic
+or existing ordinary tooling regression.
+
+Assistant validation matched 325 pinned source-tooling, test/resource, POM
+and documentation inputs with their Git blob SHA-1s, including the
+supplementary manifest schema needed by a regression fixture. Java 25.0.1
+compiled the source tooling and tests directly with cached Jackson API
+jars and a temporary JUnit-compatible reflection runner (**not the actual
+JUnit engine**). The initial broader run of 5,127 invocations had one
+failure because the supplementary schema had not been copied to the
+workspace; the schema was fetched and independently SHA-verified, and
+three model/diagnostic consistency tests were added. Final compatibility
+run **5,130/5,130 passed**, zero failures/skips, including all 120 new
+invocations (Linux, 768 MiB heap). Ordinary and offline Maven clean verify
+attempts both failed before compilation: unavailable cached Spring Boot
+4.2.1 parent and, in ordinary mode, Maven Central DNS resolution failure.
+The exact POM remains unchanged; no actual Maven, JUnit engine, packaging
+or profile execution is claimed. No temporary runner, stubs, reports or
+generated files are committed.
+
+Expected developer ordinary Maven baseline: **5,130 tests run** (5,110
+passed, 20 established Windows filesystem-capability skips), zero failures
+or errors. Developer verification is required before closing Task 6e;
+full semantic integration and final acceptance remain Task 6f.
