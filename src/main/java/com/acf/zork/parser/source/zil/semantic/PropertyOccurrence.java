@@ -7,11 +7,20 @@ import com.acf.zork.parser.source.zil.syntax.SyntaxNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** Ordered annotations of one original property list, not an interpreted value. */
 public record PropertyOccurrence(AtomNode nameNode, List<SemanticExpression> expressions,
-                                 SourceProvenance provenance, ListNode sourceNode) {
+                                 SourceProvenance provenance, ListNode sourceNode,
+                                 PropertyClassification classification) {
+    /** Model-only constructor; executable classification supplies an explicit status. */
+    public PropertyOccurrence(AtomNode nameNode, List<SemanticExpression> expressions,
+                              SourceProvenance provenance, ListNode sourceNode) {
+        this(nameNode, expressions, provenance, sourceNode, PropertyClassification.UNCLASSIFIED);
+    }
+
     public PropertyOccurrence {
+        Objects.requireNonNull(classification, "classification");
         ModelInvariants.requireNode(provenance, sourceNode);
         ModelInvariants.name(nameNode);
         expressions = List.copyOf(expressions);

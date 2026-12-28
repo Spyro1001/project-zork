@@ -5,7 +5,7 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Tasks 6d–6f remain pending. No publicly completed semantic analyzer,
+Task 6d is implemented and awaits developer Maven verification; Tasks 6e–6f remain pending. No publicly completed semantic analyzer,
 historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -732,3 +732,274 @@ acceptance criteria are accepted and Task 6c is closed. Task 6d is ready
 for design review. This documentation-only closeout does not change the
 verified implementation or claim a new assistant Maven run or historical
 semantic characterization.
+
+## 13. Task 6d — Property and expression classification (implemented; developer verification pending)
+
+The developer approved all sixteen design recommendations and 40 acceptance
+criteria against the Task 6c closeout at
+`10e0f63a937e4c5e0a50a140b2e6884a9d6eaeee`. This increment implements
+immutable enrichment between declaration collection and reference analysis.
+It does not implement reference binding, interpretation, execution, world
+extraction, or a publicly completed semantic analyzer.
+
+### Components and model boundary
+
+All new implementation is in the existing semantic tooling package.
+
+| Component | Responsibility |
+| --- | --- |
+| `PropertyPass` | Stateless orchestration; private per-invocation session, deterministic evidence and limits. |
+| `PropertyClassifier` | Restricted exact-head and operand-shape role contract, including direction/default membership. |
+| `ExpressionClassifier` | Original direct operand annotations; bounded nested reader-operation inspection. |
+| `PropertyPassResult` | Immutable, internal-only enrichment evidence and independent occurrence accounting. |
+| `PropertyLimits` | Nonnegative deterministic stage allowances. |
+| `PropertyRole`, `PropertyDisposition`, `PropertyClassification` | Immutable orthogonal role and support information. |
+
+A successful `DeclarationPassResult` is required (unsuccessful input is an
+illegal argument). The original accepted resolved source, candidate and
+symbol instances, declaration identity, unaccepted occurrences, existing AST
+nodes and tokens, index instance and earlier diagnostic identities are
+preserved. Only ROOM and OBJECT are enriched, in original first-discovery
+document and source-local declaration order. Other declarations remain
+unchanged; initializers and routine bodies are retained in the original
+AST, not recursively annotated in this increment. No reacquisition,
+reparse, rebuilding of the index, evaluation or new dependency.
+
+`PropertyOccurrence` now includes a `PropertyClassification`. Its existing
+four-argument constructor remains for immutable model-only construction,
+explicitly using UNCLASSIFIED / NOT_CLASSIFIED. Classification output never
+uses that state. Roles and dispositions are separate: a known role may be
+SUPPORTED, REVIEW_REQUIRED or INVALID. UNKNOWN requires review. SUPPORTED
+means the restricted structural role and operand pattern are recognized;
+it says nothing about eventual resolution or runtime values.
+
+### Property structure and restricted role contract
+
+Examine each direct effective body child following the original accepted
+identifier. Immediate semicolon-suppressed children are not property
+candidates; an effective property must be a ListNode with a leading
+effective SYMBOL atom. Suppression likewise excludes immediate property
+operands from arity and annotation, while retaining original syntax.
+Malformed property structure receives INVALID_PROPERTY_DECLARATION at the
+non-list node, empty effective list, or offending head. It cannot produce
+a PropertyOccurrence; the original node and findings remain evidence.
+Independent siblings continue when safe. Structurally valid properties,
+including zero-operand, repeated, unknown and malformed *role* occurrences,
+are retained in exact source order with ordered annotations and original
+provenance. No guessed default, overwrite, or inferred cardinality of
+unknown properties.
+
+| Exact name / shape | Role | Restricted supported operands |
+| --- | --- | --- |
+| DESC | DESCRIPTION | One string literal. |
+| SIZE, CAPACITY, VALUE, TVALUE | NUMERIC | One integer literal or ordinary bare symbol (constant-reference position; not resolved). |
+| ACTION | ACTION | One ordinary bare symbol (routine-reference position). |
+| IN | CONTAINMENT | One ordinary bare symbol (entity-reference position), except directional patterns discussed below. |
+| FLAGS | FLAGS | One or more ordinary bare symbols; order and duplicates preserved, no flag-value or namespace inference. |
+| SYNONYM, ADJECTIVE | VOCABULARY | One or more ordinary bare symbols, no reference inference. |
+| Eligible exact DIRECTIONS member | Directional roles below | Explicit supported operand patterns. |
+| Other eligible exact PROPDEF member | DECLARED_DEFAULT | Arbitrary effective operand sequence, no type or cardinality inferred from the declaration's value. |
+| Other name | UNKNOWN | Structurally retained, review required. |
+
+Head spelling is exact and case-sensitive. Escaped or oblist-qualified
+heads are retained as UNKNOWN / REVIEW_REQUIRED, not normalized.
+Direction/default recognition tests membership in the completed exact
+index, never selects a candidate or binds a reference. Duplicate groups
+remain intact. A fixed role conflicting with direction membership is
+retained but review-required; a PROPDEF does not override a fixed role.
+For IN, one bare symbol other than TO/PER remains a containment candidate
+even when IN has direction membership; explicit directional patterns and
+other ambiguous shapes of a registered IN are treated as directional
+candidates. TO/PER in an unregistered IN is retained for review without
+asserting eligible direction membership. Unregistered arbitrary heads
+do not establish a direction merely by resembling a directional pattern.
+
+Directional role vocabulary follows the restricted historical compiler
+shape evidence already in §1 and is not a runtime-navigation contract.
+
+| Effective operand pattern | Role |
+| --- | --- |
+| TO destination | DIRECT_DESTINATION |
+| TO destination IF predicate [ELSE message] | CONDITIONAL_DESTINATION |
+| TO destination IF object IS OPEN [ELSE message] | OBJECT_STATE_DESTINATION |
+| PER routine | ROUTINE_DIRECTION |
+| A single string literal | MESSAGE_DIRECTION |
+| Other unrecognized directional pattern | DIRECTIONAL / REVIEW_REQUIRED |
+
+Destination, predicate, object and routine positions accept ordinary bare
+symbol syntax, and message positions require a string literal. The literal
+and identifier shape requirements are not a statement about the runtime
+type or truth of the expression. Conditional alternatives retain their
+original markers and operand sequence (the optional alternative is not
+a separate runtime edge). Exact marker spelling is required. Missing
+required operands and demonstrably incompatible literals in a recognized
+pattern are invalid; unfamiliar continuations, states, computations and
+qualified representations require review. Fixed-role arity errors are
+invalid except when unsupported reader operations make expansion/arity
+uncertain. Unsupported nonliteral representations are review-required,
+rather than guessed invalid. A recognized role survives unsupported
+operands. No location reconstruction or game-specific assets are used.
+
+### Expression and reader-context behavior
+
+Every effective direct property operand is annotated exactly once with
+one of the existing eleven ExpressionKind values. Literal tokens remain
+unchanged, including arbitrarily large integer lexemes and escaped
+string/character tokens. COMMA/DOT preserve global-/local-value syntax;
+simple exact names are optional for complex operands. Bare symbols keep
+their spelling even if later resolution must review eligibility. Forms
+are COMPUTED except exact two-effective-child QUOTE, which is QUOTED_DATA;
+an exact QUOTE head with another arity requires review. QUOTE-prefix
+operands are quoted, lists structured, and typed nodes type-designated.
+There is no recursive duplicate semantic AST, unescaping, fixed-width
+conversion, type interpretation or constant folding.
+
+Iterative iterator-frame inspection for reader operations is O(depth)
+in pending traversal state; PERCENT anywhere in an admitted operand
+(including adjacent double percent and ordinary quoted/suppressed nested
+syntax) dominates its outer classification and segment expansion. An
+EXCLAMATION segment outside syntactically inert quotation/suppression also
+requires review. The containing direct operand is ReviewRequiredExpression
+and retains its entire original node. Each such annotation emits one
+UNSUPPORTED_PROPERTY_FORM warning. An immediate suppressed body/operand
+subtree is never annotated, but its first percent marker is independently
+reported at the original marker token; a recognized otherwise-supported
+property with this finding is REVIEW_REQUIRED. Suppressed body candidates
+do not become properties. The scanner does not infer that nested
+declarations are active; Task 6c context recognition remains unchanged.
+Malformed effective heads do not trigger speculative role/operand
+classification; independent directly suppressed reader findings may
+still be reported. No reference binding or reference diagnostics occur.
+
+### Diagnostics, resource limits and result contract
+
+Structure checks precede role interpretation. Original exact property head,
+offending operand, full list or original reader marker spans are used as
+appropriate. INVALID_PROPERTY_DECLARATION is fatal, UNSUPPORTED_PROPERTY_FORM
+is a warning. Independent property and expression limitations can each
+produce a finding; an expression-review finding is not duplicated merely
+because it also leaves the recognized role review-required. Existing
+semantic diagnostic ordering and earlier diagnostic identities remain
+unchanged, including stable ties of a Task 6c finding and a new finding at
+the same span. No change to the preceding-stage contracts or POM.
+
+| Stage allowance | Default | Accounting |
+| --- | ---: | --- |
+| Traversal units | 1,049,600 | Whole nonoverlapping accepted ROOM/OBJECT source-span length before its body is inspected, including all suppressed/nested syntax. |
+| Property candidates | 32,768 | Each effective body child admitted, even if malformed. |
+| Expression annotations | 65,536 | Each generated effective direct operand annotation. |
+| New ordinary diagnostics | 32,768 | Each new classification warning/error, excluding prior-stage findings. |
+
+Each allowance is nonnegative, exact exhaustion allowed. On the first
+attempted excess, emit precisely one SEMANTIC_RESOURCE_LIMIT_EXCEEDED
+terminal finding (not charged to ordinary allowance), at the excess
+declaration, property candidate, operand, or attempted diagnostic span,
+respectively; no subsequent work. Previously observed findings remain.
+A failed classification may retain an enriched prefix, including the
+admitted header and completed properties of an interrupted declaration.
+The interrupted property's uncommitted expression annotations are charged
+but not published as a partial property. If the final role diagnostic
+exceeds its allowance after a property is fully constructed, that
+occurrence remains internal evidence. The result independently charges
+candidates, malformed structural candidates and generated annotations;
+on completed traversal candidate count equals retained plus malformed,
+and annotation count equals retained direct annotations. On interrupted
+traversal at most one admitted candidate can lack a completed disposition.
+Ordinary fatal findings do not stop independent siblings. Any error or
+interruption withholds the usable index; only a complete error-free pass
+can proceed downstream. Overall cross-pass limit policy and the public
+completed analyzer remain deferred to 6f.
+
+Expected work is linear in admitted syntax/occurrences and lexical
+spelling (expected constant-time index membership), plus existing
+diagnostic sorting O(k log k). The nested walker has iterator-frame
+O(depth) pending state; direct annotation collections are bounded by
+allowances. Stress verification is not a wall-clock guarantee.
+
+### Task 6d acceptance criteria and evidence
+
+| ID | Approved criterion / implementation and synthetic evidence |
+| --- | --- |
+| AC-6d-01 | Successful DeclarationPassResult consumed directly. |
+| AC-6d-02 | Failed declaration pass rejected before classification. |
+| AC-6d-03 | No reacquisition, lexing or parsing; deletion-after-collection fixture. |
+| AC-6d-04 | All new types in the existing semantic tooling package. |
+| AC-6d-05 | Declaration and symbol index identities conserved; original candidate/symbol instances. |
+| AC-6d-06 | Input snapshot and AST unchanged. |
+| AC-6d-07 | Only active ROOM/OBJECT property bodies; other declarations and inert candidates unaffected. |
+| AC-6d-08 | Effective list/SYMBOL-head structural grammar. |
+| AC-6d-09 | Original malformed-property error spans, with sibling recovery. |
+| AC-6d-10 | Unknown valid properties retained, including zero operands. |
+| AC-6d-11 | Separate role and disposition, validated immutable classification. |
+| AC-6d-12 | Documented restricted role table, independent positive/negative fixtures. |
+| AC-6d-13 | All supported directional patterns, no navigation/evaluation. |
+| AC-6d-14 | Unknown, computed, qualified and conflicting patterns retain explicit review. |
+| AC-6d-15 | Original property and operand occurrence order and repetition. |
+| AC-6d-16 | Exact lexical property spelling, original name/list/operand provenance. |
+| AC-6d-17 | All eleven expression categories exercised. |
+| AC-6d-18 | Independent annotation accounting and exactly one annotation per effective direct operand on completion. |
+| AC-6d-19 | Original syntax node identity, source index and span. |
+| AC-6d-20 | Exact original tokens, no decoding/conversion/normalization. |
+| AC-6d-21 | Quote prefix, exact effective QUOTE shape, case and malformed quotation fixtures. |
+| AC-6d-22 | Effective suppression and original syntax retained. |
+| AC-6d-23 | Percent dominates quote/suppression/segment; independent suppressed-reader evidence. |
+| AC-6d-24 | Computed/list/typed annotations remain unevaluated. |
+| AC-6d-25 | Complex and qualified symbolic syntax retained for later analysis. |
+| AC-6d-26 | Malformed error versus unsupported warning. |
+| AC-6d-27 | Deterministic validation and malformed-head cascade avoidance. |
+| AC-6d-28 | Independent sibling properties/declarations examined after ordinary errors. |
+| AC-6d-29 | Prior-stage diagnostic identity and order, including same-span tie fixture. |
+| AC-6d-30 | Negative, zero, under/exact/over allowance tests across all four dimensions. |
+| AC-6d-31 | Exactly one terminal resource finding with first-excess location and no subsequent work. |
+| AC-6d-32 | Fatal/incomplete evidence withholds downstream index. |
+| AC-6d-33 | Immutable snapshots, defensive annotation copy and value equality. |
+| AC-6d-34 | Shared/fresh pass repeatability and concurrent success/error/resource isolation. |
+| AC-6d-35 | Independent seeded, whitespace/CRLF, suppression, reordering, include and count invariants. |
+| AC-6d-36 | Default property, expression and diagnostic ceilings; 10,000 repeated properties and wide/deep/suppressed expressions. |
+| AC-6d-37 | No symbolic resolution, runtime evaluation, interpretation or world construction. |
+| AC-6d-38 | No new dependency, feature flag, runtime coupling or existing POM change. |
+| AC-6d-39 | **Pending developer verification:** ordinary Java 25 Maven clean verify. Expected 5,010 run, 0 failures/errors, 20 established Windows capability-based skips. |
+| AC-6d-40 | Design, implementation, scope, acceptance and verification documented here and F-012 requirements. |
+
+### Test and verification evidence
+
+Eight synthetic test classes and one fixture helper add **270**
+ordinary parameterized or standalone invocations:
+
+| Class | Invocations |
+| --- | ---: |
+| PropertyShapeTest | 25 |
+| ExpressionClassifierTest | 43 |
+| PropertyRoleTest | 82 |
+| DirectionalPropertyTest | 45 |
+| PropertyContextTest | 29 |
+| PropertyPassTest | 7 |
+| PropertyResourceLimitTest | 34 |
+| PropertyDeterminismTest | 5 |
+| **Total** | **270** |
+
+By test intent (normal shape/classification only versus expected exclusion,
+review, error or limit; combined normal/negative evidence counted as mixed),
+68 are positive-only, 158 negative-oriented, and 44 mixed. Warnings and
+expected rejections are not failed tests. All fixtures are independently
+authored; no historical source or game data was acquired or reconstructed.
+
+Assistant validation: 308 pinned source-tooling production/test/resource,
+POM and documentation inputs were matched to the approved branch's Git
+blob SHA-1s. Two documentation inputs were refreshed from the pinned
+head. Java 25.0.1 compiled source tooling and tests directly, using
+existing Jackson API jars and the temporary JUnit-compatible
+annotation/assertion reflection runner (**not the actual JUnit engine**).
+The initial focused run passed 264/266; two expected-offset assertions
+were wrong (matching declaration-head letters instead of operands).
+Corrected independent expectations and added four focused tests for
+same-span diagnostic identity, defensive copying and default eligibility.
+Final focused run **270/270**, full compatibility run **5,010/5,010**,
+zero failures/skips (Linux, 768 MiB heap). Exact Spring Boot 4.2.1 POM
+unchanged. Both offline and ordinary Maven clean verify attempts failed
+before compilation because the uncached parent could not be resolved;
+the ordinary attempt reported Maven Central DNS failure. Actual Maven,
+JUnit engine, packaging and historical semantic characterization are
+not claimed. No temporary runner, stubs, reports or generated files
+are committed. Task 6d implementation is complete; developer's ordinary
+Maven verification (AC-6d-39) remains pending. Task 6e is not started.
