@@ -4,9 +4,10 @@
 
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
-increment; Task 6b is implemented and developer-verified. Tasks 6c–6f
-remain pending. No executable semantic analyzer,
-historical characterization, compiler equivalence, or game-content
+increment; Task 6b is implemented and developer-verified; Task 6c is implemented
+with local synthetic evidence and awaits developer Maven verification.
+Tasks 6d–6f remain pending. No publicly completed semantic analyzer,
+historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
 ## 1. Historical evidence and scope
@@ -532,3 +533,198 @@ commit `ca3b1f82f721b62ebce02f4f8c2a188852c3d368`: **BUILD SUCCESS; 4,515 tests 
 skips.** The result matches the expected regression count and skip
 baseline. All 36 Task 6b acceptance criteria are accepted; Task 6b is
 closed. Task 6c is ready for design review.
+
+
+## 12. Task 6c — Declaration recognition and symbol indexing (implemented; developer verification pending)
+
+The developer approved all sixteen design recommendations and 34 acceptance
+criteria against the Task 6b closeout at
+`b5622ead97bf8457db369ca9bbe9f9582f9598eb`. This is the first executable
+semantic pass, not a completed semantic analyzer. The six new production
+types are package-private in `parser.source.zil.semantic`:
+
+| Component | Responsibility |
+| --- | --- |
+| `DeclarationPass` | Stateless default/supplied-limit orchestration; one private session per invocation. |
+| `DeclarationDocumentAnalyzer` | Iterative source-preorder AST traversal, exact context and original expression index. |
+| `DeclarationShape` | Effective-child recognition, header arity, symbol type/eligibility and required structural component assessment. |
+| `SymbolIndexBuilder` | Ordered invocation-local accumulation, duplicate iteration and immutable groups. |
+| `DeclarationPassResult` | Immutable internal evidence, independently charged candidate count, traversal completion and optional usable index. |
+| `DeclarationLimits` | Nonnegative deterministic first-pass operation allowances. |
+
+Consume only accepted `ResolvedSource`, in its existing first-discovery
+document order and each document's complete source-local expression order.
+Repeated include edges do not repeat declarations; unreferenced inventory
+is not visited. Original source, nodes, tokens, spans and source/importer
+identities are retained. No reacquisition, parsing or evaluation.
+
+### Recognition, context and validation
+
+Only a FormNode with an exact supported effective SYMBOL head is a
+candidate. Skip immediate SEMICOLON-prefixed children for effective
+operand selection, not traversal. The seven supported shapes and six
+domains are the approved §3–4 grammar. ROOM and OBJECT establish headers
+with a name and defer all remaining body/property validation to 6d.
+ROUTINE requires a name and a structural ListNode; GLOBAL, CONSTANT and
+PROPDEF require exactly name plus one expression; DIRECTIONS requires
+one or more symbol members. No body evaluation, property annotations or
+reference resolution are attempted.
+
+The iterative walker visits all compound children and prefix/typed
+operands, including descendants of invalid or inert forms. Only direct
+top-level active candidates establish headers. Precise top-level quote
+prefix or a two-effective-child QUOTE form establishes DIRECTLY_QUOTED.
+Ordinary suppression establishes SUPPRESSED, including under directly
+quoted syntax. Other nested contexts are UNSUPPORTED_NESTED unless an
+inert context is inherited. PERCENT (including adjacent double percent)
+establishes READER_EVALUATION and remains dominant beneath further
+suppression or quotation. Inert candidates produce no finding; nested
+potentially evaluated and reader-evaluated candidates produce
+UNSUPPORTED_DECLARATION_CONTEXT at the entire form without header checks.
+
+| Condition / precedence | Disposition and span |
+| --- | --- |
+| Resource admission | Explicit terminal resource error; see limits below. |
+| Inactive context | Retained unaccepted candidate; unsupported-context warning at form, or no warning for directly inert context. |
+| Effective arity invalid | INVALID_DECLARATION at entire form. |
+| Required identifier not SYMBOL | INVALID_DECLARATION at first offending operand; validate every DIRECTIONS member's token category before any eligibility findings. |
+| Escaped (backslash) or oblist-qualified (`!-`) spelling | UNSUPPORTED_IDENTIFIER warning at each affected original symbol; REVIEW_REQUIRED eligibility, no ordinary index entry. |
+| Non-ListNode routine parameter list | INVALID_DECLARATION at parameter operand, after any nonfatal identifier review warning. |
+| Additional ordinary occurrence of exact key | DUPLICATE_DECLARATION warning at additional symbol span, after completed collection. |
+
+A malformed header is retained as an unaccepted ACTIVE_TOP_LEVEL
+candidate. Independent siblings and descendant candidates are still
+visited when safe. A malformed DIRECTIONS header contributes no symbol
+subset; a structurally valid DIRECTIONS header may mix ordinary and
+review-required members. The model's accepted Declaration retains the
+original form and an empty property annotation list in this increment;
+this does not certify properties or imply their absence in source.
+
+The index uses exact case-sensitive keys, insertion order and ordered
+nonempty candidate groups. Ordinary eligible symbols are added once;
+the builder freezes each group once. Duplicate warnings count n-1 for
+n occurrences of the same key; the first occurrence is merely encounter
+order, not a preferred binding. No pairwise duplicate comparison, name
+decoding, case conversion, general namespace inference or normalization.
+Duplicate analysis is deferred until complete traversal, even if an
+independent ordinary header error prohibits successful publication.
+
+### Resource and result contract
+
+| Allowance | Default | Accounting |
+| --- | ---: | --- |
+| Traversal units | 1,049,600 | Document's decoded UTF-16 span length plus 1 per admitted document (even empty). |
+| Candidates | 32,768 | Each discovered candidate, including inert, unsupported and malformed, before context classification. |
+| Symbols | 65,536 | All members of structurally valid active headers, including review-required symbols; admit whole header atomically. |
+| Ordinary diagnostics | 32,768 | Each semantic warning/error, including duplicate phase. |
+
+The traversal allowance matches the sum of Task 5's default decoded-unit
+and document budgets and bounds original child scans and identifier
+inspection. No separate unbounded whole-width pending-node stack is
+introduced. All allowances are nonnegative and exact exhaustion is
+permitted. The first attempted excess emits exactly one
+SEMANTIC_RESOURCE_LIMIT_EXCEEDED error (not charged against ordinary
+diagnostic allowance), at the document origin, excess candidate form,
+first excess symbol, or attempted diagnostic span, respectively.
+Subsequent work stops; previous findings remain. An admitted candidate
+whose validation is interrupted is retained in unaccepted evidence.
+An over-budget candidate never enters the admitted count.
+
+The immutable internal result retains source, accepted headers,
+unaccepted candidates, ordered semantic findings, independently charged
+candidate count and AST traversal-completion status. It enforces
+`candidatesExamined == declarations.size() + unacceptedCandidates.size()`.
+A traversal-interrupted result requires exactly one resource diagnostic.
+Resource interruption during duplicate analysis leaves AST traversal
+complete, but still fails the pass. Any semantic error withholds the
+SymbolIndex, so failed evidence cannot become a usable partial index
+or public SemanticAnalysisResult.Success. Successful index conservation
+and provenance are checked using independent synthetic expectations.
+Prior finding identities are retained through the existing combined
+diagnostic ordering. The complete public analyzer and integrated limits
+remain for the later increments. Expected work is linear in admitted
+syntax and symbol spelling/occurrences (expected hash lookup), plus
+diagnostic sorting O(k log k); traversal uses O(depth) iterator frames.
+No timing guarantee is inferred from stress-suite success.
+
+### Task 6c acceptance criteria and evidence
+
+| ID | Approved criterion / implementation and synthetic evidence |
+| --- | --- |
+| AC-6c-01 | Consume accepted ResolvedSource without acquisition or reparse. |
+| AC-6c-02 | Traverse each reachable document once, existing DFS discovery order; multi-document shared/repeated edge fixture. |
+| AC-6c-03 | All seven supported declaration categories recognized through actual lexer/parser/include/first-pass pipeline. |
+| AC-6c-04 | Exact SYMBOL head and FormNode type; noncandidate and case tests. |
+| AC-6c-05 | Suppression-aware effective operands and arity. |
+| AC-6c-06 | Original source node/token identity and positions retained. |
+| AC-6c-07 | Five contexts distinguished. |
+| AC-6c-08 | Suppressed and directly quoted candidates never indexed. |
+| AC-6c-09 | Unsupported nested candidates generate warnings. |
+| AC-6c-10 | Reader evaluation dominates ordinary inertness. |
+| AC-6c-11 | Descendants of invalid and inert candidates remain discoverable. |
+| AC-6c-12 | Deterministic shape validation precedence and original diagnostic spans. |
+| AC-6c-13 | Declaration and member provenance independent of spelling. |
+| AC-6c-14 | Exact lexical spelling retained. |
+| AC-6c-15 | Escaped/qualified identifiers retained with review-required eligibility, excluded from index. |
+| AC-6c-16 | All six static domains used. |
+| AC-6c-17 | ROOM/OBJECT share ENTITY, independent other domains. |
+| AC-6c-18 | Separate DIRECTIONS member identities and original spans. |
+| AC-6c-19 | No partial index entries from malformed DIRECTIONS header. |
+| AC-6c-20 | All eligible duplicate occurrences retained in encounter order. |
+| AC-6c-21 | One warning per additional occurrence, no selected binding. |
+| AC-6c-22 | Independently charged candidate count and independently asserted candidate/index conservation. |
+| AC-6c-23 | Immutable internal result and index snapshots. |
+| AC-6c-24 | Existing prior diagnostic identities and canonical order preserved; same-span tie regression. |
+| AC-6c-25 | Error prevents usable index; independent sibling/duplicate findings retained when safe. |
+| AC-6c-26 | One terminal resource finding, prior findings retained; default ceilings exercised. |
+| AC-6c-27 | Zero/exact/under/over boundaries and aggregate document accounting. |
+| AC-6c-28 | Deep (127 forms), wide suppression, 10,000 duplicate declarations and 10,000 direction members; default candidate/symbol/diagnostic ceiling stress. |
+| AC-6c-29 | Repeated and concurrent shared/fresh pass isolation across success, ordinary error and resource failure. |
+| AC-6c-30 | Independent seed-42 fixtures, reordering, whitespace/CRLF, harmless suppression and repeat-include invariants. |
+| AC-6c-31 | Property interpretation, reference analysis and evaluation deferred. |
+| AC-6c-32 | No new production dependency, feature flag, engine coupling or baseline behavior change. |
+| AC-6c-33 | **Pending developer verification:** ordinary Java 25 Maven clean verify. |
+| AC-6c-34 | Approved design, limits, implementation evidence and scope documented here and in F-012 requirements. |
+
+### Test and verification evidence
+
+Seven synthetic test classes add **225** ordinary test invocations:
+
+| Class | Invocations |
+| --- | ---: |
+| DeclarationShapeTest | 113 |
+| DeclarationContextTest | 34 |
+| DeclarationIdentifierTest | 21 |
+| SymbolIndexBuilderTest | 10 |
+| DeclarationPassTest | 12 |
+| DeclarationResourceLimitTest | 28 |
+| DeclarationDeterminismTest | 7 |
+| **Total** | **225** |
+
+By test intent (counting contextual exclusion and nonrecognition as
+negative cases, and normal evidence plus an asserted rejection or
+limitation as mixed), the matrix has 48 positive-only, 153
+negative-oriented and 24 mixed invocations. Expected exclusions and
+warnings are not failed tests. The fixtures are independently authored;
+no historical source/game data was acquired or reconstructed.
+
+Assistant validation: 295 pinned source-tooling production/test/resource,
+POM and documentation inputs were matched to their Git blob SHA-1
+before editing (two updated acceptance documents were refreshed
+from the pinned head). Java 25.0.1 compiled the source tooling and tests
+with the existing Jackson API jars and temporary JUnit-compatible
+annotation/assertion reflection runner, **not the actual JUnit engine**.
+The initial focused run found three incorrect expected offset assertions;
+these were corrected against the synthetic text. Final full local
+compatibility run: **4,740/4,740**, zero failures/skips on Linux, including
+the 225 new invocations. The exact existing Spring Boot 4.2.1 POM
+was unchanged. Offline and ordinary Maven clean verify could not resolve
+the uncached parent before compilation; the ordinary attempt reported
+Maven Central DNS failure. No actual Maven/JUnit regression, packaging
+or historical semantic characterization is claimed by the assistant.
+No temporary runner, stubs, reports or generated files are committed.
+
+Expected developer ordinary Maven total is **4,740** (4,720 passing,
+20 established Windows capability-based skips if unchanged). AC-6c-33
+and formal Task 6c acceptance await that result. Task 6d remains
+design-review gated.
