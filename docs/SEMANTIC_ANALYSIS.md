@@ -5,7 +5,7 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Task 6d is implemented and awaits developer Maven verification; Tasks 6e–6f remain pending. No publicly completed semantic analyzer,
+Task 6d is implemented, developer-verified and closed; Tasks 6e–6f remain pending. No publicly completed semantic analyzer,
 historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -733,7 +733,7 @@ for design review. This documentation-only closeout does not change the
 verified implementation or claim a new assistant Maven run or historical
 semantic characterization.
 
-## 13. Task 6d — Property and expression classification (implemented; developer verification pending)
+## 13. Task 6d — Property and expression classification (implemented and developer verified)
 
 The developer approved all sixteen design recommendations and 40 acceptance
 criteria against the Task 6c closeout at
@@ -958,7 +958,7 @@ allowances. Stress verification is not a wall-clock guarantee.
 | AC-6d-36 | Default property, expression and diagnostic ceilings; 10,000 repeated properties and wide/deep/suppressed expressions. |
 | AC-6d-37 | No symbolic resolution, runtime evaluation, interpretation or world construction. |
 | AC-6d-38 | No new dependency, feature flag, runtime coupling or existing POM change. |
-| AC-6d-39 | **Pending developer verification:** ordinary Java 25 Maven clean verify. Expected 5,010 run, 0 failures/errors, 20 established Windows capability-based skips. |
+| AC-6d-39 | **Developer verified:** ordinary Java 25 Maven build at `a19e3bd6`: 5,010 tests run, 4,990 passed, 0 failures, 0 errors, 20 established capability-based skips; BUILD SUCCESS. |
 | AC-6d-40 | Design, implementation, scope, acceptance and verification documented here and F-012 requirements. |
 
 ### Test and verification evidence
@@ -1001,5 +1001,14 @@ before compilation because the uncached parent could not be resolved;
 the ordinary attempt reported Maven Central DNS failure. Actual Maven,
 JUnit engine, packaging and historical semantic characterization are
 not claimed. No temporary runner, stubs, reports or generated files
-are committed. Task 6d implementation is complete; developer's ordinary
-Maven verification (AC-6d-39) remains pending. Task 6e is not started.
+are committed.
+
+**Developer verification (2026-12-27):** The developer reported ordinary
+Maven verification at implementation commit `a19e3bd68feec13b6903d655310cf7f68714b336`:
+**BUILD SUCCESS; 5,010 tests run, 4,990 passed, 0 failures, 0 errors,
+20 established Windows capability-based skips.** This matches the expected
+regression count and skip baseline. AC-6d-39 is satisfied; all 40 Task 6d
+acceptance criteria are accepted and Task 6d is closed. Task 6e is ready
+for design review. This documentation-only closeout does not change the
+verified implementation or claim a new assistant Maven run or historical
+semantic characterization.
