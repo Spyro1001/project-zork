@@ -1,0 +1,370 @@
+# Static semantic analysis
+
+**F-012 / S-012 / Task 6a — 2026-12-27**
+
+Status: developer-approved parent architecture and restricted static
+declaration language contract. Task 6a is accepted as a documentation-only
+increment; Tasks 6b–6f remain pending. No executable semantic analyzer,
+historical characterization, compiler equivalence, or game-content
+reconstruction is claimed.
+
+## 1. Historical evidence and scope
+
+The early ZIL compiler and ZILCH archives previously reviewed for
+[historical reader research](HISTORICAL_READER_RESEARCH.md) and
+[include resolution](INCLUDE_RESOLUTION.md) were consulted again at archive
+revision `140c1a6901b166e5e2cd066c30b7d4e6e7cfa593`.
+
+| Evidence | Static language observation |
+| --- | --- |
+| [ZIL, OBJECT and ROOM](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zil.mud.176#L272-L364), blob `822b70767052b6cbfc4f33d72a5c3ac5fcba45a6` | The object declaration accepts a name and a tuple of lists; ROOM is assigned the same implementation. |
+| [ZILCH, OBJECT and ROOM](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L331-L434), blob `0be0b2a13e5dcd33da67cce280fcc6e94531f4b1` | Confirms the declaration shape and alias in this separate compiler. The source declaration kinds remain distinct even when the compiler shares implementation. |
+| [ZILCH, CONSTANT and GLOBAL](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L263-L277) | Each has an atom name and a value; their compiler bookkeeping differs. |
+| [ZILCH, ROUTINE](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L1626-L1679) | The argument sequence begins with an atom and a list, followed by additional expressions. Parameter and body evaluation are outside this contract. |
+| [ZILCH, PROPDEF](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L157-L162) | Property name and default value; the historical declaration constrains types. This profile identifies the structure without interpreting that value. |
+| [ZILCH, DIRECTIONS](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L185-L197) | Tuple of direction-name atoms. |
+| [ZILCH, ZPROP](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L450-L532) | The compiler distinguishes operand shapes, symbolic references and property roles; a property list is not itself proof of a particular runtime interpretation. |
+| [ZILCH, oblists](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L123-L143) | The compiler uses multiple oblists and categories, rather than one undifferentiated symbol map. |
+| [MDL manual, basic introduction](https://mdl-language.readthedocs.io/en/latest/01-basic-introduction/), [values of atoms](https://mdl-language.readthedocs.io/en/latest/04-values-of-atoms/), [structured objects](https://mdl-language.readthedocs.io/en/latest/07-structured-objects/), [macro operations](https://mdl-language.readthedocs.io/en/latest/17-macro-operations/) | Parent-language evidence for case distinction, value references, quotation and reader evaluation; the approved Task 4 and 5 context contracts apply. |
+
+The early compiler observations are language-tooling evidence, not proof
+that the archive reproduces the exact release-era production toolchain.
+The following is a deliberately restricted, non-evaluating profile.
+Historical characterization is limited to metadata (aggregate counts,
+categories, locations and diagnostic dispositions); verification uses
+independently authored synthetic fixtures. No historical game narrative,
+level data or game-specific asset reconstruction is part of this contract.
+The generic tooling can analyze independently authored source.
+
+## 2. Approved parent Task 6 architecture
+
+- Consume the existing accepted `ResolvedSource` directly; no reacquisition,
+  additional filesystem/Git/network access, lexing or parsing. Retain the
+  manifest and separate source/importer identities, original documents,
+  tokens, spans and prior findings. Failed include resolution does not
+  establish an accepted input.
+- Use two passes: collect declaration occurrences and build a deterministic
+  immutable symbol index, then analyze references against the completed
+  index. Forward references are not prematurely rejected. Do not construct
+  mutable object relationships or choose arbitrary duplicate declarations.
+- Preserve occurrence identity independent of symbol spelling (original
+  path, expression position and span). Distinguish manifest inventory order,
+  first-discovery DFS document order and original local expression order.
+  Use discovery and source-local order for analysis; this is not compiler
+  evaluation order. Distinguish unreferenced inventory from reachable
+  documents and do not expand repeated includes into an evaluation stream.
+- Use the existing `parser.source.zil.semantic` tooling package. Keep static
+  analysis separate from engine, runtime, canonical JSON, format-independent
+  provider and any game-specific reconstruction. No new production
+  dependencies or feature flags.
+- A public stateless analyzer with invocation-local state is the intended
+  facade. Immutable result/model contracts and diagnostic code/severity
+  details are reviewed in Task 6b. No authoritative partial analysis on
+  failure; unknown or unsupported relevant expressions require review.
+- Preserve explicit symbolic/computed conditions without interpreting
+  variables, macros, routines, reader operations or runtime availability.
+- Continue deterministic diagnostic ordering: exact source path, start
+  offset, end offset, explicit stage precedence (lexical, syntax, include,
+  then semantic), and stable emission order for remaining ties. Preserve
+  prior finding identities and provenance.
+- Retain bounded traversal, resource/diagnostic budgets and isolation;
+  numerical boundaries will be established by later design and stress
+  tests. Prefer simple sequential processing over speculative parallelism.
+  Keep the Task 5 context walker package-private for now; any common
+  abstraction requires demonstrated duplication after both consumers'
+  contracts are understood.
+
+## 3. Approved restricted declaration grammar
+
+Recognize direct top-level forms by AST shape: an effective leading
+`AtomNode` with `TokenType.SYMBOL` and an exact supported keyword spelling.
+Do not search source text for strings that look like declarations. Effective
+children exclude ordinary immediate semicolon-suppressed expressions from
+arity and operand interpretation, without removing them from the original
+tree; descendants remain subject to the context review in §5.
+
+```ebnf
+declaration =
+    room-declaration
+  | object-declaration
+  | routine-declaration
+  | global-declaration
+  | constant-declaration
+  | directions-declaration
+  | property-default-declaration ;
+
+room-declaration =
+    "<" "ROOM" symbol { property } ">" ;
+object-declaration =
+    "<" "OBJECT" symbol { property } ">" ;
+routine-declaration =
+    "<" "ROUTINE" symbol parameter-list { expression } ">" ;
+global-declaration =
+    "<" "GLOBAL" symbol expression ">" ;
+constant-declaration =
+    "<" "CONSTANT" symbol expression ">" ;
+directions-declaration =
+    "<" "DIRECTIONS" symbol { symbol } ">" ;
+property-default-declaration =
+    "<" "PROPDEF" symbol expression ">" ;
+property =
+    "(" symbol { expression } ")" ;
+```
+
+Here `parameter-list` is structurally a `ListNode`, not a claim of
+parameter-semantic validity. `expression` means an existing `SyntaxNode`,
+not a supported evaluated value. A property is a list with an effective
+symbol head; role-specific operand requirements need a separate contract.
+Recognizing a declaration header does not certify its body or initializer.
+The seven categories describe source declarations, not runtime classes or
+a required Java inheritance hierarchy.
+
+## 4. Symbols, lookup domains and occurrence identity
+
+Require a symbol atom and retain exact lexical spelling and location.
+Do not trim, case-fold or normalize names or perform locale-dependent
+mapping. Escaped symbols and MDL oblist-qualified symbols are retained but
+require review before ordinary identifier resolution, rather than being
+silently unescaped or interpreted as unqualified aliases.
+
+| Static lookup domain | Source declaration category |
+| --- | --- |
+| Entity | ROOM, OBJECT |
+| Routine | ROUTINE |
+| Variable | GLOBAL |
+| Constant | CONSTANT |
+| Direction | Individual members of DIRECTIONS |
+| Property default | PROPDEF |
+
+These are approved analyzer lookup domains, not a reproduction of the
+historical compiler's complete namespace or redefinition semantics.
+Preserve every declaration occurrence, including duplicates in a domain;
+each direction member likewise retains its own provenance. Never
+overwrite earlier declarations or apply first-/last-write-wins. An
+eligible reference with more than one matching declaration is ambiguous.
+Do not assume symbols in different domains conflict, or that declaration
+identity is equivalent to printed names. Historical redefinition,
+indirect symbol creation and general namespace interpretation are deferred.
+
+## 5. Context-sensitive recognition
+
+Adopt the conservative Task 5 context contract; consult
+[Task 5c context rules](INCLUDE_RESOLUTION.md#9-task-5c--directive-recognition-and-lookup-implemented-and-developer-verified).
+Only direct top-level eligible candidates establish declarations.
+Traverse compound children and prefix/typed operands in source order
+without treating inert descendants as active. Ordinary suppression and
+direct top-level quotation (quote prefix or a precisely shaped two-
+effective-child QUOTE form) are inert. Potentially evaluated nested
+contexts are unsupported, including nested quotation where inertness
+cannot be established. Percent and double-percent reader evaluation
+requires review and overrides ordinary inertness within that subtree.
+Do not prune suppressed, quoted or malformed candidate subtrees.
+
+| Synthetic input / context | Disposition |
+| --- | --- |
+| `<ROOM OBSERVATORY>` | Eligible recognized declaration |
+| `<OBJECT TELESCOPE>` | Eligible recognized declaration |
+| `;<ROOM OBSERVATORY>` | Suppressed |
+| `'<ROOM OBSERVATORY>` | Directly quoted |
+| `<QUOTE <ROOM OBSERVATORY>>` | Directly quoted |
+| `<COND (T <ROOM OBSERVATORY>)>` | Unsupported nested declaration context |
+| `%<ROOM OBSERVATORY>` | Unsupported reader evaluation |
+| `"<ROOM OBSERVATORY>"` | String; not a declaration |
+| `(ROOM OBSERVATORY)` | List; not a declaration |
+| Unknown form head | Unclassified; no false completeness claim |
+
+Keep malformed recognized candidates, unsupported constructs and inert
+contexts distinguishable, including the exact locations. Candidate
+conservation and budget accounting will be reviewed with implementation
+contracts. Unclassified expressions do not automatically imply safety.
+
+## 6. Properties and expression roles
+
+Separate property structure (a list with a symbol head and ordered
+operands) from interpretation of that property's role. Unknown property
+names may have valid structure but unresolved interpretation. Preserve
+all occurrences and original operand order, including repeated properties;
+do not impose a universal cardinality rule. Role-specific arity and
+reference rules are established by the supported property contract in
+later increments, not guessed from token spelling.
+
+Synthetic, independently authored example:
+
+```text
+<OBJECT WEATHER-SENSOR
+    (DESC "A brass weather sensor")
+    (SIZE 4)
+    (CALIBRATION ,SENSOR-OFFSET)
+    (ACTION CHECK-WEATHER)>
+```
+
+The first operand is a string literal, the second an integer literal,
+the third a symbolic global-value expression, and the last a symbol
+which may be classified as a routine reference under an approved
+property-role contract. Do not infer a reference domain from an
+arbitrary property head or string. A literal is not automatically a
+runtime value; a symbolic condition is not a resolved condition.
+
+| AST expression | Static category |
+| --- | --- |
+| STRING atom | String literal |
+| INTEGER atom | Integer literal |
+| CHARACTER atom | Character literal |
+| SYMBOL atom | Symbolic identifier |
+| COMMA prefix | Global-value expression |
+| DOT prefix | Local-value expression |
+| QUOTE prefix / supported direct quotation | Quoted data |
+| Form | Potentially computed expression |
+| List | Structured expression |
+| TypedNode | Explicit type-designated expression |
+| PERCENT prefix (including double percent) | Reader evaluation requiring review |
+
+Preserve spelling, original tokens and spans. No arbitrary string-escape
+decoding, fixed machine-width numeric conversion, interpretation of type
+designators or routine execution. Other unsupported reader contexts remain
+traceable. Narrative-expression characterization of historical source is
+metadata-only; synthetic and independently authored source is the fixture
+basis for literal-shape tests.
+
+## 7. Reference analysis, diagnostics and resource design
+
+After collection, analyze an occurrence in its applicable approved lookup
+domain. The initial dispositions are:
+
+| Disposition | Meaning |
+| --- | --- |
+| Resolved | Exactly one eligible declaration in the supported profile |
+| Unresolved | No eligible declaration in that profile |
+| Ambiguous | Multiple eligible declarations |
+| Requires review | Computed, qualified or otherwise unsupported representation |
+
+Unresolved is not a proof that the original language lacks the symbol;
+unsupported declarations, intrinsics, macros and indirect creation may
+be relevant. Keep reference kinds and provenance separate from resolution
+status. Never execute a routine or resolve a predicate's runtime truth.
+
+For recognized declaration candidates, validation precedence is resource
+allowance, context, declaration arity, identifier token type, supported
+identifier representation, required structural components, property shape
+and operand requirements, then duplicate and reference analysis after
+collection. A fatal shape defect must not cause speculative cascading
+findings from unrecognizable operands. Continue independent siblings
+when safe.
+
+Candidate diagnostic identities for review in Task 6b (not final Java
+types or severity commitments):
+
+- `INVALID_DECLARATION`
+- `UNSUPPORTED_DECLARATION_CONTEXT`
+- `UNSUPPORTED_IDENTIFIER`
+- `INVALID_PROPERTY_DECLARATION`
+- `UNSUPPORTED_PROPERTY_FORM`
+- `DUPLICATE_DECLARATION`
+- `UNRESOLVED_REFERENCE`
+- `AMBIGUOUS_REFERENCE`
+- `UNSUPPORTED_REFERENCE`
+- `SEMANTIC_RESOURCE_LIMIT_EXCEEDED`
+
+Target expected complexity is O(n + d + r + k log k) for n syntax nodes,
+d declaration occurrences, r reference occurrences and k findings,
+assuming expected constant-time hash lookup. Diagnostic sorting contributes
+the logarithmic term. Avoid repeatedly copying large ambiguous candidate
+lists for each reference. Bound resource allowances and test adversarial
+duplicate-heavy, deeply nested and wide inputs; no performance guarantee
+or numerical ceiling is established by this design alone.
+
+## 8. Parent Task 6 acceptance criteria (developer approved)
+
+| ID | Criterion |
+| --- | --- |
+| AC-6-01 | Analysis consumes an accepted ResolvedSource. |
+| AC-6-02 | Source and importer identities are preserved. |
+| AC-6-03 | No filesystem, network or Git access occurs. |
+| AC-6-04 | Existing syntax documents are not modified or reparsed. |
+| AC-6-05 | Declaration recognition follows a documented language contract. |
+| AC-6-06 | Every recognized declaration occurrence has source provenance. |
+| AC-6-07 | Duplicate declaration occurrences are retained. |
+| AC-6-08 | Suppressed declarations are not treated as active. |
+| AC-6-09 | Quoted and potentially reader-evaluated contexts are distinguished. |
+| AC-6-10 | Source-local property order is preserved. |
+| AC-6-11 | Unknown and unsupported constructs remain traceable. |
+| AC-6-12 | Malformed supported constructs produce location-bearing diagnostics. |
+| AC-6-13 | Forward references are analyzed after declaration collection. |
+| AC-6-14 | Cross-document references are supported within the approved profile. |
+| AC-6-15 | Ambiguous references cannot silently resolve. |
+| AC-6-16 | Missing references receive explicit dispositions. |
+| AC-6-17 | Symbolic conditions are not evaluated. |
+| AC-6-18 | Routine references do not trigger routine execution. |
+| AC-6-19 | DFS discovery order is not misrepresented as evaluation order. |
+| AC-6-20 | Published models and collections are immutable. |
+| AC-6-21 | Diagnostic ordering is deterministic. |
+| AC-6-22 | Prior-stage diagnostic identities are preserved. |
+| AC-6-23 | Resource exhaustion terminates safely. |
+| AC-6-24 | Incomplete analysis cannot be presented as authoritative. |
+| AC-6-25 | Independent and concurrent invocations are isolated. |
+| AC-6-26 | Synthetic integration, conservation and metamorphic tests pass. |
+| AC-6-27 | Existing Java 25 Maven regression remains successful. |
+| AC-6-28 | No simulation-engine dependency is introduced. |
+
+These parent criteria are approved, not yet implementation-verified.
+
+## 9. Task 6a acceptance criteria and disposition
+
+| ID | Criterion / approved contract evidence |
+| --- | --- |
+| AC-6a-01 | Declaration categories are grounded in documented language evidence (§1). |
+| AC-6a-02 | Historical evidence and importer-specific restrictions are distinguished (§1, §3–4). |
+| AC-6a-03 | Supported declaration grammar is explicitly defined (§3). |
+| AC-6a-04 | Declaration recognition consumes AST nodes rather than searching text (§3). |
+| AC-6a-05 | Required operands and structural boundaries are documented (§3). |
+| AC-6a-06 | Exact symbol matching and identifier preservation are defined (§4). |
+| AC-6a-07 | Unsupported escape and namespace representations remain traceable (§4). |
+| AC-6a-08 | Category-aware symbol lookup domains are established (§4). |
+| AC-6a-09 | Duplicate declarations cannot silently overwrite one another (§4). |
+| AC-6a-10 | Declaration context and suppression handling are explicit (§5). |
+| AC-6a-11 | Reader evaluation takes precedence over ordinary inert contexts (§5). |
+| AC-6a-12 | Property structure is distinguished from property interpretation (§6). |
+| AC-6a-13 | Property occurrence ordering and repetition are preserved (§6). |
+| AC-6a-14 | Literal, symbolic and potentially computed expression categories are distinguished (§6). |
+| AC-6a-15 | Routine bodies and computed expressions are not executed (§2, §3, §6–7). |
+| AC-6a-16 | Reference-resolution dispositions are defined (§7). |
+| AC-6a-17 | Diagnostic precedence and recovery boundaries are defined (§7). |
+| AC-6a-18 | Unrecognized constructs do not falsely certify semantic completeness (§2, §5–7). |
+| AC-6a-19 | Analysis scope and content-provenance boundaries are documented (§1–2, §6). |
+| AC-6a-20 | No new production dependencies or runtime coupling are required (§2). |
+
+All 20 Task 6a design criteria and the 28 parent architecture criteria
+were reviewed and approved by the developer. Task 6a is accepted;
+parent Task 6 remains open. This acceptance establishes the design
+contract, not executable conformance. No code, test, dependency, POM,
+historical source/content acquisition or new build execution is claimed.
+
+## 10. Next increments and test strategy
+
+- **6b:** Immutable semantic model, provenance, result contracts and
+  diagnostics.
+- **6c:** Declaration recognition, context handling and deterministic
+  symbol indexing.
+- **6d:** Property and expression classification in the approved static
+  profile, preserving unknown/unsupported dispositions.
+- **6e:** Symbolic reference analysis against collected declarations;
+  forward, cross-document, missing and ambiguous references, resource
+  limits and stress tests.
+- **6f:** Synthetic integration, independent reconciliation and final
+  acceptance; historical characterization, if performed, is metadata-only.
+
+Cover model invariants, positive and malformed declaration/operand
+shapes, contextual suppression/quotation/reader evaluation, duplicates,
+namespace/case boundaries, forward and cross-document references,
+candidate conservation, independent oracles, deterministic repeated
+runs, resource exhaustion and isolation/concurrent facade reuse.
+Metamorphic tests include whitespace/comment changes and declaration
+reordering in synthetic fixtures where order has no semantic significance
+(the resolution disposition should be stable while provenance changes).
+Do not use generated results as their own sole oracle. Precise test
+counts and implementation acceptance criteria will be assigned during
+each increment review.
+
+No general interpretation or macro expansion, runtime movement/behavior,
+historical game-content reconstruction, canonical JSON, format-independent
+world model or source-provider integration is introduced by this task.

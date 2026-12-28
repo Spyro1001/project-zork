@@ -474,6 +474,19 @@ criteria accepted; both Task 5e and Task 5 closed. See [Task 5e acceptance evide
 
 See [final Task 5 acceptance](INCLUDE_RESOLUTION.md#12-task-5e-and-parent-task-5--final-acceptance-2026-12-26).
 
-Next activity: read-only design review of the next F-012 increment.
+S-012 Task 6 preliminary architecture and 28 parent acceptance criteria
+are developer-approved. Task 6a restricted static declaration language
+contract and all 20 design criteria are accepted. The approved two-pass
+analysis consumes the accepted ResolvedSource, distinguishes declaration
+occurrences from symbols, uses category-aware lookup domains and
+preserves context, property/expression roles, reference dispositions,
+provenance and deterministic diagnostics without evaluation. Historical
+compiler evidence and limitations are recorded in
+[Semantic analysis](SEMANTIC_ANALYSIS.md). Task 6a is documentation-only;
+no new code, tests, POM change, historical characterization or build is
+claimed. Parent Task 6 remains open.
+
+Next activity: Task 6b read-only design review of the immutable semantic
+model, provenance, result contracts and diagnostics.
 S-012 and F-012 remain open.
 M1 remains open until the playable slice passes its implementation checks.
