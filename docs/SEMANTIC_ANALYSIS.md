@@ -4,8 +4,8 @@
 
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
-increment; Task 6b is implemented and assistant-validated, awaiting the
-developer Maven regression. Tasks 6c–6f remain pending. No executable semantic analyzer,
+increment; Task 6b is implemented and developer-verified. Tasks 6c–6f
+remain pending. No executable semantic analyzer,
 historical characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -371,7 +371,7 @@ historical game-content reconstruction, canonical JSON, format-independent
 world model or source-provider integration is introduced by this task.
 
 
-## 11. Task 6b — Immutable semantic model (implemented; developer verification pending)
+## 11. Task 6b — Immutable semantic model (implemented and developer verified)
 
 The developer approved the sixteen model design recommendations and all
 36 Task 6b acceptance criteria. Implementation is based on the approved
@@ -498,7 +498,7 @@ revisited during those reviews if new requirements demonstrate a need.
 | AC-6b-33 | Empty model over an accepted resolved source. |
 | AC-6b-34 | No reacquisition, parsing, evaluation, engine or framework dependency; deletion-after-acquisition test. |
 | AC-6b-35 | Positive, negative and mixed model tests, including duplicate-heavy group sharing. |
-| AC-6b-36 | **Pending developer verification:** ordinary Java 25 Maven/JUnit regression, no unexpected skips. |
+| AC-6b-36 | **Developer verified:** ordinary Maven clean verify at `ca3b1f82`: 4,515 tests run, 0 failures, 0 errors, 20 established capability-based skips; BUILD SUCCESS. |
 
 ### Verification and checkpoint
 
@@ -526,7 +526,9 @@ parent resolution and an ordinary clean-verify attempt failed before
 compilation because the uncached parent could not be resolved from Maven
 Central (DNS unavailable). No actual Maven/JUnit regression or historical
 semantic characterization is claimed by the assistant. Developer
-verification of ordinary `mvn clean verify` is required before closing
-Task 6b; expected total is 4,515 tests with the same 20 established
-Windows capability-based skips and no failures/errors. Task 6c remains
-pending.
+subsequently confirmed ordinary Maven clean verify at implementation
+commit `ca3b1f82f721b62ebce02f4f8c2a188852c3d368`: **BUILD SUCCESS; 4,515 tests run,
+4,495 passed, 0 failures, 0 errors, 20 established Windows capability-based
+skips.** The result matches the expected regression count and skip
+baseline. All 36 Task 6b acceptance criteria are accepted; Task 6b is
+closed. Task 6c is ready for design review.
