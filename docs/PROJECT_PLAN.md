@@ -515,5 +515,19 @@ all 13 parent review criteria are accepted. Task 6 is closed for the
 restricted release 119 scope; the mandatory deferred inventory gates
 remain open. See [final acceptance](SEMANTIC_ANALYSIS.md#195-final-developer-verification-and-closure).
 
-Next activity: design review for S-012 Task 7. S-012 and F-012 remain open.
+S-012 Task 7 parent design and the eleven Task 7a recommendations and
+30 acceptance criteria are developer-approved. The documentation-only
+[language coverage contract](LANGUAGE_COVERAGE.md) defines the initial
+restricted static profile (1.0.0), five context-sensitive dispositions,
+nine coverage obligation categories, independent execution and coverage
+statuses, positive evidence/exhaustive accounting, deterministic
+aggregation and provenance. No evaluation, new production/test code,
+dependencies or historical baseline changes; no new build claimed.
+Task 6 acceptance and the mandatory deferred inventory gates remain
+unchanged. Task 7a documentation is implemented pending final developer
+review; 7b–7e remain pending.
+
+Next activity: developer review of Task 7a documentation, then design
+review for Task 7b (immutable completeness model). Task 7, S-012 and F-012
+remain open.
 M1 remains open until its implementation checks pass.
