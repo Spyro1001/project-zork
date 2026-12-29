@@ -508,7 +508,12 @@ and reviewed baselines). No trilogy-wide certification is claimed. See
 [Task 6 parent review](SEMANTIC_ANALYSIS.md#19-task-6--parent-acceptance-review-2026-12-28)
 and [S-012 requirements](requirements/F-012.md#s-012--build-a-deterministic-zil-source-parser).
 
-Next activity: final developer ordinary Maven clean verification and
-explicit Task 6 parent closure confirmation (AC-6-PA-13), then design review
-for the following S-012 increment. S-012 and F-012 remain open.
+The developer reported the requested final ordinary Maven build following
+review commit `b8911727`: 5,205 reported, 5,185 passed, zero failures/errors,
+20 established skips, BUILD SUCCESS. All 28 original parent criteria and
+all 13 parent review criteria are accepted. Task 6 is closed for the
+restricted release 119 scope; the mandatory deferred inventory gates
+remain open. See [final acceptance](SEMANTIC_ANALYSIS.md#195-final-developer-verification-and-closure).
+
+Next activity: design review for S-012 Task 7. S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

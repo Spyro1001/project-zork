@@ -12,8 +12,8 @@ amendment, ordinary Maven regression and historical recharacterization are
 verified. Reference diagnostic reconciliation (§17) and reviewed release 119
 historical baseline acceptance (§18) are complete. Developer-approved
 parent scope reconciliation and the evidence audit are recorded in §19:
-Task 6f is accepted for the restricted release 119 scope; parent closure
-awaits final developer verification/confirmation. Two mandatory deferred
+Task 6f is accepted for the restricted release 119 scope; parent Task 6
+is developer-verified and closed (§19.5). Two mandatory deferred
 historical-inventory gates remain open. No compiler equivalence or
 game-content reconstruction is claimed.
 
@@ -1948,7 +1948,7 @@ No gate establishes compilation, runtime fidelity or a reconstructed game.
 | AC-6-PA-01 | Satisfied: all 28 original criteria individually reconciled in §19.2. |
 | AC-6-PA-02 | Satisfied: Tasks 6a–6e accepted; 6f and associated reconciliation/baseline increments accepted in the explicitly amended release 119 scope. |
 | AC-6-PA-03 | Satisfied: approved restricted contract, sequential facade, pass invariants and §16 approved amendment; §19.2. |
-| AC-6-PA-04 | Satisfied by existing developer actual Maven verification of the unchanged implementation (5,205 reported, zero failures/errors); final confirmation on the documentation-only review commit remains requested. |
+| AC-6-PA-04 | Satisfied by the existing developer Maven verification of the unchanged implementation and the final developer-reported successful ordinary build: 5,205 reported, zero failures/errors, 20 established skips (§19.5). |
 | AC-6-PA-05 | Satisfied: documented established capability-based skip policy and unchanged 20-skip baseline (§19.1). |
 | AC-6-PA-06 | Satisfied: developer strict verification at exact reviewed digest (§18.4); repository byte hash independently rechecked (§19.1). |
 | AC-6-PA-07 | Satisfied: §16–18 all historical diagnostic records reconciled for the reviewed release 119 inventory. |
@@ -1957,21 +1957,41 @@ No gate establishes compilation, runtime fidelity or a reconstructed game.
 | AC-6-PA-10 | Satisfied: restricted release 119 certification only; no unsupported trilogy-wide claim. |
 | AC-6-PA-11 | Satisfied: approved static/non-evaluating boundary and traceability in §19.2; no engine/world construction. |
 | AC-6-PA-12 | Satisfied: this review, F-012 checklist and project-plan checkpoint reconcile the current implementation, verified evidence and open obligations. |
-| AC-6-PA-13 | Pending: explicit developer final parent closure confirmation after reviewing this record and the final ordinary Maven verification. |
+| AC-6-PA-13 | Satisfied: developer approved the review recommendation and reported the requested final successful ordinary build (§19.5); Task 6 parent acceptance is closed. |
 
 **Disposition:** All 28 original parent criteria have satisfactory
 traceability evidence. All 20 Task 6f criteria are satisfied within
 the explicitly amended scope; the two remaining inventory obligations
 remain open and mandatory, not counted as executed. Task 6a–6f are closed
-within their accepted individual scope. The parent review is complete;
-parent Task 6 remains open only for final developer confirmation of
-this documentation-only increment (AC-6-PA-13). S-012 and F-012 remain open.
+within their accepted individual scope. All 13 parent closure-review
+criteria are satisfied, including the final developer verification.
+Parent Task 6 is accepted and closed for the restricted release 119
+scope. S-012 and F-012 remain open.
 
 This review changes documentation only. No new production/test code,
 dependency, baseline, manifest, source content or tooling behavior.
 The review workspace has Java 21 runtime, no Java 25 compiler or Maven
 and no checked-out repository; no fresh Maven execution or historical
-corpus run is claimed. The final developer ordinary `clean verify`
-should retain the 5,205 / 0 / 0 / 20 result. The strict release 119
+corpus run is claimed by the assistant. The strict release 119
 verification remains available as in §18.2; the verified gate and
 reviewed canonical baseline are unchanged.
+
+### 19.5 Final developer verification and closure
+
+Following the documentation-only review commit
+`b8911727382519f47b0ca11eb4460e8794278697`, the developer reported the
+requested successful ordinary Maven build (5,205 reported, 5,185 passed,
+0 failures, 0 errors, 20 established skips, BUILD SUCCESS). This matches
+the expected regression and established capability-based skip count
+exactly. The published review commit is the requested verification
+target; the developer supplied the summary rather than a local Git
+revision transcript or full Surefire report. No new assistant Maven run
+or historical profile execution is claimed.
+
+The final developer confirmation satisfies AC-6-PA-04 and AC-6-PA-13.
+All 28 original parent criteria and all 13 parent review criteria are
+accepted. All 20 integration criteria are satisfied under the amended
+release 119 scope. **Task 6 is closed.** AC-6f-14-II and AC-6f-14-III
+remain open and mandatory as documented in §19.3. The next S-012
+increment is ready for design review. This closure changes only the
+acceptance documentation.
