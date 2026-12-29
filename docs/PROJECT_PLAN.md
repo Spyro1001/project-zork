@@ -486,7 +486,29 @@ compiler evidence and limitations are recorded in
 no new code, tests, POM change, historical characterization or build is
 claimed. Parent Task 6 remains open.
 
-Next activity: Task 6b read-only design review of the immutable semantic
-model, provenance, result contracts and diagnostics.
-S-012 and F-012 remain open.
-M1 remains open until the playable slice passes its implementation checks.
+Task 6b–6e are implemented, developer-verified and closed. The three
+sequential static passes (declaration, property and reference) are unified
+behind a stateless analyzer with immutable results, deterministic
+diagnostics and aggregate resource limits. The developer verified ordinary
+Java 25 Maven regression for the reviewed-baseline implementation
+(`ccd1513e`): 5,205 reported, 5,185 passed, zero failures/errors and 20
+established filesystem-capability skips. The explicit release 119 semantic
+baseline verification passed separately (1 test, zero failures/errors/skips,
+COMPLETE and exact reviewed SHA-256). See [reviewed baseline acceptance](SEMANTIC_ANALYSIS.md#18-task-6f--reviewed-baseline-acceptance-2026-12-28).
+
+On December 28, 2026 the developer approved explicit deferral of the
+Zork II and III historical-inventory verification obligations (Option B).
+Task 6f is closed for the restricted release 119 scope. The parent review
+mapped all 28 original architecture criteria and verified that the executable
+and test trees match the developer-verified revision; only documentation
+changed. The original AC-6f-14 three-inventory requirement is preserved in
+the decision record with two mandatory open gates (AC-6f-14-II and
+AC-6f-14-III; inventory-specific metadata characterization, reconciliation
+and reviewed baselines). No trilogy-wide certification is claimed. See
+[Task 6 parent review](SEMANTIC_ANALYSIS.md#19-task-6--parent-acceptance-review-2026-12-28)
+and [S-012 requirements](requirements/F-012.md#s-012--build-a-deterministic-zil-source-parser).
+
+Next activity: final developer ordinary Maven clean verification and
+explicit Task 6 parent closure confirmation (AC-6-PA-13), then design review
+for the following S-012 increment. S-012 and F-012 remain open.
+M1 remains open until its implementation checks pass.

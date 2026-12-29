@@ -9,9 +9,13 @@ Tasks 6d and 6e are implemented, developer-verified and closed. Task 6f's
 public restricted semantic analyzer and metadata-only characterization
 harness are implemented and developer-verified. Task 6f.1's ACTION operand
 amendment, ordinary Maven regression and historical recharacterization are
-verified. Reference diagnostic reconciliation is complete (§17); reviewed
-historical baseline acceptance and parent Task 6 final acceptance remain
-pending. No compiler equivalence or game-content reconstruction is claimed.
+verified. Reference diagnostic reconciliation (§17) and reviewed release 119
+historical baseline acceptance (§18) are complete. Developer-approved
+parent scope reconciliation and the evidence audit are recorded in §19:
+Task 6f is accepted for the restricted release 119 scope; parent closure
+awaits final developer verification/confirmation. Two mandatory deferred
+historical-inventory gates remain open. No compiler equivalence or
+game-content reconstruction is claimed.
 
 ## 1. Historical evidence and scope
 
@@ -1388,13 +1392,13 @@ the approved restricted language profile before closure.
 | AC-6f-11 | Ambiguous, unresolved, and review-required outcomes preserved and characterized. |
 | AC-6f-12 | Repeated, relocated and concurrent analyses compared; fresh budget after failure. |
 | AC-6f-13 | Seed-42 synthetic conservation, suppression, case/domain, whitespace/CRLF, independent additions, and candidate addition/removal regressions. |
-| AC-6f-14 | **Pending:** historical executions for all three approved/pinned inventories. Harness implemented; first reviewed manifest available, other independently reviewed manifests and local source roots required. |
-| AC-6f-15 | **Pending:** review/reconcile observed historical metadata; no historical findings fabricated. |
-| AC-6f-16 | Baseline comparison mechanism and synthetic metadata/fingerprint regression verified; **historical baselines pending review.** |
+| AC-6f-14 | **Original criterion:** historical executions for all three approved/pinned inventories. **Developer-approved scope amendment (§19):** satisfied for the complete pinned release 119 inventory; release 63 and release 25 obligations transferred to mandatory gates AC-6f-14-II and AC-6f-14-III, not satisfied or waived. |
+| AC-6f-15 | Satisfied within the amended release 119 scope: historical metadata and all diagnostics reconciled in §16–18. Remaining inventory-specific reconciliation belongs to the deferred gates. |
+| AC-6f-16 | Satisfied within the amended release 119 scope: strict reviewed baseline comparison verified (§18); independently reviewed baselines for the other two inventories remain required by the deferred gates. |
 | AC-6f-17 | No runtime evaluation, world-model construction, game-specific extraction or new production dependencies. |
 | AC-6f-18 | Developer verified ordinary Maven regression: 5,177 reported, 5,157 passed, 20 established skips, zero failures/errors. |
 | AC-6f-19 | **Developer verified:** successful ordinary Maven build at the Task 6f implementation revision; 5,177 reported, 0 failures/errors, 20 established skips. |
-| AC-6f-20 | **Pending final acceptance:** synthetic integration and developer Maven regression verified; historical metadata acceptance remains open. |
+| AC-6f-20 | Satisfied for the developer-approved restricted release 119 scope: synthetic integration, developer Maven regression and reviewed historical metadata baseline verified (§18–19). No other historical inventory certified. |
 
 ### 15.5 Verification evidence
 
@@ -1424,10 +1428,12 @@ ordinary Maven build at Task 6f implementation revision
 0 errors, 20 established skips (5,157 passed)**. This exactly matches the
 expected regression and skip baseline. AC-6f-18 and AC-6f-19 are satisfied.
 This documentation-only update does not change the verified implementation
-or claim a new assistant Maven run or historical profile execution. Parent
-Task 6 and Task 6f remain open pending historical metadata characterization,
+or claim a new assistant Maven run or historical profile execution. At this initial implementation checkpoint, parent Task 6 and Task 6f
+remained open pending historical metadata characterization,
 reconciliation and reviewed baselines (AC-6f-14 through AC-6f-16 and
-AC-6f-20). No historical or compiler-equivalence claim is made.
+AC-6f-20). The subsequent release 119 evidence and approved scope
+disposition in §16–19 supersede that pending status. No compiler-equivalence
+claim is made.
 
 
 ## 16. Task 6f.1 — Historical semantic contract reconciliation
@@ -1787,8 +1793,185 @@ performed for this documentation-only closeout.
 
 **Disposition:** All 27 AC-6f-BA criteria are satisfied for the
 reviewed release 119 / serial 880429 inventory. The reviewed baseline
-acceptance increment is verified and closed. Parent Task 6 acceptance
-remains pending: the original AC-6f-14 identifies two additional
-historical corpora requiring independently reviewed manifests and
-metadata baselines. No acceptance of those inventories is implied;
-resolve that scope explicitly at parent review before closing Task 6.
+acceptance increment is verified and closed. At this checkpoint parent Task 6 acceptance remained pending because
+original AC-6f-14 identified two additional historical inventories.
+The developer-approved disposition and mandatory deferred gates are
+recorded in §19; no acceptance of those inventories is implied.
+
+## 19. Task 6 — Parent acceptance review (2026-12-28)
+
+### 19.1 Review scope, decision and provenance
+
+The developer approved Option B (explicitly defer certification of the
+other two historical inventories) and the proposed AC-6-PA-01–13 review
+criteria on 2026-12-28. The 28 original parent architecture criteria in
+§8 are unchanged. The original integration criterion AC-6f-14 required
+historical executions for all three pinned inventories. Its amendment
+limits this increment to the complete, independently manifest-verified
+release 119 / serial 880429 inventory; it does not assert that the original
+three-inventory criterion was met. AC-6f-15, AC-6f-16 and AC-6f-20 apply
+to the same amended scope. The remaining obligations are transferred,
+not removed or satisfied.
+
+The approved Task 6 contract is restricted, non-evaluating static
+analysis. The original two-pass design in §2 was refined in the approved
+6b–6f increments into three sequential passes (declarations, properties
+and references). Classification separates source evidence from semantic
+binding. The S-012 checklist's earlier extraction wording is clarified
+to match this accepted boundary: retain original syntax and classify
+declarations, properties, expressions and reference sites; do not
+export game content, construct a game world or evaluate it. The original
+parent architecture, contracts, implementation, tests, manifest and
+reviewed baseline otherwise remain unchanged.
+
+Reviewed the exact published feature-branch head
+`cff46ad5e60a88ff78bdab58859ed929975ba51d` against the developer-verified
+baseline implementation
+`ccd1513e82e3e1798353edf1021c2cd2c13e884d`. GitHub comparison and both
+complete recursive Git trees show 398 file blobs at each revision, no
+additions or removals and only two differing blobs:
+`docs/SEMANTIC_ANALYSIS.md` and `docs/requirements/F-012.md`.
+All executable, test, POM, manifest and baseline blobs match exactly.
+The reviewed baseline was independently decoded from its repository
+blob and rehashed without reserialization: 62,908 bytes, no CR bytes,
+SHA-256 `601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`,
+equal to §18's reviewed digest.
+
+The developer's recorded ordinary Java 25 Maven evidence for the
+verified implementation is 5,205 tests reported, 5,185 passed,
+0 failures, 0 errors and 20 established filesystem-capability skips.
+The skip policy predates Task 6: explicit test assumptions for unavailable
+symlinks, case-sensitive storage, POSIX permission enforcement, FIFO
+creation or a relative root on another volume ([Task 2c verification
+contract](SOURCE_VERIFICATION.md)).
+The unchanged skip count is consistent with that established baseline;
+this review does not independently identify individual skipped invocations
+from a fresh Surefire report. The separate developer-reported
+`SemanticCorpusIT` strict verification passed (1 test, no failures,
+errors or skips), status COMPLETE and exact reviewed digest (§18.4).
+All 245 warnings are accounted for; zero error severity. This is existing
+developer execution evidence, not a new assistant Maven run.
+
+### 19.2 Traceability of all original parent acceptance criteria
+
+The following individually maps the original §8 criteria to the accepted
+implementation/test evidence and developer-verified regression. Test
+class/method names were cross-checked on the reviewed branch for the
+facade, pass/model, budget, determinism and baseline tests. The source
+artifact and package boundaries are those approved in §2 and §11–15.
+This review identifies no unsatisfied original parent architecture
+criterion within the restricted contract; it is not a new execution or
+a claim of compiler-equivalent or trilogy-wide semantics.
+
+| Criterion | Evidence / disposition |
+| --- | --- |
+| AC-6-01 | Satisfied — §11, §12 and §15; `StaticSemanticAnalyzer.analyze(ResolvedSource, SemanticAnalysisLimits)` consumes accepted source directly; empty and full-pipeline tests. |
+| AC-6-02 | Satisfied — AC-6b-07–12, AC-6c-06, AC-6d-05, AC-6e-15; `SemanticModelTest.emptyModelRetainsAcceptedSourceAndIdentities` and full-pipeline identity tests. |
+| AC-6-03 | Satisfied — AC-6b-34, AC-6c-01, AC-6d-03, AC-6e-19; facade delegates only to in-memory passes; deletion-after-resolution and classification tests establish no reacquisition. The separate opt-in test harness is outside the analyzer boundary. |
+| AC-6-04 | Satisfied — AC-6c-06, AC-6d-03/05/06, AC-6e-19; `PropertyPassTest.multiDocumentEnrichmentConservesInputIdentityAndPriorFindings`, `noReacquisitionOrReparseAfterDeclarationCollection`. |
+| AC-6-05 | Satisfied — §3–5 approved grammar and AC-6c-03–05; `DeclarationPassTest.realPassRecognizesEveryCategory`; §16 approved narrow operand amendment and its regression. |
+| AC-6-06 | Satisfied — AC-6b-07–10 and AC-6c-06/13/18; declaration and member identities anchored to original paths, positions and spans. |
+| AC-6-07 | Satisfied — AC-6b-09/22, AC-6c-20–21; `DeclarationDeterminismTest.repeatIncludeDoesNotCreateAdditionalSymbolOccurrences`; duplicate candidate retention and §18 reviewed aggregate findings. |
+| AC-6-08 | Satisfied — AC-6c-05/07–08/11; `DeclarationContextTest.contextAndConservation` and `SemanticModelTest.inactiveAndMalformedCandidatesCannotEnterActiveIndex`. |
+| AC-6-09 | Satisfied — AC-6a-10–11, AC-6c-07–10, AC-6d-21–23; context fixtures, reader precedence and inert candidate retention. |
+| AC-6-10 | Satisfied — AC-6b-16–17, AC-6d-15–16/18; `PropertyPassTest.multiDocumentEnrichmentConservesInputIdentityAndPriorFindings` and property conservation tests. |
+| AC-6-11 | Satisfied — AC-6a-17–18, AC-6d-10/14/25–26, AC-6e-13; explicit unknown/unsupported classifications and review findings, not silent omissions; §18 metadata reconciliation. |
+| AC-6-12 | Satisfied — AC-6c-12, AC-6d-09/26–28; `PropertyPassTest.invalidPropertyAndUnsupportedPropertyKeepIndependentSiblingFindings` and fatal declaration/property integration tests. |
+| AC-6-13 | Satisfied — AC-6e-04/06, AC-6f-02/10; fixed declaration → property → reference facade order and `ReferenceResolutionTest.forwardBackwardSelfAndCyclicReferencesDoNotTraverseTargets`. |
+| AC-6-14 | Satisfied — AC-6e-07–08, AC-6f-10; `ReferenceResolutionTest.crossDocumentOrderIncludesRepeatedAndSharedEdgesOnlyOnce`. This is the parent cross-document criterion, not integration AC-6f-14 (historical inventory scope). |
+| AC-6-15 | Satisfied — AC-6b-27, AC-6e-12, AC-6f-11; complete indexed candidate groups, no winner; `StaticSemanticAnalyzerTest.largeAmbiguousGroupIsSharedThroughPublishedModel`; §17–18 reviewed ambiguity dispositions. |
+| AC-6-16 | Satisfied — AC-6b-25/28, AC-6e-11/13, AC-6f-11; explicit unresolved/review-required outcomes; `SemanticModelTest.completedModelSupportsAllOutcomesIncludingForwardReference`. |
+| AC-6-17 | Satisfied — §2, §6–7, AC-6d-24/37 and AC-6e-21; computed/conditional forms remain unevaluated, directional patterns classify rather than navigate. |
+| AC-6-18 | Satisfied — AC-6a-15, AC-6e-09/21, AC-6f-17; reference-role and self/cyclic reference tests preserve symbolic evidence without target execution. |
+| AC-6-19 | Satisfied — §2, AC-6c-02, AC-6e-07–09; `DeclarationPassTest.sourceGraphOrderIdentityAndConservation`; DFS discovery and lexical order retained without evaluation-order claims. |
+| AC-6-20 | Satisfied — AC-6b-03–06/31–32, AC-6d-33, AC-6e-17, AC-6f-09; `SemanticModelTest.aggregateDefensivelyCopiesEveryCollectionAndHasValueEquality`. |
+| AC-6-21 | Satisfied — AC-6c-24/30, AC-6d-29, AC-6e-18, AC-6f-07; `StaticSemanticAnalyzerTest.sameSpanWarningsRetainAllThreeStagesAndStableOrder`, deterministic reports and baseline checks (§18). |
+| AC-6-22 | Satisfied — AC-6c-24, AC-6d-29, AC-6e-19, AC-6f-07; pass-level same-span prior-finding identity tests and `StaticSemanticAnalyzerTest.acceptedSourcePriorFindingsAreNotFabricatedOrDuplicated`. |
+| AC-6-23 | Satisfied — AC-6c-26–28, AC-6d-30–32/36, AC-6e-23, AC-6f-05–06; `StaticSemanticBudgetTest` aggregate traversal, diagnostic limits and exact boundary/default ceiling checks. |
+| AC-6-24 | Satisfied — AC-6b-32, AC-6c-25, AC-6d-32, AC-6f-08; facade failure branch never publishes a model; `SemanticModelTest.errorFindingsPreventAuthoritativeModelPublication`. |
+| AC-6-25 | Satisfied — AC-6c-29, AC-6d-34, AC-6e-20, AC-6f-04/12; `StaticSemanticAnalyzerTest.concurrentRepeatedSuccessAndFailureDoNotShareState` and independent fresh-budget tests. |
+| AC-6-26 | Satisfied — AC-6c-30, AC-6d-35, AC-6e-25, AC-6f-03/09/13; seed-42 synthetic, conservation, metamorphic and full-pipeline tests; developer ordinary regression §18.4. |
+| AC-6-27 | Satisfied — AC-6f-18/19 and AC-6f-BA-22/24; actual developer ordinary Maven 5,205 reported, 0 failures/errors, 20 established skips; verified executable tree unchanged. |
+| AC-6-28 | Satisfied — §2, AC-6b-34, AC-6d-38, AC-6e-22 and AC-6f-17; tooling package and facade remain separate from engine/runtime with no added production dependencies; POM and production blobs unchanged since developer verification. |
+
+### 19.3 Mandatory deferred historical-inventory certification gates
+
+The pins below are unchanged from [PROVENANCE.md](../PROVENANCE.md).
+These gates are separate obligations under S-012; neither blocks this
+restricted release 119 parent acceptance once final closure is confirmed,
+but each blocks any claim of certified analysis for that inventory.
+No source acquisition or characterization of either deferred inventory
+is performed here.
+
+| Gate | Pinned inventory | Status |
+| --- | --- | --- |
+| AC-6f-14-II | Zork II release 63 / serial 860811 / `3da9661098809788a99cef00f00c865c6c204f96` | OPEN — not certified |
+| AC-6f-14-III | Zork III release 25 / serial 860811 / `3ec9ed412b5f3cafe65d83c727d07db1fe4a86a8` | OPEN — not certified |
+
+Each gate must independently satisfy the following, including the
+transferred inventory-specific portions of AC-6f-15, AC-6f-16 and
+AC-6f-20:
+
+1. Review a separately pinned manifest for the intended inventory
+   (source identity, encoding, entry point, local-byte integrity and
+   provenance). Ordinary tests remain synthetic/metadata-only and
+   independent of external checkouts.
+2. Validate lexical/structural and include-resolution compatibility
+   with the supported contract, source integrity, occurrence conservation
+   and deterministic diagnostic/discovery order. Investigate unsupported
+   forms against independent language evidence; do not silently discard them.
+3. Characterize static semantic **metadata only** on the verified inventory,
+   without execution, source-text export or game-content reconstruction;
+   reconcile all diagnostics and explicitly document unresolved restrictions.
+   If a justified language-contract change is required, approve it and add
+   independently authored synthetic regression tests before recharacterizing.
+4. Demonstrate repeatable metadata and occurrence-fingerprint results
+   with no unaccounted-for discrepancies. Independently review a canonical
+   per-inventory baseline and its identity/digest. Explicitly approve any
+   inventory-specific verifier design changes: the current strict verify
+   mode intentionally authenticates the release 119 manifest and baseline
+   only, and characterization is never acceptance.
+5. Execute ordinary Java 25 Maven regression and strict opted-in
+   verification for the new reviewed inventory, with explicit developer
+   approval; preserve (and reverify if tooling changes) the existing
+   release 119 regression gate. Record result, verified implementation
+   revision and limitations before marking the corresponding gate closed.
+
+No trilogy-wide historical compatibility statement is permitted unless
+all three independently reviewed restricted-profile gates are satisfied.
+No gate establishes compilation, runtime fidelity or a reconstructed game.
+
+### 19.4 Parent closure-review criteria
+
+| ID | Disposition |
+| --- | --- |
+| AC-6-PA-01 | Satisfied: all 28 original criteria individually reconciled in §19.2. |
+| AC-6-PA-02 | Satisfied: Tasks 6a–6e accepted; 6f and associated reconciliation/baseline increments accepted in the explicitly amended release 119 scope. |
+| AC-6-PA-03 | Satisfied: approved restricted contract, sequential facade, pass invariants and §16 approved amendment; §19.2. |
+| AC-6-PA-04 | Satisfied by existing developer actual Maven verification of the unchanged implementation (5,205 reported, zero failures/errors); final confirmation on the documentation-only review commit remains requested. |
+| AC-6-PA-05 | Satisfied: documented established capability-based skip policy and unchanged 20-skip baseline (§19.1). |
+| AC-6-PA-06 | Satisfied: developer strict verification at exact reviewed digest (§18.4); repository byte hash independently rechecked (§19.1). |
+| AC-6-PA-07 | Satisfied: §16–18 all historical diagnostic records reconciled for the reviewed release 119 inventory. |
+| AC-6-PA-08 | Satisfied: developer explicitly approved Option B on 2026-12-28; original scope and amendment retained in §15.4 and §19.1. |
+| AC-6-PA-09 | Satisfied: mandatory open gates AC-6f-14-II and AC-6f-14-III recorded in §19.3 and F-012 requirements. |
+| AC-6-PA-10 | Satisfied: restricted release 119 certification only; no unsupported trilogy-wide claim. |
+| AC-6-PA-11 | Satisfied: approved static/non-evaluating boundary and traceability in §19.2; no engine/world construction. |
+| AC-6-PA-12 | Satisfied: this review, F-012 checklist and project-plan checkpoint reconcile the current implementation, verified evidence and open obligations. |
+| AC-6-PA-13 | Pending: explicit developer final parent closure confirmation after reviewing this record and the final ordinary Maven verification. |
+
+**Disposition:** All 28 original parent criteria have satisfactory
+traceability evidence. All 20 Task 6f criteria are satisfied within
+the explicitly amended scope; the two remaining inventory obligations
+remain open and mandatory, not counted as executed. Task 6a–6f are closed
+within their accepted individual scope. The parent review is complete;
+parent Task 6 remains open only for final developer confirmation of
+this documentation-only increment (AC-6-PA-13). S-012 and F-012 remain open.
+
+This review changes documentation only. No new production/test code,
+dependency, baseline, manifest, source content or tooling behavior.
+The review workspace has Java 21 runtime, no Java 25 compiler or Maven
+and no checked-out repository; no fresh Maven execution or historical
+corpus run is claimed. The final developer ordinary `clean verify`
+should retain the 5,205 / 0 / 0 / 20 result. The strict release 119
+verification remains available as in §18.2; the verified gate and
+reviewed canonical baseline are unchanged.
