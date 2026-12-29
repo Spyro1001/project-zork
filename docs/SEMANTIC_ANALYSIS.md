@@ -5,7 +5,7 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Task 6d is implemented, developer-verified and closed. Task 6e is implemented and awaits developer Maven verification; Task 6f remains pending. No publicly completed semantic analyzer,
+Task 6d is implemented, developer-verified and closed. Task 6e is implemented, developer-verified and closed (historical metadata characterization deferred); Task 6f remains pending. No publicly completed semantic analyzer,
 historical semantic characterization, compiler equivalence, or game-content
 reconstruction is claimed.
 
@@ -1013,7 +1013,7 @@ for design review. This documentation-only closeout does not change the
 verified implementation or claim a new assistant Maven run or historical
 semantic characterization.
 
-## 14. Task 6e — Symbolic reference analysis (implemented, pending developer verification)
+## 14. Task 6e — Symbolic reference analysis (implemented and developer verified)
 
 The developer approved the Task 6e design, coding/testing recommendations
 and 28 acceptance criteria following the Task 6d closeout at
@@ -1187,8 +1187,8 @@ heap-size performance guarantee.
 | AC-6e-24 | 120 new focused synthetic invocations passed local compatibility execution. |
 | AC-6e-25 | Seed-42, reordering, case, whitespace, suppression, candidate add/remove, rename and independent-input metamorphic cases passed. |
 | AC-6e-26 | Synthetic characterization of binding outcomes and lookup domains only; representative historical metadata characterization remains deferred to 6f, not performed or claimed. |
-| AC-6e-27 | Local compatibility regression passed 5,130/5,130; actual Maven/JUnit regression pending developer verification. |
-| AC-6e-28 | **Pending:** actual Java 25 Maven clean verify; local attempt blocked before compilation (see below). |
+| AC-6e-27 | Local compatibility regression passed 5,130/5,130; developer verified ordinary Maven regression: 5,130 tests reported, zero failures/errors, 20 established skips. |
+| AC-6e-28 | **Developer verified:** ordinary Maven build succeeded at the Task 6e implementation revision; 5,130 reported tests, 0 failures, 0 errors, 20 established skips. |
 
 ### Test and verification evidence
 
@@ -1227,7 +1227,14 @@ The exact POM remains unchanged; no actual Maven, JUnit engine, packaging
 or profile execution is claimed. No temporary runner, stubs, reports or
 generated files are committed.
 
-Expected developer ordinary Maven baseline: **5,130 tests run** (5,110
-passed, 20 established Windows filesystem-capability skips), zero failures
-or errors. Developer verification is required before closing Task 6e;
-full semantic integration and final acceptance remain Task 6f.
+**Developer verification (2026-12-28):** The developer reported a successful
+ordinary Maven build at the Task 6e implementation revision
+`e5300cd1763ae2ce63f173bc0950cbf22da26c39`: **5,130 tests run, 0 failures, 0 errors,
+20 skips (5,110 passed)**. The report exactly matches the expected
+regression count and established skip baseline. AC-6e-27 and AC-6e-28 are
+satisfied. Task 6e is accepted and closed for the restricted synthetic
+language-tooling scope; the historical metadata characterization component
+of AC-6e-26 remains explicitly deferred to Task 6f. No new assistant
+Maven run, packaging audit or historical characterization is claimed.
+This documentation-only closeout does not change the verified implementation.
+Full semantic integration and final acceptance remain Task 6f.
