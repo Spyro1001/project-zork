@@ -8,8 +8,8 @@ increment; Tasks 6b and 6c are implemented, developer-verified and closed.
 Task 6d is implemented, developer-verified and closed. Task 6e is implemented,
 developer-verified and closed. Task 6f's public restricted semantic analyzer
 and metadata-only characterization harness are implemented and locally
-verified with synthetic fixtures; developer Maven verification and historical
-metadata characterization/reconciliation remain pending. No historical
+verified with synthetic fixtures and developer Maven regression; historical
+metadata characterization/reconciliation remains pending. No historical
 semantic acceptance, compiler equivalence, or game-content reconstruction
 is claimed.
 
@@ -1388,9 +1388,9 @@ findings with the approved restricted language profile before closure.
 | AC-6f-15 | **Pending:** review/reconcile observed historical metadata; no historical findings fabricated. |
 | AC-6f-16 | Baseline comparison mechanism and synthetic metadata/fingerprint regression verified; **historical baselines pending review.** |
 | AC-6f-17 | No runtime evaluation, world-model construction, game-specific extraction or new production dependencies. |
-| AC-6f-18 | Java 25 compatibility regression 5,177/5,177; actual Maven/JUnit regression pending developer verification. |
-| AC-6f-19 | **Pending:** Java 25 Maven clean verify on the feature branch; local offline attempt blocked before compilation by absent Spring Boot 4.2.1 parent. |
-| AC-6f-20 | **Pending final acceptance:** synthetic integration verified; historical metadata and developer Maven acceptance remain open. |
+| AC-6f-18 | Developer verified ordinary Maven regression: 5,177 reported, 5,157 passed, 20 established skips, zero failures/errors. |
+| AC-6f-19 | **Developer verified:** successful ordinary Maven build at the Task 6f implementation revision; 5,177 reported, 0 failures/errors, 20 established skips. |
+| AC-6f-20 | **Pending final acceptance:** synthetic integration and developer Maven regression verified; historical metadata acceptance remains open. |
 
 ### 15.5 Verification evidence
 
@@ -1412,9 +1412,15 @@ included in the implementation.
 Actual Java 25 Maven offline `clean verify` stopped before compilation:
 the Spring Boot 4.2.1 parent is absent from the local repository; external
 Maven Central access is unavailable. The POM adds the opt-in test profile
-only, with no dependency or ordinary lifecycle change. Expected ordinary
-developer baseline: **5,177 reported, 5,157 passed, zero failures/errors,
-20 established Windows filesystem-capability skips**. Parent Task 6 and
-Task 6f remain open pending actual developer regression and metadata
-characterization/reconciliation. No historical or compiler-equivalence
-claim is made.
+only, with no dependency or ordinary lifecycle change.
+
+**Developer verification (2026-12-28):** The developer reported a successful
+ordinary Maven build at Task 6f implementation revision
+`5772d023fef228fd5b4dd4b785739c557b27e72d`: **5,177 tests run, 0 failures,
+0 errors, 20 established skips (5,157 passed)**. This exactly matches the
+expected regression and skip baseline. AC-6f-18 and AC-6f-19 are satisfied.
+This documentation-only update does not change the verified implementation
+or claim a new assistant Maven run or historical profile execution. Parent
+Task 6 and Task 6f remain open pending historical metadata characterization,
+reconciliation and reviewed baselines (AC-6f-14 through AC-6f-16 and
+AC-6f-20). No historical or compiler-equivalence claim is made.
