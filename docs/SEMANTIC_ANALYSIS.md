@@ -1358,14 +1358,18 @@ $revision = git rev-parse HEAD
 .\mvnw.cmd clean verify -Psemantic-corpus "-Dzork.source.root=C:\path\to\verified-source" "-Dzork.importer.revision=$revision"
 ```
 
+The command above now performs strict verification by default; see §18
+for the explicitly approved baseline and revised execution procedure. For
+investigations, explicitly add `"-Dzork.semantic.mode=characterize"`.
 Preserve and review the metadata report externally before the next clean
-build. To check against a reviewed baseline, add
-`"-Dzork.semantic.baseline.sha256=<reviewed-baseline-sha256>"`.
-To characterize a different independently reviewed inventory, also add
+build. An optional `"-Dzork.semantic.baseline.sha256=<reviewed-baseline-sha256>"`
+compares a characterization with a separately supplied digest; it never
+overrides the committed baseline in verification mode. To characterize a
+different independently reviewed inventory, also add
 `"-Dzork.semantic.manifest=<canonical-manifest-path>"` and
 `"-Dzork.semantic.manifest.sha256=<independently-reviewed-sha256>"`.
-No baseline is auto-approved or committed. Reconcile rejected input and
-findings with the approved restricted language profile before closure.
+No baseline is auto-approved. Reconcile rejected input and findings with
+the approved restricted language profile before closure.
 
 ### 15.4 Acceptance criteria (approved Task 6f review)
 
@@ -1629,3 +1633,137 @@ Do not mark the candidate digest reviewed or accepted yet. Next gate:
 review the remaining 241 warnings (including their previously approved
 §16 dispositions), explicitly approve the metadata digest and perform
 the existing pinned baseline comparison before closing parent Task 6.
+
+
+## 18. Task 6f — Reviewed baseline acceptance (2026-12-28)
+
+Developer approved the seven recommendations and AC-6f-BA-01–27.
+This increment promotes the previously reviewed metadata only, and adds
+a strict regression gate. It does not evaluate ZIL, construct a game world,
+or reproduce historical source text, identifiers, relationships or game assets.
+
+### 18.1 Reviewed candidate and diagnostic accounting
+
+The accepted canonical baseline is
+`src/test/resources/zil/baseline/zork1-r119-880429-semantic.json`.
+It contains 62,908 UTF-8/LF bytes, schema version 1. The supplied complete
+report (63,143 bytes, SHA-256
+`a8367c133dc30280eb384413d0a2aabc712f814d983cd46fd761a3fe3bac2ef7`)
+was produced by importer 1.0.0 revision
+`94272ab44f89fe0027f5c8ec3670142484e9f98f`; the documentation-only
+reconciliation commit `c4c723d72c9f92616b853802eaa2238471797659`
+was the implementation starting point. The baseline was obtained by
+removing exactly the four report-only importer identity/digest lines,
+without regenerating, reordering or reserializing the remaining bytes.
+
+| Identity | SHA-256 |
+| --- | --- |
+| Canonical reviewed semantic baseline | `601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33` |
+| Source manifest | `63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33` |
+| Semantic occurrence metadata | `34f335a6b2766b541c5591fcfdd502398ebf43d29edf4c8207e784c869a8ceeb` |
+
+The source manifest pins release 119, serial 880429 and revision
+`97b7b3d68c075dd9af7da499c3e9690ada3471fd`. The baseline includes 86
+aggregate counters, all 245 ordered diagnostic records and a non-reconstructive
+fingerprint of occurrence metadata. Exact bytes were independently
+authenticated against the developer-reviewed digest. All diagnostic records
+have exactly the eight allowed location/classification fields, unique
+records, semantic stage and warning severity. No source text is included.
+
+Compared the initial SEMANTIC_REJECTED report from §16 with the COMPLETE
+candidate as multisets of all diagnostic fields, not merely counts:
+243 warnings unchanged, one INVALID_PROPERTY_DECLARATION error removed,
+and two AMBIGUOUS_REFERENCE warnings added. Thus the 241 non-reference
+warnings retain precisely the §16 approved dispositions (236 unknown
+property roles, one escaped vocabulary operand, four unsupported contexts).
+No warning was suppressed or silently reclassified. The two duplicate
+declarations and two ambiguous references retain the §17 reviewed
+dispositions and spans. Actual source was not reacquired or reanalyzed
+in this increment.
+
+| Inventory | Accepted |
+| --- | ---: |
+| Declarations / indexed occurrences / unique symbol keys | 947 / 959 / 957 |
+| Ambiguous symbol keys | 2 |
+| References / resolved / ambiguous / unresolved / review-required | 1,071 / 1,069 / 2 / 0 / 0 |
+| Unsupported property / unsupported context | 237 / 4 |
+| Duplicate declaration / ambiguous reference | 2 / 2 |
+| Diagnostics / error severity | 245 / 0 |
+
+### 18.2 Strict verification and explicit characterization
+
+The existing opt-in `semantic-corpus` profile defaults to
+`zork.semantic.mode=verify`. It authenticates the committed read-only
+resource against the independently pinned SHA-256, authenticates the
+reviewed source manifest, repeats analysis, confirms source immutability,
+publishes the candidate report separately, and compares actual canonical
+baseline bytes exactly. A missing/corrupt/incompatible accepted resource,
+different manifest, wrong digest, unknown mode, incomplete result or
+different semantic bytes fails; the exact-byte digest pin also rejects
+schema changes and malformed JSON. An externally provided manifest is
+allowed in verification only if it equals the independently reviewed
+manifest. The optional legacy digest property cannot override the pin.
+Neither mode has an update/promote operation.
+
+To verify (PowerShell, using your existing authorized local source root):
+
+```powershell
+$revision = git rev-parse HEAD
+.\mvnw.cmd clean verify -Psemantic-corpus "-Dzork.source.root=C:\path\to\verified-source" "-Dzork.importer.revision=$revision"
+```
+
+To explicitly characterize for investigation, add
+`"-Dzork.semantic.mode=characterize"`. An independently reviewed
+external manifest and its SHA-256 may be supplied as documented in §15.3;
+a separately supplied baseline digest is optional in this mode only.
+The generated report is still
+`target/semantic-corpus-results/semantic-report.json`. Save it before
+the next clean. A successful characterization is not acceptance.
+
+Changes to a baseline require explicit contract/defect review, comparison
+and reconciliation of all differences even if aggregate counts match,
+updated independently reviewed source/occurrence/canonical metadata
+identities where relevant, and verification in the ordinary and opt-in
+lifecycles. Only then may the committed test resource and separate hash
+pin be changed by a reviewed commit. The ordinary build does not depend
+on an external checkout. The baseline is test-only; enforce LF in Git
+so Windows checkout does not alter authenticated bytes.
+
+### 18.3 Verification evidence and acceptance criteria
+
+The 341 pinned source-tooling/test/fixture/schema blobs were recovered
+from the verified branch snapshot (337 local exact blob matches and four
+updated blobs fetched and hash checked). Java 25 direct compilation with
+cached Jackson APIs and the existing temporary JUnit-compatible runner
+passed **5,205/5,205** synthetic tests (zero failures/skips in this Linux
+environment), including **11** new baseline tests and the six existing
+report tests. This is a compatibility runner, not actual JUnit Platform;
+its result does not establish Maven lifecycle or timeout enforcement.
+Synthetic profile method smoke passed repeated report bytes, explicit
+characterization, supplied digest mismatch, default verification rejecting
+an alternate manifest, invalid mode rejection and stale-report removal.
+Ordinary offline Maven `clean verify` could not resolve the uncached
+Spring Boot 4.2.1 parent before compilation. No historical source root
+was available in this workspace; no historical execution of the new
+gate is claimed. Expected developer Maven count: 5,205, including the
+20 previously accounted-for filesystem-capability skips.
+
+| Criteria | Disposition |
+| --- | --- |
+| AC-6f-BA-01–06 | Exact reviewed candidate promoted; baseline, manifest, occurrence hashes, pinned source provenance and metadata-only fields verified. |
+| AC-6f-BA-07–12 | Reviewed inventory, two ambiguous symbol keys, four reconciled reference findings and all 245 warnings conserved; no error or unresolved reference. |
+| AC-6f-BA-13–19 | Strict byte comparison, equal-count binding mismatch, missing/corrupt/changed-schema resource, manifest pin, no overwrite or promotion, repeated comparison and mode validation tested. |
+| AC-6f-BA-20–21 | Synthetic tests use only synthetic data/test resources; external corpus remains explicitly opt-in. |
+| AC-6f-BA-22 | Java 25 compatibility regression passed; actual developer Maven verification pending. |
+| AC-6f-BA-23 | Pending developer execution of strict verification against the reviewed local corpus. |
+| AC-6f-BA-24 | Existing 20 developer platform skips accounted for; confirm on developer regression. |
+| AC-6f-BA-25–26 | Provenance, all diagnostic dispositions, verification commands and explicit evolution procedure documented. |
+| AC-6f-BA-27 | Test tooling, test resources, opt-in profile, LF rules and documentation only; no unrelated change. |
+
+The reviewed baseline is approved and promoted, but Task 6f remains
+open until the actual ordinary Maven regression and strict historical
+verification are recorded. The original Task 6f acceptance criteria also
+identify two additional historical corpora requiring independent reviewed
+manifests and metadata baselines; this increment accepts only the
+release 119 inventory and does not establish their acceptance or close
+parent Task 6.

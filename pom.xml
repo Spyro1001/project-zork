@@ -142,6 +142,7 @@
             <properties>
                 <zork.source.root></zork.source.root>
                 <zork.importer.revision></zork.importer.revision>
+                <zork.semantic.mode>verify</zork.semantic.mode>
                 <zork.semantic.manifest></zork.semantic.manifest>
                 <zork.semantic.manifest.sha256></zork.semantic.manifest.sha256>
                 <zork.semantic.baseline.sha256></zork.semantic.baseline.sha256>
@@ -166,6 +167,7 @@
                                     <systemPropertyVariables>
                                         <zork.source.root>${zork.source.root}</zork.source.root>
                                         <zork.importer.revision>${zork.importer.revision}</zork.importer.revision>
+                                        <zork.semantic.mode>${zork.semantic.mode}</zork.semantic.mode>
                                         <zork.semantic.manifest>${zork.semantic.manifest}</zork.semantic.manifest>
                                         <zork.semantic.manifest.sha256>${zork.semantic.manifest.sha256}</zork.semantic.manifest.sha256>
                                         <zork.semantic.baseline.sha256>${zork.semantic.baseline.sha256}</zork.semantic.baseline.sha256>

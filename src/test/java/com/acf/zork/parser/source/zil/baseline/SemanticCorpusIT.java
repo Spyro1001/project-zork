@@ -15,6 +15,7 @@ import java.util.Arrays;
 class SemanticCorpusIT {
     static final String MANIFEST_PROPERTY = "zork.semantic.manifest";
     static final String MANIFEST_DIGEST_PROPERTY = "zork.semantic.manifest.sha256";
+    static final String MODE_PROPERTY = "zork.semantic.mode";
     static final String BASELINE_PROPERTY = "zork.semantic.baseline.sha256";
     static final String RESULTS_PROPERTY = "zork.semantic.results.directory";
     static final String REPORT_NAME = "semantic-report.json";
@@ -25,12 +26,20 @@ class SemanticCorpusIT {
         String stage = "report preparation";
         try {
             var destination = prepare(Path.of(System.getProperty(RESULTS_PROPERTY, "target/semantic-corpus-results")));
+            stage = "baseline prerequisite";
+            var mode = SemanticBaseline.Mode.parse(System.getProperty(MODE_PROPERTY, "verify"));
+            var suppliedDigest = System.getProperty(BASELINE_PROPERTY);
+            mode.checkDigest(suppliedDigest);
+            var reviewed = mode == SemanticBaseline.Mode.VERIFY ? SemanticBaseline.loadReviewed() : null;
             stage = "source root prerequisite";
             var root = CorpusPrerequisites.root(System.getProperty(HistoricalBaseline.ROOT_PROPERTY));
             stage = "importer identity prerequisite";
             var tool = CorpusPrerequisites.tool(System.getProperty(CorpusPrerequisites.REVISION_PROPERTY));
             stage = "reviewed manifest prerequisite";
             var manifest = manifest(System.getProperty(MANIFEST_PROPERTY), System.getProperty(MANIFEST_DIGEST_PROPERTY));
+            if (mode == SemanticBaseline.Mode.VERIFY) {
+                SemanticBaseline.requireReviewedManifest(manifest);
+            }
             stage = "verification and characterization";
             var original = HistoricalSourceChecks.accept(root, manifest);
             var report = SemanticCorpusReport.characterize(original, tool);
@@ -42,14 +51,15 @@ class SemanticCorpusIT {
             stage = "report publication";
             publish(destination, report.reportBytes(tool));
             stage = "baseline comparison";
-            var baseline = System.getProperty(BASELINE_PROPERTY);
-            if (baseline != null && !baseline.isBlank()) {
-                HistoricalBaseline.require(baseline.equals(HistoricalBaseline.sha256(report.baselineBytes())),
-                        "Semantic metadata differs from the reviewed baseline");
+            if (mode == SemanticBaseline.Mode.VERIFY) {
+                SemanticBaseline.verify(reviewed, report.baselineBytes());
+            } else if (suppliedDigest != null && !suppliedDigest.isBlank()) {
+                HistoricalBaseline.require(suppliedDigest.equals(HistoricalBaseline.sha256(report.baselineBytes())),
+                        "Characterized semantic metadata differs from the supplied digest");
             }
             HistoricalBaseline.require(report.status() == SemanticCorpusReport.Status.COMPLETE,
                     "Semantic characterization is incomplete; inspect metadata report");
-            System.out.println("Semantic corpus: " + report.status()
+            System.out.println("Semantic corpus " + mode + ": " + report.status()
                     + "; baseline SHA-256 " + HistoricalBaseline.sha256(report.baselineBytes()));
         } catch (IOException | RuntimeException | StackOverflowError failure) {
             // Do not disclose source contents or exception messages in build logs.
