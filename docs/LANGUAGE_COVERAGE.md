@@ -2,9 +2,11 @@
 
 **F-012 / S-012 / Task 7a — 2026-12-29**
 
-Status: developer-approved Task 7 parent design and Task 7a recommendations
-and acceptance criteria; documentation-only implementation, pending final
-developer review of the recorded contract. Tasks 7b–7e are not implemented.
+Status: Task 7 parent design approved; Task 7a closed following developer
+review and a successful ordinary Maven build (5,205 reported tests, zero
+failures/errors, 20 established skips). Task 7b design and acceptance
+criteria approved; immutable model implemented, pending developer Maven
+verification. Tasks 7c–7e are not implemented.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
 a compiler, interpreter, game-content extraction contract, claim of
@@ -351,8 +353,143 @@ Traceability: AC-01–05 (§1); AC-06–12 (§3–4); AC-13–14 (§6);
 AC-15–18 (§5); AC-19–20 (§5–6); AC-21–22 (§6–7);
 AC-23–24 (§2, §7); AC-25 (§1); AC-26–27 (§8);
 AC-28–29 (§8–9 and documentation-only Git change review);
-AC-30 (developer approval and final review). The approved design
-is recorded here; final developer review/closure and any requested
-new regression evidence are distinct from that approval. Parent Task 7,
-S-012 and F-012 remain open.
+AC-30 (developer approval and final review). On 2026-12-29 the developer
+reported BUILD SUCCESS after the Task 7a documentation revision
+`a54e2876157faf4d5091d47070f3897bb74edc69`: 5,205 tests, 5,185 passed,
+zero failures/errors and 20 established skips, and elected to proceed to
+Task 7b. Task 7a is accepted and closed. Parent Task 7, S-012 and F-012
+remain open.
 
+
+
+## 11. Task 7b — Immutable completeness model
+
+The developer approved the sixteen design recommendations and all 42
+acceptance criteria on 2026-12-29 against the Task 7a contract at
+`a54e2876157faf4d5091d47070f3897bb74edc69`. This increment introduces
+passive source-tooling model types only, in
+`com.acf.zork.parser.source.zil.completeness`. It neither recognizes
+constructs nor performs an assessment, and does not alter prior-stage
+contracts or historical metadata baselines.
+
+### 11.1 Concrete representations and invariants
+
+| Type | Responsibility |
+| --- | --- |
+| `CoverageProfileIdentity` | Stable profile name `zil-restricted-static-coverage`, independent stable semantic version, initial 1.0.0. The assessment constructor only validates the approved initial profile; other identity values do not silently acquire its semantics. |
+| `ConstructDisposition`, `AssessmentExecutionStatus`, `LanguageCoverageStatus` | The five dispositions and independent statuses in §§3 and 6. |
+| `CoverageObligationKind`, `CoverageObligationId` | All nine explicit CO identifiers, independent of enum ordinals. Original source occurrence or prerequisite address plus stable role token distinguishes independently accountable obligations at the same location. |
+| `CoverageLocation` | Sealed source occurrence (existing `SourceProvenance`) or prerequisite (analysis stage, optional document path, explicit lack of a source span). No sentinel/fabricated positions. |
+| `CoverageEvidence`, `SemanticEvidence` | Shared exact import identity and manifest, stage, location, stable rule identifier, context and observation; optional declaration identity and typed original declaration candidate, property, expression, reference site or analyzed reference, with exact upstream immutable diagnostic records. Semantic anchors agree with the supplied occurrence. |
+| `ExclusionRule` | Behavior evaluation, established inert context or established reader suppression; exclusion must match the disposition and cannot waive prerequisites. |
+| `ObligationOutcome` | Sealed Classified (requires positive location-anchored evidence and rationale) or EvidenceGap (requires rationale, optionally preserves available evidence). Non-support of a prerequisite is represented as an evidence gap rather than a construct disposition. |
+| `CoverageScope` | Immutable existing manifest, unique reachable paths in supplied first-discovery order, optional established unreferenced partition, and unavailable required document paths. A missing required include may be absent from the manifest. The `fromResolved` factory snapshots an already accepted graph without reacquisition or traversal for recognition. |
+| `ObligationInventory` | Unique discovered identities and unique category-wide evidence with independently supplied count for each category, including verified empty categories. `hasExhaustivenessEvidence()` means evidence for all nine categories is supplied; it is not an independently computed proof. Counts are checked against supplied identities. |
+| `CompletenessAssessment` | Immutable aggregate of identity, scope, inventory, outcomes, original diagnostics, supplied statuses and execution rationale. Rejects inconsistent identity/manifest, out-of-population locations, duplicate/orphan outcomes, contradictory status and missing evidence certification; retains justified findings even when interrupted or failed. |
+
+The aggregate checks the five valid status combinations and rejects the
+four prohibited combinations. Normal completion requires outcomes for
+all *discovered* obligations. Certification additionally requires an
+established scope, supplied inventory evidence for all nine categories,
+no evidence gaps and no current upstream fatal diagnostic (all current
+ERROR codes prevent publication of their respective stage). An
+exhaustive supported/excluded inventory permits COMPLETE; a known
+unsupported/unclassified obligation permits PARTIAL only with exhaustive
+accounting. Evidence gaps, unavailable population or unfinished execution
+prevent either certification. Existing upstream warnings are not converted
+to coverage gaps or suppressed. They retain the stage order of the upstream
+contracts and stable emission ties, including reference integrity findings.
+
+The aggregate canonicalizes supplied obligation/outcome ordering by
+established document rank, repository-relative path, source position,
+expression index, stage for prerequisites, contractual identifier and role.
+Unlocated findings are deterministically ordered after located documents;
+unknown document discovery rank is distinct from established ranks.
+The scope preserves first-discovery order and sorts the unreferenced and
+unavailable sets by exact path. Collection snapshots are immutable; shared
+upstream AST nodes and manifest objects are not copied. Model construction
+does not inspect source text or discover rules, establish a real
+exhaustive inventory, verify decoded span boundaries against unavailable
+ASTs, or decide whether the supplied observations are truthful. The
+recognition/assessment producers retain those responsibilities. The model
+adds no timestamps, checkout paths, random IDs, dependencies, services or
+feature flags; canonical serialization and budgets remain future tasks.
+The future producer must likewise keep transient host-specific information
+out of its supplied rationale/observations.
+
+### 11.2 Approved Task 7b acceptance criteria and evidence
+
+| ID | Criterion / implementation evidence |
+| --- | --- |
+| AC-7b-01 | Dedicated completeness tooling package. |
+| AC-7b-02 | Records, enums and sealed interfaces. |
+| AC-7b-03 | Required arguments and collection elements reject null. |
+| AC-7b-04 | Immutable snapshots and nested collections. |
+| AC-7b-05 | Equivalent values retain equality/hash consistency. |
+| AC-7b-06 | Existing immutable import, manifest, provenance, semantic and diagnostic types reused. |
+| AC-7b-07 | Independent stable coverage-profile version. |
+| AC-7b-08 | Source, build options and importer identities preserved. |
+| AC-7b-09 | Nine stable explicit CO identifiers. |
+| AC-7b-10 | Deterministic obligation identity not based on symbol name. |
+| AC-7b-11 | Distinct obligations at shared spans retained. |
+| AC-7b-12 | Exact original source provenance retained. |
+| AC-7b-13 | Unlocated prerequisites represented without fabricated spans. |
+| AC-7b-14 | Inconsistent identity, manifest, scope and supplied anchor rejected. |
+| AC-7b-15 | Five dispositions represented. |
+| AC-7b-16 | Recognized unsupported distinct from unclassified. |
+| AC-7b-17 | EvidenceGap separate from construct dispositions. |
+| AC-7b-18 | Positive location-anchored evidence required for classification. |
+| AC-7b-19 | Explicit matched exclusion rule and rationale required. |
+| AC-7b-20 | Classification rationale and supplied upstream evidence retained. |
+| AC-7b-21 | Source integrity diagnostics independent of coverage classifications. |
+| AC-7b-22 | Manifest and established reachable population distinct. |
+| AC-7b-23 | Unreferenced and unavailable documents distinct. |
+| AC-7b-24 | Duplicate obligation identities rejected. |
+| AC-7b-25 | Duplicate outcomes rejected. |
+| AC-7b-26 | Orphan outcomes rejected. |
+| AC-7b-27 | Inventory evidence distinguished from an unestablished inventory. |
+| AC-7b-28 | Verified empty applicable inventory representable. |
+| AC-7b-29 | Independent execution/coverage statuses. |
+| AC-7b-30 | Five valid combinations tested with compatible supplied evidence. |
+| AC-7b-31 | Four prohibited combinations rejected. |
+| AC-7b-32 | COMPLETE rejects unsatisfied obligations. |
+| AC-7b-33 | PARTIAL requires exhaustive accounting and known non-support. |
+| AC-7b-34 | Incomplete execution or insufficient evidence prevents certification. |
+| AC-7b-35 | Known findings retained after interruption/failure. |
+| AC-7b-36 | Deterministic aggregate ordering and stable diagnostics. |
+| AC-7b-37 | No generated timestamp/random/absolute path fields; canonical serialization deferred. |
+| AC-7b-38 | Defensive copies and nested immutability verified. |
+| AC-7b-39 | No recognition, evaluation, reparsing or assessing algorithms. |
+| AC-7b-40 | No dependency, runtime or historical baseline changes. |
+| AC-7b-41 | Six independent synthetic model test classes, including parameterized and metamorphic cases; local Java 25 compatibility-runner verification below. |
+| AC-7b-42 | **Pending developer ordinary Maven clean verify.** |
+
+### 11.3 Verification and checkpoint
+
+Seventeen new Java production files (including package documentation)
+and six test classes plus an independent synthetic fixture helper add
+**123** ordinary test invocations:
+
+| Test group | Invocations |
+| --- | ---: |
+| Profile and value types | 19 |
+| Obligations and provenance | 27 |
+| Evidence and outcomes | 25 |
+| Scope and inventory | 12 |
+| Assessment model | 25 |
+| Determinism and immutability | 15 |
+| **Total** | **123** |
+
+Tests use independently authored synthetic source or metadata. The
+source-tooling baseline was SHA-checked against the approved branch tree.
+Java 25.0.1 compiled the source tooling and tests; a standalone
+JUnit-compatible runner (not the actual JUnit engine) is used for the
+local regression. Local results: **123/123 new and 5,328/5,328 total
+invocations passed**, zero failures/skips. Offline Maven parent resolution
+failed before compilation because the uncached Spring Boot 4.2.1 parent
+cannot be resolved in this environment. No actual Maven/JUnit or historical
+profile run is claimed; the POM, prior production code and reviewed
+historical baseline are unchanged. Expected developer ordinary result:
+5,328 reported tests, zero failures/errors, the same 20 established
+capability-based skips (5,308 passed). Task 7b remains implemented,
+pending developer verification and acceptance under AC-7b-42.
