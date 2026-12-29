@@ -5,14 +5,13 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Task 6d is implemented, developer-verified and closed. Task 6e is implemented,
-developer-verified and closed. Task 6f's public restricted semantic analyzer
-and metadata-only characterization harness are implemented and locally
-verified with synthetic fixtures and developer Maven regression; historical
-metadata characterization/reconciliation remains pending. Task 6f.1's narrow ACTION operand amendment and synthetic regression
-cases are implemented; execution and successful historical acceptance
-remain pending. No historical semantic acceptance, compiler equivalence,
-or game-content reconstruction is claimed.
+Tasks 6d and 6e are implemented, developer-verified and closed. Task 6f's
+public restricted semantic analyzer and metadata-only characterization
+harness are implemented and developer-verified. Task 6f.1's ACTION operand
+amendment, ordinary Maven regression and historical recharacterization are
+verified. Reference diagnostic reconciliation is complete (§17); reviewed
+historical baseline acceptance and parent Task 6 final acceptance remain
+pending. No compiler equivalence or game-content reconstruction is claimed.
 
 ## 1. Historical evidence and scope
 
@@ -1487,3 +1486,146 @@ After ordinary regression, rerun the opt-in semantic-corpus profile using
 the reviewed local inventory and current importer revision. The 243 existing
 warnings should remain traceable; further reference diagnostics may appear.
 Do not pin a successful digest until review and repeated verification.
+
+
+## 17. Task 6f — Reference diagnostic reconciliation (2026-12-28)
+
+Developer-approved review-first increment (AC-01 through AC-15 of the
+reference diagnostic reconciliation review). No implementation amendment
+is indicated. This section supersedes the pending-verification statements
+in §16.2 for the reported regression and historical recharacterization;
+it does not accept the historical baseline.
+
+### 17.1 Evidence and provenance
+
+- Historical source revision `97b7b3d68c075dd9af7da499c3e9690ada3471fd`;
+  reviewed manifest SHA-256
+  `63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`.
+  Characterizing importer revision
+  `94272ab44f89fe0027f5c8ec3670142484e9f98f`, version 1.0.0.
+  The feature branch matched this revision before this documentation edit.
+- Developer-reported ordinary Maven regression: **5,194 tests run, zero
+  failures/errors, 20 established skips (5,174 passed)**. Supplied actual
+  Java 25 Surefire TXT/XML for the opt-in SemanticCorpusIT: **1 test,
+  zero failures/errors/skips**. The harness compares repeated report bytes
+  and verifies the original source snapshot again before publication.
+  No new assistant Maven run is claimed.
+- Supplied report status COMPLETE: 10 inventory/resolved documents, nine
+  include occurrences, zero unreferenced files; 947 declarations, 959
+  indexed occurrences, 957 distinct keys, 1,795 properties, 2,856
+  expressions. All 959 symbols have ordinary eligibility. Two keys have
+  multiple occurrences; 1,071 references: 1,069 resolved, two ambiguous
+  (VARIABLE), zero unresolved and zero review-required.
+- Independently read and counted all 245 unique diagnostic code/path/span
+  records, in canonical path/start/end order, all SEMANTIC WARNING:
+  237 unsupported property forms, four unsupported declaration contexts,
+  two duplicate declarations and two ambiguous references. The other
+  241 warnings are reserved for baseline acceptance.
+- Candidate occurrence metadata SHA-256:
+  `34f335a6b2766b541c5591fcfdd502398ebf43d29edf4c8207e784c869a8ceeb`.
+  Candidate baseline SHA-256:
+  `601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`.
+  Independently recalculated the baseline digest from the supplied LF
+  report by excluding the importer identity and baseline-digest fields
+  while retaining field order and final LF. It matches. This verifies
+  reported metadata consistency, not correctness of an evaluated language
+  model. A second occurrence fingerprint was not independently generated.
+
+### 17.2 Per-finding source evidence and dispositions
+
+Read-only cross-check against the pinned Git blobs: all four reported
+half-open offsets, lines, columns and exact identifier spellings match.
+Full decoded LF blob positions were used, rather than range-only displays
+which can shift line numbers. Relevant blob identities:
+
+| Path | Git blob |
+| --- | --- |
+| 1actions.zil | `9c0f3fc86f736f479e089d2f06747189c284eab2` |
+| gverbs.zil | `309103ac9f351b4d0e3abdd3ad4b24bd8a470ada` |
+| 1dungeon.zil | `7486f21e3e37b14d646fed350b643ad794fa4e60` |
+| Entry point zork1.zil | `6d0a7f249d9f5788c162599966c949027a767899` |
+
+Both duplicate keys are ordinary GLOBAL declarations in VARIABLE. Each
+has exactly two eligible declaration occurrences. One pair has distinct
+initializer representations; the other has matching explicit empty-form
+initializers (not missing operands). The root's nine include directives
+corroborate the relative first-discovery order: 1dungeon.zil before
+gverbs.zil before 1actions.zil. This is not an evaluated inclusion stream.
+
+| Duplicate review group | First encountered identifier span | Additional identifier span |
+| --- | --- | --- |
+| Distinct initializer representations | `gverbs.zil:1886:9` [52141,52146) | `1actions.zil:969:9` [29811,29816) |
+| Matching explicit empty-form initializers | `1dungeon.zil:1234:9` [28536,28544) | `gverbs.zil:1849:9` [51343,51351) |
+
+Both ambiguous sites are supported named VARIABLE occurrences at the
+direct IF operand position of the restricted role contract; exact
+spelling equality was checked for both and there are two eligible
+candidates for each. Occurrence identities are recorded using source
+locations and domain, not reproducing historical identifier spellings,
+initializer expressions or individual reference-to-target relationships.
+Candidate completeness is supported by source evidence, report counts
+and the reviewed implementation; the report itself does not expose
+historical model objects for inspection.
+
+| Finding | Span (UTF-16, half-open) | Domain | Disposition |
+| --- | --- | --- | --- |
+| DUPLICATE_DECLARATION, `1actions.zil:969:9` | [29811,29816) | VARIABLE | EXPECTED — distinct occurrences retained |
+| AMBIGUOUS_REFERENCE, `1dungeon.zil:1248:30` | [28924,28932) | VARIABLE | EXPECTED — two eligible declarations |
+| AMBIGUOUS_REFERENCE, `1dungeon.zil:1249:30` | [28963,28971) | VARIABLE | EXPECTED — independent reference occurrence |
+| DUPLICATE_DECLARATION, `gverbs.zil:1849:9` | [51343,51351) | VARIABLE | EXPECTED — equal initializer representation does not coalesce occurrences |
+
+### 17.3 Historical compiler evaluation is a separate concern
+
+The previously pinned
+[early ZILCH GLOBAL implementation (lines 271–277)](https://github.com/PDP-10/zil/blob/140c1a6901b166e5e2cd066c30b7d4e6e7cfa593/zork.z/zilch.mud.188#L271-L277),
+blob `0be0b2a13e5dcd33da67cce280fcc6e94531f4b1`, removes a same-name
+constant from the compiler constant oblist, looks up an existing name
+in its variable oblist or inserts it if absent, and assigns an evaluated
+initializer using SETG. This is evidence that repeated declarations
+can assign an existing compiler symbol/value in that early implementation,
+not proof of exact 1988 release-era compiler behavior, any resulting final
+value, or source-to-binary equivalence. No historical compiler was run.
+
+The finding is consistent with §4 and the approved reference-pass
+contract: declaration occurrence identity is distinct from evaluated
+symbol/value identity; redefinition, general namespace interpretation
+and evaluation are expressly deferred. The warnings are EXPECTED static
+evidence, not claims about diagnostics emitted by a historical compiler.
+Historical evaluation is DEFERRED outside the current profile. No
+contract gap or implementation defect is indicated. Neither initializer
+equality nor encounter order permits merging candidates or selecting a
+winner. No change to the binding or warning policy is justified.
+
+### 17.4 Existing invariants and regression coverage
+
+Reviewed existing implementation and synthetic tests at the characterizing
+revision; the immutable index groups by exact name and domain, not
+initializer; the binder retains the full group for multiple candidates.
+Existing generic coverage suffices for this review; no new production code
+or tests are introduced.
+
+| Concern | Existing evidence |
+| --- | --- |
+| Duplicate retention within/across documents; domain and occurrence identity | DeclarationPassTest, SymbolIndexBuilderTest, IndexReferenceTest, ReferenceResolutionTest.crossDocumentOrderIncludesRepeatedAndSharedEdgesOnlyOnce |
+| Identical and differing initializer representations do not cause merges | DeclarationDeterminismTest (seed-42 GLOBAL multiplicities), ReferenceResolutionTest.directionAndDefaultDuplicatesRetainExactIndexedGroup; SymbolIndexBuilder never examines initializer values |
+| Candidate add/remove, exact case/domain and conditional VARIABLE role | ReferenceDeterminismTest.addingAndRemovingEligibleCandidatesChangesExactlyTheDisposition, ReferenceResolutionTest.exactCaseAndDomainLookup, ReferenceRoleTest |
+| Multiple references retained separately, full candidate group shared | StaticSemanticAnalyzerTest.largeAmbiguousGroupIsSharedThroughPublishedModel, ReferenceResolutionTest.separateOccurrencesShareTargetButNotProvenance |
+| Reordering, deterministic findings, provenance conservation | DeclarationDeterminismTest, ReferenceDeterminismTest, StaticSemanticAnalyzerTest.sameSpanWarningsRetainAllThreeStagesAndStableOrder; actual SemanticCorpusIT repeatability |
+| Binding-sensitive fingerprint even with unchanged aggregate counts | SemanticCorpusReportTest.stableOccurrenceFingerprintDetectsChangedBindingEvenWithUnchangedCounts; SemanticOccurrenceFingerprint incorporates group membership provenance and group ordinals |
+
+### 17.5 Acceptance disposition
+
+| Criteria | Result |
+| --- | --- |
+| AC-01–04 | Four findings reconciled, exact occurrence locations/domain, declaration-group metadata, initializer categories, include-relative order, compiler evidence and restricted scope reviewed; exact historical spellings cross-checked read-only and not exported under the existing metadata-only boundary. |
+| AC-05–08 | Full candidate retention reviewed; four EXPECTED dispositions, no unapproved precedence/suppression and no identified correctable contract gap. Evaluation/redefinition remains expressly deferred. |
+| AC-09–10 | Existing invariants and tests reviewed against the verified revision, report ordering and recomputed baseline digest verified. |
+| AC-11–12 | The remaining 241 warnings are reserved for the separate baseline gate; no source-specific exceptions, warning suppression or implementation changes. |
+| AC-13–14 | Conditional corrective-change regression/recharacterization not applicable; the existing actual developer regression and successful characterization are recorded. |
+| AC-15 | Reviewed baseline acceptance remains an explicit separate gate. |
+
+Reference diagnostic reconciliation is complete as a metadata-only review.
+Do not mark the candidate digest reviewed or accepted yet. Next gate:
+review the remaining 241 warnings (including their previously approved
+§16 dispositions), explicitly approve the metadata digest and perform
+the existing pinned baseline comparison before closing parent Task 6.
