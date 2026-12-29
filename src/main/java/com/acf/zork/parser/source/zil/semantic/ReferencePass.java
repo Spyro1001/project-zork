@@ -16,10 +16,14 @@ final class ReferencePass {
     }
 
     ReferencePassResult analyze(PropertyPassResult input, ReferenceLimits limits) {
+        return analyze(input, limits, SemanticBudget.standalone());
+    }
+
+    ReferencePassResult analyze(PropertyPassResult input, ReferenceLimits limits, SemanticBudget budget) {
         Objects.requireNonNull(input, "input");
         Objects.requireNonNull(limits, "limits");
         if (!input.successful()) throw new IllegalArgumentException("Reference analysis requires successful property classification");
-        return new Session(input, limits).run();
+        return new Session(input, limits, Objects.requireNonNull(budget, "budget")).run();
     }
 
     private static final class Session {
@@ -34,8 +38,10 @@ final class ReferencePass {
         private int diagnosticsRemaining;
         private int referencesExamined;
         private boolean exhausted;
+        private final SemanticBudget budget;
 
-        Session(PropertyPassResult input, ReferenceLimits limits) {
+        Session(PropertyPassResult input, ReferenceLimits limits, SemanticBudget budget) {
+            this.budget = budget;
             this.input = input;
             index = input.symbolIndex().orElseThrow();
             findings = new ArrayList<>(input.semanticDiagnostics());
@@ -50,6 +56,10 @@ final class ReferencePass {
                 var span = declaration.provenance().span();
                 if (span.length() > traversalRemaining) {
                     exhaust("Reference traversal budget exhausted", span);
+                    break;
+                }
+                if (!budget.chargeTraversal(span.length())) {
+                    exhaust("Analysis traversal budget exhausted", span);
                     break;
                 }
                 traversalRemaining -= span.length();
@@ -87,6 +97,9 @@ final class ReferencePass {
 
         private boolean report(SemanticDiagnosticCode code, String message, SourceSpan span) {
             if (diagnosticsRemaining == 0) return exhaust("Reference diagnostic budget exhausted", span);
+            if (!budget.chargeDiagnostic()) {
+                return exhaust("Analysis diagnostic budget exhausted", span);
+            }
             diagnosticsRemaining--;
             findings.add(new SemanticDiagnostic(code, message, span));
             return true;

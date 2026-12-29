@@ -137,6 +137,48 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>semantic-corpus</id>
+            <properties>
+                <zork.source.root></zork.source.root>
+                <zork.importer.revision></zork.importer.revision>
+                <zork.semantic.manifest></zork.semantic.manifest>
+                <zork.semantic.manifest.sha256></zork.semantic.manifest.sha256>
+                <zork.semantic.baseline.sha256></zork.semantic.baseline.sha256>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>semantic-corpus-characterization</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <includes>
+                                        <include>**/SemanticCorpusIT.java</include>
+                                    </includes>
+                                    <failIfNoTests>true</failIfNoTests>
+                                    <systemPropertyVariables>
+                                        <zork.source.root>${zork.source.root}</zork.source.root>
+                                        <zork.importer.revision>${zork.importer.revision}</zork.importer.revision>
+                                        <zork.semantic.manifest>${zork.semantic.manifest}</zork.semantic.manifest>
+                                        <zork.semantic.manifest.sha256>${zork.semantic.manifest.sha256}</zork.semantic.manifest.sha256>
+                                        <zork.semantic.baseline.sha256>${zork.semantic.baseline.sha256}</zork.semantic.baseline.sha256>
+                                        <zork.semantic.results.directory>${project.build.directory}/semantic-corpus-results</zork.semantic.results.directory>
+                                    </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/semantic-corpus-reports</reportsDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
 </project>

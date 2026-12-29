@@ -5,9 +5,13 @@
 Status: developer-approved parent architecture and restricted static
 declaration language contract. Task 6a is accepted as a documentation-only
 increment; Tasks 6b and 6c are implemented, developer-verified and closed.
-Task 6d is implemented, developer-verified and closed. Task 6e is implemented, developer-verified and closed (historical metadata characterization deferred); Task 6f remains pending. No publicly completed semantic analyzer,
-historical semantic characterization, compiler equivalence, or game-content
-reconstruction is claimed.
+Task 6d is implemented, developer-verified and closed. Task 6e is implemented,
+developer-verified and closed. Task 6f's public restricted semantic analyzer
+and metadata-only characterization harness are implemented and locally
+verified with synthetic fixtures; developer Maven verification and historical
+metadata characterization/reconciliation remain pending. No historical
+semantic acceptance, compiler equivalence, or game-content reconstruction
+is claimed.
 
 ## 1. Historical evidence and scope
 
@@ -1238,3 +1242,179 @@ of AC-6e-26 remains explicitly deferred to Task 6f. No new assistant
 Maven run, packaging audit or historical characterization is claimed.
 This documentation-only closeout does not change the verified implementation.
 Full semantic integration and final acceptance remain Task 6f.
+
+## 15. Task 6f — Integration and final acceptance (implemented, pending developer verification)
+
+Developer approved the unified facade, fixed pass order, invocation-local
+state, aggregate accounting, canonical diagnostic aggregation, source/model
+invariants, synthetic integration and metamorphic coverage, and metadata-only
+historical characterization on 2026-12-28, following the Task 6e closeout at
+`99910e6e6ead52f8391f0d2a2b1245b2903c5dec`.
+
+### 15.1 Public boundary and lifecycle
+
+`StaticSemanticAnalyzer.analyze(ResolvedSource)` (or its explicit
+`SemanticAnalysisLimits` overload) is the sole public orchestration
+boundary. The package-private component entry points remain independent
+for testing. There is no configurable pass order, framework, execution
+engine or filesystem/network access. Declaration recognition must establish
+an error-free complete symbol index before classification; classification
+must be error-free and complete before binding. The reference pass must
+complete before assembly of the existing `SemanticModel` and
+`SemanticAnalysisResult.Success`. Every unsuccessful pass produces
+`SemanticAnalysisResult.Failure` with the original `ResolvedSource` and
+accumulated findings, never an authoritative partial model or index.
+Warnings (including unsupported, unresolved and ambiguous occurrences) do
+not block subsequent passes. Fatal shape findings allow independent siblings
+within the current pass to be inspected, but no dependent pass runs.
+Unexpected programming/invariant failures remain explicit.
+
+All sessions and the aggregate `SemanticBudget` are invocation-local.
+The facade does not reparse, resolve includes, walk the AST again for
+assembly, or implement additional language rules. Existing model and
+pass-result constructors enforce provenance, ordering, occurrence
+conservation, indexed-symbol consistency, property ownership, complete
+classification, and binding consistency. The complete pipeline preserves
+original nodes, source/importer identity, warnings, repeated properties,
+unaccepted candidates and shared ambiguity groups. Diagnostic publication
+uses the existing comparator: path, start offset, end offset, stage
+precedence, stable emission order for remaining ties; no deduplication.
+Previously accepted diagnostics are carried through the passes once.
+All current lexical, syntactic and include findings prevent accepted input;
+the combined diagnostic contract still retains prior diagnostics.
+
+### 15.2 Budget reconciliation
+
+Existing local allowances are unchanged, now exposed as public immutable
+configuration records so callers can supply an explicit analysis policy.
+The facade owns two additional shared ceilings.
+
+| Allowance | Declaration | Property | Reference | Aggregate default |
+| --- | ---: | ---: | ---: | ---: |
+| Traversal units | 1,049,600 | 1,049,600 | 1,049,600 | 3,148,800 |
+| Candidates / properties / references | 32,768 | 32,768 | 98,304 | Not combined |
+| Declared symbols / annotated expressions | 65,536 | 65,536 | N/A | Not combined |
+| New ordinary semantic findings | 32,768 | 32,768 | 32,768 | 32,768 |
+
+The aggregate traversal charge uses exactly the same units and admission
+sites as the existing local traversal contracts: a document span length + 1
+for recognition, eligible declaration span length for classification, and
+property-bearing declaration span length for references. A span visited in
+multiple passes costs units each time. No speculative weighted sum,
+wall-clock limit, additional source scan, or new parser nesting limit is
+introduced. The default aggregate traversal cap equals the three local
+defaults combined; callers may set a lower aggregate cap. The diagnostic
+allowance counts newly emitted semantic findings once at the emission site,
+not cumulative result copies or prior lexical/syntax/include findings.
+The first exhausted local or aggregate allowance terminates the appropriate
+pass, with local precedence when both limits are exceeded simultaneously.
+The terminal `SEMANTIC_RESOURCE_LIMIT_EXCEEDED` finding is reserved outside
+the ordinary diagnostic allowances. Zero is valid and exact-limit admission
+succeeds. No subsequent pass runs after exhaustion. No shared mutable global
+state survives the invocation.
+
+### 15.3 Metadata characterization and regression
+
+New opt-in Maven profile `semantic-corpus` executes `SemanticCorpusIT`
+against an explicitly supplied local, byte-verified source inventory.
+It does not fetch, alter or copy source. The existing reviewed release
+119 / serial 880429 manifest is the default; an external manifest requires
+its independently reviewed canonical JSON and SHA-256. No independently
+reviewed manifests for the other two requested corpora are currently
+committed and no historical checkouts were available in this execution
+environment. These remain acceptance prerequisites, not inferred from source
+or generated automatically.
+
+The test characterizes include and semantic outcomes independently, executes
+twice, compares deterministic report bytes, verifies the original inventory
+again, and atomically publishes
+`target/semantic-corpus-results/semantic-report.json`. Any stale report is
+removed before prerequisites. A rejected include or semantic pass produces
+a location-bearing metadata-only rejection report and the explicit profile
+fails rather than falsely reporting successful semantic acceptance.
+Prerequisite rejection produces no report. Baseline mismatch also fails.
+An initial complete characterization without a reviewed baseline is an
+observation, not final historical acceptance.
+
+The report includes manifest fingerprint, importer identity, completion
+status, aggregate classification and reference counts by category and
+domain, diagnostic codes/severity/locations, and an occurrence-metadata
+SHA-256 incorporating provenance, classification, index membership and
+binding dispositions/target identities. This fingerprint is non-reconstructive:
+no source spelling, literal, AST, diagnostic message, symbol names,
+individual relationships, or detailed game-specific content are serialized.
+Groups are fingerprinted once and ambiguous references use group ordinals,
+avoiding per-reference group expansion. A synthetic regression verifies
+that changing a binding with unchanged aggregate counts changes the
+fingerprint. The baseline SHA-256 excludes importer identity so a reviewed
+metadata baseline remains comparable across importer revisions. The report
+itself includes importer identity; output is UTF-8 with explicit LF.
+
+After verifying the ordinary build, run (PowerShell; use an authorized
+local source root and current clean importer revision):
+
+```powershell
+$revision = git rev-parse HEAD
+.\mvnw.cmd clean verify -Psemantic-corpus "-Dzork.source.root=C:\path\to\verified-source" "-Dzork.importer.revision=$revision"
+```
+
+Preserve and review the metadata report externally before the next clean
+build. To check against a reviewed baseline, add
+`"-Dzork.semantic.baseline.sha256=<reviewed-baseline-sha256>"`.
+To characterize a different independently reviewed inventory, also add
+`"-Dzork.semantic.manifest=<canonical-manifest-path>"` and
+`"-Dzork.semantic.manifest.sha256=<independently-reviewed-sha256>"`.
+No baseline is auto-approved or committed. Reconcile rejected input and
+findings with the approved restricted language profile before closure.
+
+### 15.4 Acceptance criteria (approved Task 6f review)
+
+| ID | Disposition |
+| --- | --- |
+| AC-6f-01 | Implemented public stateless facade. |
+| AC-6f-02 | Fixed declaration/classification/reference dependency order. |
+| AC-6f-03 | Synthetic full-pipeline reconciliation with existing passes and complete compatibility regression. |
+| AC-6f-04 | Repeated, independent and concurrent synthetic success/failure isolation. |
+| AC-6f-05 | All component allowance contracts preserved; facade boundary coverage. |
+| AC-6f-06 | Aggregate traversal and diagnostic admission, exact boundary and default shared-ceiling tests pass. |
+| AC-6f-07 | Canonical diagnostic order, same-span finding conservation, prior-stage contract retained. |
+| AC-6f-08 | Fatal declaration/property short-circuit and recoverable reference findings tested. |
+| AC-6f-09 | Existing immutable model invariants and occurrence conservation exercised end to end. |
+| AC-6f-10 | Forward, backward and cross-document reference tests pass; repeated includes do not duplicate analysis. |
+| AC-6f-11 | Ambiguous, unresolved, and review-required outcomes preserved and characterized. |
+| AC-6f-12 | Repeated, relocated and concurrent analyses compared; fresh budget after failure. |
+| AC-6f-13 | Seed-42 synthetic conservation, suppression, case/domain, whitespace/CRLF, independent additions, and candidate addition/removal regressions. |
+| AC-6f-14 | **Pending:** historical executions for all three approved/pinned inventories. Harness implemented; first reviewed manifest available, other independently reviewed manifests and local source roots required. |
+| AC-6f-15 | **Pending:** review/reconcile observed historical metadata; no historical findings fabricated. |
+| AC-6f-16 | Baseline comparison mechanism and synthetic metadata/fingerprint regression verified; **historical baselines pending review.** |
+| AC-6f-17 | No runtime evaluation, world-model construction, game-specific extraction or new production dependencies. |
+| AC-6f-18 | Java 25 compatibility regression 5,177/5,177; actual Maven/JUnit regression pending developer verification. |
+| AC-6f-19 | **Pending:** Java 25 Maven clean verify on the feature branch; local offline attempt blocked before compilation by absent Spring Boot 4.2.1 parent. |
+| AC-6f-20 | **Pending final acceptance:** synthetic integration verified; historical metadata and developer Maven acceptance remain open. |
+
+### 15.5 Verification evidence
+
+The source-tooling snapshot (331 source/test/resource blobs) was verified
+against the exact GitHub feature-branch tree preceding implementation.
+Java 25.0.1 compiled the source tooling and tests directly using cached
+Jackson API jars and the previous temporary JUnit-compatible
+annotation/assertion reflection runner (not the actual JUnit engine).
+Three new ordinary synthetic test classes add **47** invocations:
+16 unified analyzer, 25 budget and 6 characterization/report tests.
+Focused tests **47/47**, full compatibility regression **5,177/5,177**,
+zero failures/skips in this Linux environment. Synthetic profile method
+smoke execution produced identical report bytes and baseline digest on
+repeat, rejected a mismatched baseline, and removed stale output after a
+missing-root failure. That method smoke test is not actual Maven/Surefire
+profile execution. No temporary stubs, reports, or generated source are
+included in the implementation.
+
+Actual Java 25 Maven offline `clean verify` stopped before compilation:
+the Spring Boot 4.2.1 parent is absent from the local repository; external
+Maven Central access is unavailable. The POM adds the opt-in test profile
+only, with no dependency or ordinary lifecycle change. Expected ordinary
+developer baseline: **5,177 reported, 5,157 passed, zero failures/errors,
+20 established Windows filesystem-capability skips**. Parent Task 6 and
+Task 6f remain open pending actual developer regression and metadata
+characterization/reconciliation. No historical or compiler-equivalence
+claim is made.

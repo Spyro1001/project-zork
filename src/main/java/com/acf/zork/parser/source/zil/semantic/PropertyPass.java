@@ -21,10 +21,14 @@ final class PropertyPass {
     }
 
     PropertyPassResult analyze(DeclarationPassResult input, PropertyLimits limits) {
+        return analyze(input, limits, SemanticBudget.standalone());
+    }
+
+    PropertyPassResult analyze(DeclarationPassResult input, PropertyLimits limits, SemanticBudget budget) {
         Objects.requireNonNull(input, "input");
         Objects.requireNonNull(limits, "limits");
         if (!input.successful()) throw new IllegalArgumentException("Classification requires a successful declaration pass");
-        return new Session(input, limits).run();
+        return new Session(input, limits, Objects.requireNonNull(budget, "budget")).run();
     }
 
     private static final class Session {
@@ -42,8 +46,10 @@ final class PropertyPass {
         private int malformedProperties;
         private int expressionsAnnotated;
         private boolean exhausted;
+        private final SemanticBudget budget;
 
-        Session(DeclarationPassResult input, PropertyLimits limits) {
+        Session(DeclarationPassResult input, PropertyLimits limits, SemanticBudget budget) {
+            this.budget = budget;
             this.input = input;
             index = input.symbolIndex().orElseThrow();
             findings = new ArrayList<>(input.semanticDiagnostics());
@@ -59,6 +65,10 @@ final class PropertyPass {
                     var span = declaration.provenance().span();
                     if (span.length() > traversalRemaining) {
                         exhaust("Property traversal budget exhausted", span);
+                        break;
+                    }
+                    if (!budget.chargeTraversal(span.length())) {
+                        exhaust("Analysis traversal budget exhausted", span);
                         break;
                     }
                     traversalRemaining -= span.length();
@@ -167,6 +177,9 @@ final class PropertyPass {
         private boolean report(SemanticDiagnostic diagnostic) {
             if (diagnosticsRemaining == 0) {
                 return exhaust("Property diagnostic budget exhausted", diagnostic.span());
+            }
+            if (!budget.chargeDiagnostic()) {
+                return exhaust("Analysis diagnostic budget exhausted", diagnostic.span());
             }
             diagnosticsRemaining--;
             findings.add(diagnostic);

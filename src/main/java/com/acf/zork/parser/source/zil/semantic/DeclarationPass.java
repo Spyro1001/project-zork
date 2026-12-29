@@ -18,8 +18,12 @@ final class DeclarationPass {
     }
 
     DeclarationPassResult analyze(ResolvedSource source, DeclarationLimits limits) {
+        return analyze(source, limits, SemanticBudget.standalone());
+    }
+
+    DeclarationPassResult analyze(ResolvedSource source, DeclarationLimits limits, SemanticBudget budget) {
         return new Session(Objects.requireNonNull(source, "source"),
-                Objects.requireNonNull(limits, "limits")).run();
+                Objects.requireNonNull(limits, "limits"), Objects.requireNonNull(budget, "budget")).run();
     }
 
     private static final class Session {
@@ -35,8 +39,10 @@ final class DeclarationPass {
         private int remainingSymbols;
         private int remainingDiagnostics;
         private boolean exhausted;
+        private final SemanticBudget budget;
 
-        Session(ResolvedSource source, DeclarationLimits limits) {
+        Session(ResolvedSource source, DeclarationLimits limits, SemanticBudget budget) {
+            this.budget = budget;
             this.source = source;
             remainingTraversalUnits = limits.maxTraversalUnits();
             candidateAllowance = limits.maxCandidates();
@@ -51,6 +57,10 @@ final class DeclarationPass {
                 long units = (long) span.length() + 1;
                 if (units > remainingTraversalUnits) {
                     exhaust("Declaration traversal budget exhausted", new SourceSpan(span.sourcePath(), span.start(), span.start()));
+                    break;
+                }
+                if (!budget.chargeTraversal(units)) {
+                    exhaust("Analysis traversal budget exhausted", new SourceSpan(span.sourcePath(), span.start(), span.start()));
                     break;
                 }
                 remainingTraversalUnits -= units;
@@ -128,6 +138,9 @@ final class DeclarationPass {
         private boolean report(SemanticDiagnostic diagnostic) {
             if (remainingDiagnostics == 0) {
                 return exhaust("Semantic diagnostic budget exhausted", diagnostic.span());
+            }
+            if (!budget.chargeDiagnostic()) {
+                return exhaust("Analysis diagnostic budget exhausted", diagnostic.span());
             }
             remainingDiagnostics--;
             findings.add(diagnostic);
