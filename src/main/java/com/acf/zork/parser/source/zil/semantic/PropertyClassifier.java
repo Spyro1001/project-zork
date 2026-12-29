@@ -60,7 +60,15 @@ final class PropertyClassifier {
         if (operands.size() != 1) return invalid(fixed, "Property requires exactly one effective operand", span);
         var operand = operands.getFirst();
         if (fixed == NUMERIC && operand.kind() == INTEGER_LITERAL) return supported(fixed);
+        if (fixed == ACTION && isNonReferenceActionOperand(operand)) return supported(fixed);
         return check(fixed, operands, List.of(fixed == DESCRIPTION ? STRING_LITERAL : SYMBOLIC_IDENTIFIER));
+    }
+
+    /** Exact literal syntax only; no numeric conversion or runtime interpretation. */
+    static boolean isNonReferenceActionOperand(SemanticExpression expression) {
+        return expression instanceof LiteralExpression literal
+                && literal.kind() == INTEGER_LITERAL
+                && literal.sourceNode().token().lexeme().equals("0");
     }
 
     private Assessment direction(List<SemanticExpression> operands, SourceSpan span, boolean readerDependent) {

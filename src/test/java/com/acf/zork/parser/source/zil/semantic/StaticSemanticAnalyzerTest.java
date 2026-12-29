@@ -205,6 +205,82 @@ class StaticSemanticAnalyzerTest {
         assertEquals(model, complete(analyzer.analyze(source)));
     }
 
+    @ParameterizedTest @ValueSource(strings = {
+            "<OBJECT SENSOR (ACTION 0)>",
+            "<ROOM WORKSHOP (ACTION 0)>",
+            "<OBJECT SENSOR (ACTION ;OLD 0)>",
+            "<OBJECT\r\n SENSOR (ACTION\r\n 0)>"
+    })
+    void exactZeroRetainsOriginalAnnotationWithoutReference(String text) throws Exception {
+        var input = source(root, Map.of("test.zil", text));
+        var model = complete(analyzer.analyze(input));
+        var property = model.declarations().getFirst().properties().getFirst();
+        assertEquals(new PropertyClassification(PropertyRole.ACTION, PropertyDisposition.SUPPORTED),
+                property.classification());
+        var literal = assertInstanceOf(LiteralExpression.class, property.expressions().getFirst());
+        assertEquals(ExpressionKind.INTEGER_LITERAL, literal.kind());
+        assertSame(property.sourceNode().children().getLast(), literal.sourceNode());
+        assertEquals(literal.sourceNode().span(), literal.provenance().span());
+        assertEquals("0", literal.sourceNode().token().lexeme());
+        assertTrue(model.references().isEmpty());
+        assertTrue(model.semanticDiagnostics().isEmpty());
+        assertEquals(model, complete(analyzer.analyze(input)));
+    }
+
+    @Test void mixedActionOperandsConservePropertiesAndAllSymbolicOutcomes() throws Exception {
+        var input = source(root, Map.of("test.zil",
+                "<OBJECT SENSOR (ACTION 0) (ACTION CHECK) (ACTION MISSING) "
+                        + "(ACTION DUP) (ACTION <COMPUTE>)> "
+                        + "<ROUTINE CHECK ()> <ROUTINE DUP ()> <ROUTINE DUP ()>"));
+        var properties = new PropertyPass().analyze(new DeclarationPass().analyze(input));
+        assertTrue(properties.successful());
+        assertEquals(5, properties.propertyCandidatesExamined());
+        assertEquals(5, properties.expressionsAnnotated());
+        assertEquals(0, properties.malformedProperties());
+        var references = new ReferencePass().analyze(properties);
+        assertTrue(references.successful());
+        assertEquals(4, references.referencesExamined());
+        var model = complete(analyzer.analyze(input));
+        assertEquals(5, model.declarations().getFirst().properties().size());
+        assertEquals(references.references(), model.references());
+        assertEquals(4, model.references().size());
+        assertInstanceOf(ResolvedReference.class, model.references().get(0).resolution());
+        assertInstanceOf(UnresolvedReference.class, model.references().get(1).resolution());
+        assertInstanceOf(AmbiguousReference.class, model.references().get(2).resolution());
+        assertInstanceOf(ReviewRequiredReference.class, model.references().get(3).resolution());
+        assertEquals(model, complete(analyzer.analyze(input)));
+    }
+
+    @Test void zeroChargesNoReferenceBudgetButLiteralStillChargesExpressionBudget() throws Exception {
+        var input = source(root, Map.of("test.zil", "<OBJECT SENSOR (ACTION 0)>"));
+        var limits = new SemanticAnalysisLimits(DeclarationLimits.DEFAULT,
+                new PropertyLimits(1000, 1, 1, 0), new ReferenceLimits(1000, 0, 0), 10000, 0);
+        var model = complete(analyzer.analyze(input, limits));
+        assertTrue(model.references().isEmpty());
+        assertEquals(1, model.declarations().getFirst().properties().getFirst().expressions().size());
+        var noExpressions = new SemanticAnalysisLimits(DeclarationLimits.DEFAULT,
+                new PropertyLimits(1000, 1, 0, 0), new ReferenceLimits(1000, 0, 0), 10000, 0);
+        assertEquals(List.of(SEMANTIC_RESOURCE_LIMIT_EXCEEDED),
+                failed(analyzer.analyze(input, noExpressions)).semanticDiagnostics().stream()
+                        .map(SemanticDiagnostic::code).toList());
+        assertEquals(model, complete(analyzer.analyze(input, limits)));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {
+            "<DIRECTIONS ACTION> <OBJECT SENSOR (ACTION 0)>",
+            "<OBJECT SENSOR (ACTION ;%0 0)>"
+    })
+    void zeroInReviewRequiredContextDoesNotSuppressReviewEvidence(String text) throws Exception {
+        var model = complete(analyzer.analyze(source(root, Map.of("test.zil", text))));
+        var property = model.declarations().stream().filter(d -> !d.properties().isEmpty())
+                .findFirst().orElseThrow().properties().getFirst();
+        assertEquals(PropertyDisposition.REVIEW_REQUIRED, property.classification().disposition());
+        assertEquals(1, model.references().size());
+        assertInstanceOf(ReviewRequiredReference.class, model.references().getFirst().resolution());
+        assertEquals(List.of(UNSUPPORTED_PROPERTY_FORM, UNSUPPORTED_REFERENCE),
+                model.semanticDiagnostics().stream().map(SemanticDiagnostic::code).toList());
+    }
+
     @Test void largeAmbiguousGroupIsSharedThroughPublishedModel() throws Exception {
         int n = 5_000;
         var input = source(root, Map.of("test.zil",

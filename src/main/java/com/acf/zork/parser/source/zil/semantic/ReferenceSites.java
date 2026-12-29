@@ -19,7 +19,10 @@ final class ReferenceSites {
         return switch (property.classification().role()) {
             case NUMERIC -> operands.size() == 1 && operands.getFirst().kind() != INTEGER_LITERAL
                     ? operand(operands, 0, CONSTANT, visitor) : true;
-            case ACTION -> operands.size() != 1 || operand(operands, 0, ROUTINE, visitor);
+            case ACTION -> operands.size() != 1
+                    || (property.classification().disposition() == PropertyDisposition.SUPPORTED
+                        && PropertyClassifier.isNonReferenceActionOperand(operands.getFirst()))
+                    || operand(operands, 0, ROUTINE, visitor);
             case CONTAINMENT -> operands.size() != 1 || operand(operands, 0, ENTITY, visitor);
             case DECLARED_DEFAULT -> head(property, PROPERTY_DEFAULT, visitor)
                     && explicitValues(operands, visitor);

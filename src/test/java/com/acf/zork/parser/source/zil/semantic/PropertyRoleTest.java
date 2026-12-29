@@ -20,7 +20,8 @@ class PropertyRoleTest {
     static Stream<Arguments> supported() {
         return Stream.of(
                 Arguments.of("(DESC \"sensor\")",DESCRIPTION), Arguments.of("(DESC \"\")",DESCRIPTION),
-                Arguments.of("(ACTION CHECK)",ACTION), Arguments.of("(IN STORAGE)",CONTAINMENT),
+                Arguments.of("(ACTION CHECK)",ACTION), Arguments.of("(ACTION 0)",ACTION),
+                Arguments.of("(ACTION ;OLD 0)",ACTION), Arguments.of("(IN STORAGE)",CONTAINMENT),
                 Arguments.of("(FLAGS ENABLED)",FLAGS), Arguments.of("(FLAGS READY READY ACTIVE)",FLAGS),
                 Arguments.of("(SYNONYM SENSOR PROBE)",VOCABULARY), Arguments.of("(ADJECTIVE BRASS)",VOCABULARY),
                 Arguments.of("(SIZE 0)",NUMERIC), Arguments.of("(SIZE -1234567890123456789012345)",NUMERIC),
@@ -41,6 +42,9 @@ class PropertyRoleTest {
                 Arguments.of("(DESC 1)",DESCRIPTION),Arguments.of("(DESC !\\A)",DESCRIPTION),
                 Arguments.of("(ACTION)",ACTION),Arguments.of("(ACTION A B)",ACTION),
                 Arguments.of("(ACTION 1)",ACTION),Arguments.of("(ACTION \"A\")",ACTION),
+                Arguments.of("(ACTION -1)",ACTION),Arguments.of("(ACTION 00)",ACTION),
+                Arguments.of("(ACTION -0)",ACTION),Arguments.of("(ACTION \"0\")",ACTION),
+                Arguments.of("(ACTION 0 CHECK)",ACTION),
                 Arguments.of("(IN)",CONTAINMENT),Arguments.of("(IN A B)",CONTAINMENT),
                 Arguments.of("(IN 1)",CONTAINMENT),Arguments.of("(IN \"place\")",CONTAINMENT),
                 Arguments.of("(FLAGS)",FLAGS),Arguments.of("(FLAGS A 1)",FLAGS),
@@ -67,6 +71,7 @@ class PropertyRoleTest {
                 Arguments.of("(SIZE <+ 1 2>)",NUMERIC),Arguments.of("(SIZE ,LIMIT)",NUMERIC),
                 Arguments.of("(SIZE .LIMIT)",NUMERIC),Arguments.of("(SIZE #BYTE 2)",NUMERIC),
                 Arguments.of("(ACTION <COMPUTE>)",ACTION),Arguments.of("(ACTION ,HANDLER)",ACTION),
+                Arguments.of("(ACTION '0)",ACTION),Arguments.of("(ACTION %0)",ACTION),
                 Arguments.of("(ACTION X!-OBLIST)",ACTION),Arguments.of("(ACTION A\\ B)",ACTION),
                 Arguments.of("(IN <COMPUTE>)",CONTAINMENT),Arguments.of("(IN ,CONTAINER)",CONTAINMENT),
                 Arguments.of("(FLAGS A ,B)",FLAGS),Arguments.of("(FLAGS X!-OBLIST)",FLAGS),

@@ -9,9 +9,10 @@ Task 6d is implemented, developer-verified and closed. Task 6e is implemented,
 developer-verified and closed. Task 6f's public restricted semantic analyzer
 and metadata-only characterization harness are implemented and locally
 verified with synthetic fixtures and developer Maven regression; historical
-metadata characterization/reconciliation remains pending. No historical
-semantic acceptance, compiler equivalence, or game-content reconstruction
-is claimed.
+metadata characterization/reconciliation remains pending. Task 6f.1's narrow ACTION operand amendment and synthetic regression
+cases are implemented; execution and successful historical acceptance
+remain pending. No historical semantic acceptance, compiler equivalence,
+or game-content reconstruction is claimed.
 
 ## 1. Historical evidence and scope
 
@@ -797,7 +798,7 @@ unknown properties.
 | --- | --- | --- |
 | DESC | DESCRIPTION | One string literal. |
 | SIZE, CAPACITY, VALUE, TVALUE | NUMERIC | One integer literal or ordinary bare symbol (constant-reference position; not resolved). |
-| ACTION | ACTION | One ordinary bare symbol (routine-reference position). |
+| ACTION | ACTION | One ordinary bare symbol (routine-reference position), or the exact integer literal `0` (non-reference operand; Task 6f.1). |
 | IN | CONTAINMENT | One ordinary bare symbol (entity-reference position), except directional patterns discussed below. |
 | FLAGS | FLAGS | One or more ordinary bare symbols; order and duplicates preserved, no flag-value or namespace inference. |
 | SYNONYM, ADJECTIVE | VOCABULARY | One or more ordinary bare symbols, no reference inference. |
@@ -1067,7 +1068,7 @@ assertion. Positions are zero-based within the effective operand sequence
 | Classified role | Reference position and domain |
 | --- | --- |
 | NUMERIC | Single non-integer operand, CONSTANT. Integer is literal, not a reference. |
-| ACTION | Single operand, ROUTINE. |
+| ACTION | Single operand, ROUTINE; omit the site for a SUPPORTED exact integer literal `0` (Task 6f.1). |
 | CONTAINMENT | Single operand, ENTITY. |
 | DECLARED_DEFAULT | Exact property head, PROPERTY_DEFAULT; explicit direct comma/global-value operands, VARIABLE. Other value forms do not establish domains. |
 | UNKNOWN | Explicit direct comma/global-value operands retain VARIABLE review evidence, without binding or inference from the unknown property's name. |
@@ -1424,3 +1425,65 @@ or claim a new assistant Maven run or historical profile execution. Parent
 Task 6 and Task 6f remain open pending historical metadata characterization,
 reconciliation and reviewed baselines (AC-6f-14 through AC-6f-16 and
 AC-6f-20). No historical or compiler-equivalence claim is made.
+
+
+## 16. Task 6f.1 — Historical semantic contract reconciliation
+
+Developer-approved recommendations R-01 through R-05 and AC-6f.1-01
+through AC-6f.1-28. The initial historical report at importer revision
+`0cdb8cefa24e174fc0217acdf4702421fe151646` returned SEMANTIC_REJECTED:
+10 inventory/resolved documents, nine include occurrences, no unreferenced
+files, 244 semantic diagnostics (243 warnings and one error). All diagnostic
+locations were reconciled with the reviewed source inventory by category.
+No game-specific source expressions, identifiers, narrative, level data,
+or binding relationships are reproduced in this documentation.
+
+| Finding | Count | Approved disposition |
+| --- | ---: | --- |
+| Unknown property role | 236 | Review required; unchanged restricted vocabulary |
+| Escaped vocabulary operand | 1 | Review required; no identifier decoding |
+| Duplicate declarations | 2 | Preserve all candidates; no redefinition evaluation |
+| Unsupported nested/reader contexts | 4 | Preserve review evidence; no promotion or evaluation |
+| Invalid ACTION operand | 1 | Amend exact operand grammar below |
+
+### 16.1 Restricted amendment
+
+A single `ACTION` operand may be an eligible bare routine symbol or the
+exact INTEGER token with lexeme `0`. Preserve the literal annotation and
+provenance; do not convert numeric spellings or assign runtime meaning.
+Other integer spellings (including `00` and `-0`) and string literals
+remain invalid. Lexical symbols remain subject to the existing identifier
+contract; this does not add a new numeric syntax. Arity, suppression,
+reader precedence, direction-conflict detection and all other roles remain
+unchanged.
+
+`PropertyClassifier.isNonReferenceActionOperand` is the shared exact
+literal predicate. `ReferenceSites` skips the operand only when its ACTION
+classification is SUPPORTED and the predicate is true. Review-required
+contexts retain their existing binding-review evidence. There is no
+new expression kind, symbol domain, role, resource rule, dependency or
+runtime evaluation. A genuine fatal property error still prevents binding
+and publication of a semantic model.
+
+### 16.2 Regression and acceptance
+
+| Approved criteria | Implementation / verification status |
+| --- | --- |
+| AC-6f.1-01 | Read-only reconciliation accounted for 244/244 diagnostic records. |
+| AC-6f.1-02–09 | Contract amended; exact integer literal, noncanonical integers, string, arity, reader/quote regression cases and provenance assertions added. Execution pending. |
+| AC-6f.1-10–17 | Shared predicate, reference-site exclusion only for supported zero, mixed binding outcomes, independent accounting, resource boundary, repeatability and review-context tests; existing fatal and isolation tests retained. Execution pending. |
+| AC-6f.1-18–25 | Historical recharacterization, reconciliation of newly observable reference findings, reproducibility and independently reviewed successful baseline pending developer verification. No historical manifest or corpus edit. |
+| AC-6f.1-26 | Ordinary Java 25 Maven verification pending: this workspace has only Java 21 runtime, no javac, no Maven and no cached dependencies. |
+| AC-6f.1-27 | Change confined to generic static tooling, synthetic tests and documentation. No dependency, runtime, game-content or engine change. |
+| AC-6f.1-28 | This reconciliation record is present; successful semantic baseline remains pending. |
+
+Added 9 parameterized invocations in PropertyRoleTest and 8 invocations in
+StaticSemanticAnalyzerTest (17 total; projected ordinary count 5,194,
+including the existing 20 platform-dependent skips). No execution or
+successful compilation is claimed. The rejected report established repeatable
+rejection and unchanged local source through the existing harness; it did not
+run the reference pass, and its digest is not an accepted successful baseline.
+After ordinary regression, rerun the opt-in semantic-corpus profile using
+the reviewed local inventory and current importer revision. The 243 existing
+warnings should remain traceable; further reference diagnostics may appear.
+Do not pin a successful digest until review and repeated verification.
