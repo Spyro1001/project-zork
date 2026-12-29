@@ -1754,16 +1754,41 @@ gate is claimed. Expected developer Maven count: 5,205, including the
 | AC-6f-BA-07–12 | Reviewed inventory, two ambiguous symbol keys, four reconciled reference findings and all 245 warnings conserved; no error or unresolved reference. |
 | AC-6f-BA-13–19 | Strict byte comparison, equal-count binding mismatch, missing/corrupt/changed-schema resource, manifest pin, no overwrite or promotion, repeated comparison and mode validation tested. |
 | AC-6f-BA-20–21 | Synthetic tests use only synthetic data/test resources; external corpus remains explicitly opt-in. |
-| AC-6f-BA-22 | Java 25 compatibility regression passed; actual developer Maven verification pending. |
-| AC-6f-BA-23 | Pending developer execution of strict verification against the reviewed local corpus. |
-| AC-6f-BA-24 | Existing 20 developer platform skips accounted for; confirm on developer regression. |
+| AC-6f-BA-22 | Developer Maven regression passed: 5,205 tests, zero failures/errors, 20 established skips. |
+| AC-6f-BA-23 | Developer strict historical verification passed: COMPLETE, exact reviewed digest, one test, zero failures/errors/skips. |
+| AC-6f-BA-24 | Developer confirmed exactly 20 established platform skips in ordinary regression. |
 | AC-6f-BA-25–26 | Provenance, all diagnostic dispositions, verification commands and explicit evolution procedure documented. |
 | AC-6f-BA-27 | Test tooling, test resources, opt-in profile, LF rules and documentation only; no unrelated change. |
 
-The reviewed baseline is approved and promoted, but Task 6f remains
-open until the actual ordinary Maven regression and strict historical
-verification are recorded. The original Task 6f acceptance criteria also
-identify two additional historical corpora requiring independent reviewed
-manifests and metadata baselines; this increment accepts only the
-release 119 inventory and does not establish their acceptance or close
-parent Task 6.
+### 18.4 Developer verification and disposition (2026-12-28)
+
+The developer reported successful ordinary Maven regression for the reviewed
+baseline implementation, commit `ccd1513e82e3e1798353edf1021c2cd2c13e884d`:
+**5,205 tests run, zero failures, zero errors, 20 established platform
+skips (5,185 passed)**. This confirms the projected test total and the
+existing skip baseline.
+
+The developer also supplied the Maven Surefire console results from the
+explicit historical verification profile. `SemanticCorpusIT` reported:
+
+```text
+Semantic corpus VERIFY: COMPLETE; baseline SHA-256 601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+The elapsed time for SemanticCorpusIT was 0.913 seconds. This is
+developer-reported actual Maven execution evidence, not a new assistant
+build or independently obtained local report. The strict verification
+gate matched the exact committed canonical bytes and thereby the
+approved manifest, occurrence fingerprint, counters and diagnostics,
+as required by the test. No new source acquisition or analysis is
+performed for this documentation-only closeout.
+
+**Disposition:** All 27 AC-6f-BA criteria are satisfied for the
+reviewed release 119 / serial 880429 inventory. The reviewed baseline
+acceptance increment is verified and closed. Parent Task 6 acceptance
+remains pending: the original AC-6f-14 identifies two additional
+historical corpora requiring independently reviewed manifests and
+metadata baselines. No acceptance of those inventories is implied;
+resolve that scope explicitly at parent review before closing Task 6.
