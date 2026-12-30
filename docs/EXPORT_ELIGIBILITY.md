@@ -5,9 +5,9 @@
 **Status:** Parent architecture recommendations R1–R10 and acceptance
 criteria AC-8-01–AC-8-28 developer-approved. Task 8a contract, all eleven
 recommendations and AC-8a-01–AC-8a-28 developer-approved on 2026-12-30;
-ordinary developer Maven regression verification remains pending before
-8a closure. No executable implementation, test execution or baseline change
-is claimed.
+ordinary developer Maven regression verified (5,496 tests, zero failures/errors,
+20 established skips). Task 8a is accepted and closed. No executable
+implementation, assistant-side test execution or baseline change is claimed.
 
 ## 1. Approved parent architecture
 
@@ -36,7 +36,7 @@ game-content export or reconstruction, runtime semantics or execution.
 
 | Increment | Responsibility | Status |
 | --- | --- | --- |
-| 8a | Consumer eligibility and construct review contract | Approved; developer regression pending |
+| 8a | Consumer eligibility and construct review contract | Developer verified and closed |
 | 8b | Immutable review and eligibility model | Pending |
 | 8c | Deterministic review finding aggregation | Pending |
 | 8d | Consumer eligibility evaluation and enforcement contract | Pending |
@@ -277,10 +277,17 @@ one strict reference policy; preserved construct review evidence; distinct findi
 and policy-relative consequences; prevention of stale decisions; separation of
 eligibility and publication; and established engineering constraints. The approved
 contract is §§3.1–3.6, with acceptance criteria in §3.7. This is a
-documentation-only increment; no implementation or new test execution is claimed.
-AC-8a-28 remains pending ordinary developer Java 25 Maven regression verification
-before closure; the expected unchanged baseline is 5,496 reported tests, zero
-failures/errors and 20 established skips. This count is an expectation, not a new
-observed result. Exact Java records/enums, public interfaces, diagnostic
-identifiers, accounting limits and test counts are intentionally deferred to
-their respective implementation increments. Tasks 8b–8e remain pending.
+documentation-only increment; no executable implementation is claimed.
+
+### 3.9 Developer regression verification and closure (2026-12-30)
+
+The developer reported successful ordinary regression testing after the
+approval documentation commits ending at `c4d72cd17c72aa3d16d2005c1650a8818b0752fe`:
+**5,496 tests run, 5,476 passed, zero failures, zero errors, 20 established
+skips**. This matches the expected unchanged ordinary Maven baseline.
+AC-8a-28 is satisfied; all 28 Task 8a criteria are accepted and Task 8a is
+closed. This is developer-reported verification; no additional assistant-side
+Maven run, historical verification, executable change or baseline regeneration
+is claimed. Exact Java records/enums, public interfaces, diagnostic identifiers,
+accounting limits and test counts remain deferred to their respective increments.
+Task 8b is next for design review; parent Task 8 and Tasks 8b–8e remain open.
