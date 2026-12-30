@@ -3,9 +3,11 @@
 **F-012 / S-012 / Task 8 — 2026-12-30**
 
 **Status:** Parent architecture recommendations R1–R10 and acceptance
-criteria AC-8-01–AC-8-28 developer-approved. Task 8a is proposed for
-developer review; no executable implementation, test execution, baseline
-change or approval of Task 8a is implied.
+criteria AC-8-01–AC-8-28 developer-approved. Task 8a contract, all eleven
+recommendations and AC-8a-01–AC-8a-28 developer-approved on 2026-12-30;
+ordinary developer Maven regression verification remains pending before
+8a closure. No executable implementation, test execution or baseline change
+is claimed.
 
 ## 1. Approved parent architecture
 
@@ -34,7 +36,7 @@ game-content export or reconstruction, runtime semantics or execution.
 
 | Increment | Responsibility | Status |
 | --- | --- | --- |
-| 8a | Consumer eligibility and construct review contract | Proposed |
+| 8a | Consumer eligibility and construct review contract | Approved; developer regression pending |
 | 8b | Immutable review and eligibility model | Pending |
 | 8c | Deterministic review finding aggregation | Pending |
 | 8d | Consumer eligibility evaluation and enforcement contract | Pending |
@@ -79,7 +81,7 @@ inventory gates are unchanged.
 | AC-8-27 | Ordinary Java 25 Maven regression passes without unexpected failures or skips. |
 | AC-8-28 | Documentation, requirements and acceptance evidence are reconciled before parent closure. |
 
-## 3. Task 8a — Proposed consumer eligibility and construct review contract
+## 3. Task 8a — Approved consumer eligibility and construct review contract
 
 ### 3.1 Responsibility and identity
 
@@ -232,7 +234,7 @@ are specified independently of the implementation.
 | Two identical runs, concurrent reuse, shuffled evidence where order is semantically irrelevant | Equivalent decisions and canonical ordering. |
 | Attempted use of a decision for another consumer or input | Reject before artifact work. |
 
-### 3.7 Proposed Task 8a acceptance criteria
+### 3.7 Approved Task 8a acceptance criteria
 
 | ID | Criterion |
 | --- | --- |
@@ -265,6 +267,20 @@ are specified independently of the implementation.
 | AC-8a-27 | No executable changes, source reacquisition, historical content reconstruction or new dependencies in 8a. |
 | AC-8a-28 | Developer approval of contract and criteria before Task 8b design; documentation-only regression verification before closing 8a. |
 
-Task 8a remains in design review. Exact Java records/enums, public
-interfaces, diagnostic identifiers, accounting limits and test counts
-are intentionally deferred to their respective implementation increments.
+### 3.8 Developer approval (2026-12-30)
+
+The developer explicitly approved recommendations R1–R11 and all 28 Task 8a
+acceptance criteria as presented in the design review. The eleven recommendations
+are: consumer-specific eligibility; independent status dimensions; independently
+versioned policies; four requirement dispositions; fail-closed aggregation;
+one strict reference policy; preserved construct review evidence; distinct findings
+and policy-relative consequences; prevention of stale decisions; separation of
+eligibility and publication; and established engineering constraints. The approved
+contract is §§3.1–3.6, with acceptance criteria in §3.7. This is a
+documentation-only increment; no implementation or new test execution is claimed.
+AC-8a-28 remains pending ordinary developer Java 25 Maven regression verification
+before closure; the expected unchanged baseline is 5,496 reported tests, zero
+failures/errors and 20 established skips. This count is an expectation, not a new
+observed result. Exact Java records/enums, public interfaces, diagnostic
+identifiers, accounting limits and test counts are intentionally deferred to
+their respective implementation increments. Tasks 8b–8e remain pending.
