@@ -10,8 +10,9 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
 (5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization is developer verified;
-expanded all-three characterization, reviewed baseline acceptance and parent
-closure remain open. The restricted coverage
+expanded all-three characterization, formal reviewed baseline acceptance and
+parent closure remain open. 7e.3a metadata review is favorable and awaits
+explicit developer baseline approval (§16). The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -1100,3 +1101,120 @@ UNREVIEWED_CANDIDATE, not an accepted baseline; Task 7e.3 may review the
 bounded release 119 evidence without claiming completion of the other
 inventories. No implementation or baseline resource changes accompany
 this verification record.
+
+## 16. Task 7e.3 — Reviewed baseline acceptance
+
+**Design and AC approved; 7e.3a metadata review completed, recommendation
+pending explicit developer baseline approval.** Scope: release 119 / serial
+880429 only. The candidate remains UNREVIEWED_CANDIDATE. Do not promote,
+regenerate or overwrite reviewed evidence as a consequence of this review.
+
+### 16.1 Approved sequence and acceptance criteria
+
+Review and reconcile the candidate against the approved restricted
+coverage contract and independent previously accepted evidence (7e.3a).
+After explicit developer approval, promote the inventory-specific
+deterministic reviewed metadata (7e.3b), then verify unchanged acceptance,
+meaningful deviation rejection, source identity rejection, determinism
+and read-only operation (7e.3c). Reuse existing generic verification
+infrastructure and introduce no new dependencies, source or game-content
+exports, evaluation capabilities or coverage-contract amendments.
+
+| Criterion | Requirement | Status |
+| --- | --- | --- |
+| AC-7e.3-01 | Correct historical source identity | Verified against reviewed manifest |
+| AC-7e.3-02 | Candidate integrity against recorded fingerprint | Verified |
+| AC-7e.3-03 | Reconcile unsupported classifications against coverage contract | Metadata review favorable |
+| AC-7e.3-04 | Verify occurrences, counts and locations | Metadata conservation and span bounds verified; developer 7e.2 original-syntax oracle previously passed |
+| AC-7e.3-05 | Independently justify assessment execution and language coverage conclusions | Metadata accounting reconciled; original prerequisite/exhaustiveness evidence from 7e.2 |
+| AC-7e.3-06 | Resolve unexpected findings before promotion | No metadata discrepancy found; developer review gate pending |
+| AC-7e.3-07 | Explicit developer approval before baseline promotion | Pending |
+| AC-7e.3-08 | Deterministic, version-controlled accepted baseline | Pending |
+| AC-7e.3-09 | Historical verification reproduces accepted assessment | Pending |
+| AC-7e.3-10 | Meaningful deviations fail verification | Pending |
+| AC-7e.3-11 | Verification does not modify accepted baseline | Pending |
+| AC-7e.3-12 | Unreviewed inventories cannot be accepted | Candidate remains unreviewed; promotion/verification tests pending |
+| AC-7e.3-13 | Ordinary regression succeeds with no unexplained skips | Prior 7e.2 run verified; post-promotion run pending |
+| AC-7e.3-14 | Record accepted scope, limitations and deferred inventories | Review recorded; final acceptance record pending |
+
+### 16.2 Candidate review and reconciliation (7e.3a)
+
+Independently calculated SHA-256 over the exact uploaded candidate bytes
+(20,534,952 bytes) and matched the index fingerprint
+`799fcedefc63503581f3386e21bbee871c706d6d5eb396bc428a8ae777cedf86`.
+The candidate index's SHA-256 is
+`00c2fee3fe4b0d670f71900632aa706de17aefa686e3bfa011ae502be5614fc4`.
+The version-controlled manifest and Task 6 semantic baseline have the
+expected SHA-256 values
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`
+and `601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`.
+The report's source identity and every manifest entry match exactly.
+The candidate index contains one inventory only.
+
+| Category | Supported | Recognized unsupported | Unclassified | Out of scope | Suppressed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CO-01 | 956 | 0 | 379 | 0 | 0 |
+| CO-02 | 1,906 | 4 | 0 | 696 | 3 |
+| CO-03 | 1,558 | 237 | 0 | 0 | 0 |
+| CO-04 | 4,414 | 1 | 236 | 0 | 0 |
+| CO-05 | 1,071 | 0 | 0 | 0 | 0 |
+| CO-06 | 5,252 | 925 | 0 | 5,067 | 235 |
+| CO-07 | 9 | 0 | 0 | 0 | 0 |
+| CO-08 | 0 | 0 | 149 | 0 | 63 |
+| CO-09 | 7 | 0 | 0 | 0 | 0 |
+| Total | 15,173 | 1,167 | 764 | 5,763 | 301 |
+
+Independent metadata checks confirm all 23,168 unique classified
+obligations, category and document conservation, no pending obligations,
+no evidence gaps, all nine recorded category proofs, the ten-document
+manifest/reachable partition, evidence identities, bounded occurrence and
+declaration spans, and exact summary/index agreement. All 245 ordered
+diagnostics match the reviewed Task 6 baseline after the previously
+documented stage normalization. All 983 diagnostic links are in range,
+match the evidence document, overlap the evidence span, and collectively
+cover all upstream diagnostics.
+
+The reviewed Task 6 baseline independently reconciles the 947 accepted
+declarations (including per-kind counts), seven unaccepted declaration
+candidates (including per-context counts), 959 symbols, 1,795 properties
+(including all property roles), 2,856 expression classifications
+(including per-kind counts), 1,071 references (including per-domain
+counts), and nine include occurrences. The 237 review-required property
+roles have exact one-to-one matching shape obligations (236 unknown-role
+unclassified and one recognized unsupported); supported property roles
+likewise pair exactly with supported shapes. Supported reference site
+representation remains distinct from the two ambiguous target findings.
+
+The eleven recorded gap rationale groups conform to the restricted
+contract's dispositions: four declaration contexts, unknown active
+top-level and residual constructs, property role and shape gaps, and
+reader review requirements. CO-06's 925 recognized unsupported obligations
+comprise 715 contextual reader-operation gaps, 144 quotation/inertness
+gaps, 63 reader-evaluation operations and three suppression precedence
+gaps. The corresponding accepted reader/value exclusions, typed syntax
+and type-evaluation exclusions, and supported suppression/active-
+interpretation exclusions pair exactly by occurrence identity. No
+review-required suppression was simultaneously classified as suppressed
+active interpretation. CO-01 and CO-08 occurrence identities are
+disjoint. Exclusions use only the approved behavioral-evaluation and
+reader-suppression rules.
+
+**Review conclusion:** COMPLETE / PARTIAL is consistent with the
+recorded exhaustive accounting, zero evidence gaps, and 1,931 recognized
+unsupported/unclassified obligations at 1,693 distinct locations. This
+is acceptance of metadata assessment fidelity under profile 1.0.0,
+not complete language support, source semantics certification or
+behavioral equivalence.
+
+**Verification limitation:** this review independently checked candidate
+metadata, contract rules, and the pre-existing reviewed inventory and
+semantic summary/diagnostics. The source-level span verification and
+independently repeated analysis remain the developer-reported successful
+7e.2 historical execution; its assertion oracle checks occurrence
+provenance against original syntax nodes. The review did not reacquire
+historical source, independently replay that execution, reclassify every
+source node from its raw syntax, or run another Maven build. No baseline
+promotion or production-code modification is authorized by this record.
+Release 119 is recommended for explicit developer approval of this exact
+candidate before 7e.3b. Release 63 and release 25 remain uncharacterized
+and unaccepted under the deferred manifest gates.
