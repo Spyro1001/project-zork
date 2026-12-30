@@ -1,4 +1,5 @@
-/** Restricted static language coverage vocabulary and occurrence recognition.
- * Recognition consumes accepted upstream evidence without evaluation; final
- * inventory exhaustiveness, assessment and reporting remain separate concerns. */
+/** Restricted static language coverage vocabulary, occurrence recognition,
+ * independent obligation accounting, conservative assessment and canonical
+ * metadata reporting. Consumes accepted upstream evidence without evaluation,
+ * reanalysis, source acquisition or runtime interpretation. */
 package com.acf.zork.parser.source.zil.completeness;

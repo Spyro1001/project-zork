@@ -5,9 +5,10 @@
 Status: Task 7 parent design approved; Tasks 7a and 7b closed following
 developer review and ordinary Maven verification (5,205 and 5,328
 reported tests respectively, zero failures/errors, 20 established skips).
-Task 7c design and acceptance criteria approved; unsupported-construct
-recognition implemented and locally verified with the Java 25 compatibility
-runner, pending developer ordinary Maven verification. Tasks 7d–7e remain
+Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
+20 established skips). Task 7d design and acceptance criteria approved;
+assessment and canonical metadata reporting implemented and locally
+verified, pending developer ordinary Maven verification. Task 7e remains
 unimplemented. The restricted coverage contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -627,7 +628,7 @@ review, not a new language support rule.
 | AC-7c-17 | Generic static tooling only; no new dependencies, engine or simulation references. |
 | AC-7c-18 | No coverage aggregation, exhaustiveness claim, assessment construction or serialization; reserved for 7d. |
 | AC-7c-19 | 75 synthetic unit, parameterized, boundary and metamorphic tests; full local compatibility-runner regression. |
-| AC-7c-20 | **Pending developer ordinary Maven clean verify.** |
+| AC-7c-20 | **Accepted:** developer reported ordinary Maven BUILD SUCCESS, 5,403 tests, zero failures/errors and 20 established skips. |
 
 ### 12.3 Verification and checkpoint
 
@@ -657,6 +658,158 @@ before compilation because the Spring Boot 4.2.1 parent POM remains
 uncached. No actual Maven/JUnit or strict historical profile run is
 claimed. Expected developer ordinary result: **5,403 reported tests,
 zero failures/errors, 20 established capability-based skips** (5,383
-passed). Task 7c is implemented pending AC-7c-20; 7d and 7e remain
-pending. Do not infer a complete language-coverage result from this
-recognition regression.
+passed). The developer subsequently reported precisely these counts on
+2026-12-29 after revision `e5d396b016261c98cbd5f2c100ba68255323fa6d`.
+AC-7c-20 is satisfied; Task 7c is accepted and closed. Do not infer a
+complete language-coverage result from this recognition regression.
+
+
+## 13. Task 7d — Completeness assessment and reporting
+
+The developer approved the 14 recommendations and AC-7d-01 through
+AC-7d-40 on 2026-12-29, and authorized implementation after the Task 7c
+developer verification. This increment implements the approved 1.0.0
+profile against upstream evidence, without adding support to that
+profile or modifying earlier-stage production implementations.
+
+### 13.1 Public interfaces and responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| `CompletenessAssessor` | Stateless assessment of an existing `SemanticAnalysisResult` or `IncludeResolutionResult` and its separately supplied `RecognitionResult`; returns the existing immutable `CompletenessAssessment`. Overloads accept `CompletenessLimits`. No implicit upstream or recognition invocation. |
+| `ObligationInventoryBuilder` | Independent identity enumeration using accepted semantic occurrences, include edges and the original syntax/context walk. Does not consume recognition outcomes, assign language dispositions, resolve symbols or reparse. |
+| `CompletenessLimits` | Independent immutable assessment work-unit, obligation-count and encoded-report-byte allowances. |
+| `CompletenessSummary` | Derived nonnegative inventory/classified/disposition/evidence-gap/pending counts; exact conservation is enforced, including on deliberately incomplete passive assessments. |
+| `CompletenessReportWriter` | Stateless canonical version-1 JSON projection, using the existing Jackson dependency; no AST, source-text, semantic graph, diagnostic message, target binding or historical-content export. |
+
+Example orchestration (the upstream result is already available):
+
+```java
+RecognitionResult recognition = new UnsupportedConstructRecognizer().recognize(semanticResult);
+CompletenessAssessment assessment = new CompletenessAssessor().assess(semanticResult, recognition);
+byte[] metadata = new CompletenessReportWriter().write(assessment);
+```
+
+The independent inventory schedules distinct role slots from source
+provenance, not spelling or recognition-disposition counts. CO-01 and
+CO-08 account for eligible top-level forms and residuals; CO-02 through
+CO-05 enumerate original candidate/header, symbol, property, operand and
+reference-site evidence; CO-06 walks original reader/context occurrences;
+CO-07 inventories accepted include edges and independent include-shaped
+occurrences. Repeated edges preserve independent directive identities
+without revisiting a resolved document per edge. Existing context and
+include predicates are reused, not extended. CO-09 explicitly checks the
+source/import identity, accepted lexical and structural evidence, dependency
+population, static semantic evidence, matching completed recognition
+and independent reconciliation. The assessor emits seven assessment-owned
+prerequisites, in addition to any required missing-stage/target obligations
+from the independent inventory. The accepted graph proves the available
+document partition; a failed stage cannot supply a fabricated graph/model.
+
+Expected and recognized obligations reconcile by complete original
+identity (category, original occurrence or prerequisite location, role).
+Missing outcomes become evidence gaps, not inferred dispositions.
+Unexpected outcomes and mismatched rule or semantic anchors are retained
+as evidence gaps; their classification is not trusted. A recognition
+result whose import identity, scope or original diagnostic records do not
+match the supplied input is rejected as a source of findings, rather
+than mixing snapshots. Duplicate independent identities terminate the
+assessment as FAILED; previously admitted evidence is retained. The
+existing immutable model rejects duplicate recognition identities before
+assessment. The assessor does not independently reclassify the
+recognizer's dispositions. It independently accounts for their population
+and checks applicable positive anchors. Only the accepted upstream
+inventories are authoritative inputs to that enumeration.
+
+All nine category proofs are supplied only when the independent walk,
+prerequisites and identity/anchor reconciliation justify exhaustive
+accounting, including explicitly proved zero-count categories. Otherwise
+proofs remain unestablished (conservative all-or-nothing proof policy).
+A successfully completed walk with missing or contradictory occurrence
+accounting may be COMPLETE / UNDETERMINED; an unavailable stage,
+incompatible recognition snapshot or interrupted recognition is
+INCOMPLETE / UNDETERMINED. Duplicate independent inventory identity is
+FAILED / UNDETERMINED. Only exhaustive supported/excluded accounting
+is COMPLETE / COMPLETE; exhaustive recognized-unsupported or unclassified
+accounting is COMPLETE / PARTIAL. Integrity diagnostics remain independent
+and unchanged. Normal completion never means full behavioral support.
+
+### 13.2 Deterministic reporting and bounds
+
+The writer emits UTF-8, no BOM, final LF, fixed field order and explicit
+contract IDs/enum names, with canonical inventory ordering inherited from
+the accepted model. Its schema version is independent of the coverage
+profile version. It records import/source/tool identities, the manifest
+metadata and reachable/unreferenced/unavailable partition, both statuses,
+execution rationale, summary, per-category proof and counts, per-document
+counts (including unlocated prerequisites), canonical upstream diagnostic
+code/severity/span metadata, and every inventoried obligation with its
+provenance, disposition/exclusion or gap/pending state, rationale and
+evidence references. Diagnostic references are zero-based indices into
+the original canonical diagnostic list, linking all equal records when
+duplicate equal diagnostic values exist. Evidence links use metadata
+anchors only; raw ASTs and diagnostic messages are not serialized.
+Rationales and observations generated by the assessment and recognizer
+describe rules and evidence, not source text. Supplied identity and
+evidence strings retain their contractual values. No timestamps, absolute
+checkout paths, random identifiers, durations or coverage percentages
+are generated.
+
+For every summary, inventoried = classified + evidence gaps + pending;
+classified = supported + recognized unsupported + unclassified +
+out of scope + suppressed. Counts are derived, never independently set
+by callers of the writer. Counts do not constitute coverage certification.
+
+| Allowance | Default |
+| --- | ---: |
+| Assessment work units | 4,194,304 |
+| Admitted obligations | 1,048,576 |
+| Encoded canonical report bytes | 134,217,728 (128 MiB) |
+
+Work units charge prerequisite evaluation, independent annotation/node
+and edge/document enumeration, expected identities, reconciliation and
+proof construction. Admission of already-generated recognition outcomes
+is independently bounded by the obligation limit; even a zero-work
+assessment retains the admitted prefix. If admission or work is exhausted,
+no exhaustive proof is asserted, and execution is INCOMPLETE with a
+deterministic reason. The full original upstream diagnostic list is
+retained. The byte bound applies to encoded output (not total JVM heap);
+an oversized write throws `ReportLimitExceededException` and returns
+no truncated document or new coverage decision. The same writer can be
+reused after failure. Assessment and serialization are separate operations.
+
+### 13.3 Acceptance evidence and verification
+
+The following grouped traceability records the recovered approved
+criteria and implementation evidence rather than substituting a new
+numbered acceptance contract. Final developer verification remains
+required.
+
+| Approved criteria | Evidence |
+| --- | --- |
+| AC-7d-01–05 | Dedicated source-tooling package; unchanged Task 7b models; separately supplied upstream and recognition results; no acquisition, reanalysis, behavioral evaluation or runtime dependency; stateless concurrent invocation test. |
+| AC-7d-06–17 | Independent nine-category population; positive empty proof; complete identity reconciliation; missing, unexpected and contradictory evidence tests; repeated edges and distinct provenance; unavailable versus unreferenced scope; seven assessment-owned CO-09 prerequisites. |
+| AC-7d-18–25 | Existing model's independent status matrix and invariants; supported, partial, undetermined, interrupted and fatal-conflict assessment tests; positive exhaustive proof; known gaps retained; diagnostic/coverage separation. |
+| AC-7d-26–40 | Independent schema v1, deterministic metadata, reconciled counters and provenance, encoded-byte boundary and reuse tests, deterministic work/obligation budgets, no dependency/profile/runtime/baseline change, ordinary regression; final developer Maven verification pending. |
+
+| New test group | Invocations |
+| --- | ---: |
+| Assessment, independent inventory, statuses, prerequisites, contradictions, limits and isolation | 41 |
+| Canonical metadata, derived counts, diagnostic references and byte limits | 7 |
+| **New total** | **48** |
+
+Java 25.0.1 compiled all source-tooling production and test sources with
+the existing Jackson APIs. The standalone JUnit-compatible runner (not the
+actual JUnit engine) reported **48/48 new tests and 5,451/5,451 total
+invocations passed**, zero failures and zero compatibility-runner skips.
+Offline Maven clean verify was attempted and failed before compilation
+because the Spring Boot 4.2.1 parent POM is not cached. No actual Maven/
+JUnit or strict historical profile run is claimed. Expected developer
+ordinary Maven verification: **5,451 reported tests, zero failures/errors,
+20 established capability-based skips** (5,431 passed).
+
+Task 7d is implemented pending developer ordinary Maven verification.
+The approved Task 7e integration, historical characterization, reviewed
+baseline acceptance and parent closure gates remain separate and
+unimplemented. The Task 6 semantic baseline, POM, existing upstream
+production implementations and historical metadata artifacts are unchanged.
