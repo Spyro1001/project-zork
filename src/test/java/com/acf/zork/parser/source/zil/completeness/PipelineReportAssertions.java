@@ -5,6 +5,8 @@ import com.acf.zork.parser.source.location.*;
 import com.acf.zork.parser.source.zil.include.IncludeDiagnostic;
 import com.acf.zork.parser.source.zil.semantic.SemanticDiagnostic;
 import com.acf.zork.parser.source.zil.semantic.SourceProvenance;
+import com.acf.zork.parser.source.zil.semantic.SemanticAnalysisResult;
+import com.acf.zork.parser.source.zil.syntax.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -14,13 +16,13 @@ import static com.acf.zork.parser.source.zil.completeness.ConstructDisposition.*
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Test-only oracle comparing canonical metadata to the accepted evidence. */
-final class PipelineReportAssertions {
+public final class PipelineReportAssertions {
     private PipelineReportAssertions() {}
 
     // Check the serialized projection independently against accepted values.
     // Every obligation, evidence address and diagnostic reference is checked,
     // not merely aggregate counts or byte equality.
-    static JsonNode assertProjection(CompletenessAssessment report, byte[] bytes) {
+    public static JsonNode assertProjection(CompletenessAssessment report, byte[] bytes) {
         var json = JsonMapper.builder().build().readTree(bytes);
         assertEquals(1, json.get("schemaVersion").intValue());
         assertEquals("1.0.0", json.get("coverageProfile").get("version").stringValue());
@@ -248,4 +250,46 @@ final class PipelineReportAssertions {
         assertEquals(position.line(), json.get("line").intValue());
         assertEquals(position.column(), json.get("column").intValue());
     }
+
+    // Independent generic AST walk only for verifying original provenance;
+    // it neither classifies constructs nor derives expected inventory membership.
+    public static void assertOriginalOccurrences(SemanticAnalysisResult input, CompletenessAssessment report) {
+        var spans = new HashSet<SourceProvenance>();
+        for (var doc : input.source().documents()) {
+            var expressions = doc.document().expressions();
+            for (int index = 0; index < expressions.size(); index++) {
+                var nodes = new ArrayDeque<SyntaxNode>();
+                nodes.push(expressions.get(index));
+                while (!nodes.isEmpty()) {
+                    var node = nodes.pop();
+                    spans.add(SourceProvenance.of(index, node));
+                    switch (node) {
+                        case CompoundNode compound -> nodes.addAll(compound.children());
+                        case PrefixNode prefix -> nodes.push(prefix.operand());
+                        case TypedNode typed -> nodes.push(typed.operand());
+                        case AtomNode ignored -> { }
+                    }
+                }
+            }
+        }
+        assertEquals(report.inventory().obligations().size(), new HashSet<>(report.inventory().obligations()).size());
+        for (var id : report.inventory().obligations()) {
+            if (id.location() instanceof CoverageLocation.SourceOccurrenceLocation original) {
+                assertTrue(spans.contains(original.provenance()), id.toString());
+            }
+        }
+        for (var outcome : report.outcomes()) {
+            for (var evidence : outcome.evidence()) {
+                assertEquals(input.identity(), evidence.identity());
+                assertSame(input.manifest(), evidence.manifest());
+                if (evidence.location() instanceof CoverageLocation.SourceOccurrenceLocation original) {
+                    assertTrue(spans.contains(original.provenance()), evidence.location().toString());
+                }
+                for (var diagnostic : evidence.diagnostics()) {
+                    assertTrue(input.diagnostics().stream().anyMatch(d -> d == diagnostic));
+                }
+            }
+        }
+    }
+
 }

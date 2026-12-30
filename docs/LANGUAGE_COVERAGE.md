@@ -9,9 +9,9 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
-(5,482 tests, zero failures/errors, 20 established skips). Historical
-characterization, reviewed baseline acceptance and parent closure remain
-pending. The restricted coverage
+(5,482 tests, zero failures/errors, 20 established skips). Historical characterization harness implementation is pending developer
+verification; historical execution, reviewed baseline acceptance and parent
+closure remain pending. The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -900,3 +900,124 @@ accepted and closed. Task 7e.2 historical metadata characterization is
 next; 7e.3 reviewed baseline acceptance and 7e.4 parent acceptance/closure
 remain separate pending gates.
 No historical coverage or trilogy-wide compatibility is certified.
+
+
+## 15. Task 7e.2 — Historical metadata characterization
+
+The developer approved the 13 supplemental acceptance criteria (AC-7e.2-01
+through AC-7e.2-13) and authorized implementation on 2026-12-30.
+This increment is test tooling and an opt-in Maven profile only. It does
+not implement, convert, export or reconstruct game content; it reports
+metadata about static-language coverage from independently verified
+local inputs.
+
+### 15.1 Scope clarification and execution
+
+The approved mandatory historical scope remains Zork I release 119,
+serial 880429, using the committed independently reviewed manifest and its
+existing pin. The newer approved recommendations request characterization
+of all three inventories. The generic harness therefore also offers an
+explicit `trilogy` mode, **conditional on independently reviewed canonical
+manifests and SHA-256 pins for II and III**. The mandatory deferred
+AC-6f-14-II and AC-6f-14-III certification gates remain open; neither
+candidate characterization nor a successful test closes them. The
+repository contains no reviewed manifests for II or III at implementation
+time, so the all-three execution gate remains pending. No manifest is
+generated or automatically approved by this task.
+
+The new `completeness-corpus` Maven profile runs only
+`CompletenessCorpusIT` in the integration-test phase, in addition to the
+ordinary regression suite. It requires the explicit checkout root and
+full importer revision. Use the actual clean implementation commit and
+the already independently verified local historical checkout (no source
+acquisition is performed):
+
+```sh
+mvn clean verify -Pcompleteness-corpus -Dzork.source.root="<verified local checkout>" -Dzork.importer.revision="<full implementation commit SHA>"
+```
+
+The default `zork.completeness.scope=zork1` exercises the previously
+approved mandatory inventory. To request all three, additionally supply
+the following explicit properties; there is no partial-trilogy fallback:
+
+| Property | Required input in trilogy mode |
+| --- | --- |
+| `zork.completeness.scope` | `trilogy` |
+| `zork.completeness.zork2.root` | Verified local release 63 checkout |
+| `zork.completeness.zork2.manifest` | Independently reviewed canonical manifest path |
+| `zork.completeness.zork2.manifest.sha256` | Independently reviewed exact manifest SHA-256 |
+| `zork.completeness.zork3.root` | Verified local release 25 checkout |
+| `zork.completeness.zork3.manifest` | Independently reviewed canonical manifest path |
+| `zork.completeness.zork3.manifest.sha256` | Independently reviewed exact manifest SHA-256 |
+
+The manifests are authenticated and checked against the full repository,
+release, serial and revision pins in §8 and the Task 6 deferred-gate
+documentation; each listed source file must match its independent byte
+length and digest. Input properties for II/III supplied in single mode
+are rejected rather than ignored. Neither manifest authentication nor
+source verification proves an arbitrary Git checkout history; the
+existing source-verification contract authenticates the reviewed
+inventory's bytes and identity.
+
+### 15.2 Candidate characterization, not acceptance
+
+Reuse HistoricalSourceChecks, CorpusPrerequisites, SemanticCorpusIT's
+canonical external-manifest reader and atomic publisher, the existing
+source verification through completeness assessment pipeline, and the
+independent assertion oracle from 7e.1. The oracle verifies canonical
+projection including obligation counts by category and document,
+diagnostics, and provenance against original AST occurrences. Each
+inventory is run independently twice, re-verifying local bytes before
+the repeat and after execution. Reports must be byte-identical.
+Undetermined coverage, missing exhaustiveness evidence, evidence gaps,
+pending obligations or interrupted execution fail the characterization
+accounting gate, but recognized unsupported and unclassified findings
+with exhaustive accounting do not.
+
+Output is restricted to candidate metadata in
+`target/completeness-corpus-results/`:
+
+- `zork1-coverage-candidate.json` (and separate `zork2-coverage-candidate.json`
+  and `zork3-coverage-candidate.json` for trilogy mode): canonical existing
+  coverage-report schema v1, with independent import and manifest identities,
+  all obligations, locations, reasons and diagnostic references.
+- `coverage-candidate-index.json`: canonical index schema v1 containing
+  `UNREVIEWED_CANDIDATE`, the requested inventory list, manifest and report
+  SHA-256 values, per-inventory statuses, exhaustive-accounting flags,
+  counts and their exact consolidated sum. This index is published last;
+  the aggregate is descriptive only and is not a coverage certification.
+
+Only known candidate outputs are removed before each run, so a failed
+prerequisite cannot leave a stale index. Publication is atomic for each
+file; an incomplete candidate index is not published until all requested
+reports have been produced. Incomplete assessments that are successfully
+serialized are retained as unreviewed evidence, then cause the accounting
+gate to fail. No accepted baseline file or acceptance digest is writable by
+this workflow. Existing reports and baseline resources are unchanged;
+7e.3 must independently review the findings and decide what is acceptable.
+
+### 15.3 Verification and acceptance evidence
+
+Test-only `CompletenessCorpusReportTest` adds six ordinary synthetic
+invocations: independent checkout reproducibility and source-text
+exclusion; per-inventory isolation, index summation and order
+independence; dependency failure accounting; invalid byte rejection;
+scope, manifest and pin checks; candidate cleanup and baseline
+isolation. The historical IT is not selected by an ordinary build.
+
+| Supplemental criteria | Implementation evidence / pending gate |
+| --- | --- |
+| AC-7e.2-01–04 | Independent per-inventory reports and consolidated index; mandatory Zork I path and explicit all-three path. Actual historical execution pending; II/III require independent manifests. |
+| AC-7e.2-05–08 | Existing profile and writer, independent projection and occurrence checks, conservation, independently repeated analysis. Historical verification pending. |
+| AC-7e.2-09–12 | Explicit source/tool/manifest prerequisites; opt-in integration profile; read-only reviewed evidence; unreviewed metadata index only. |
+| AC-7e.2-13 | Six new ordinary invocations; expected developer ordinary regression 5,488 tests, zero failures/errors, 20 established skips, pending actual Java 25 Maven run. |
+
+The implementation environment did not have a Java 25 compiler or Maven
+available and direct Git checkout access failed certificate validation;
+the repository was inspected and edited via the connected GitHub API.
+The available Java 21 compiler API parsed all five modified Java compilation
+units without syntax errors (parse-only, not type checking); the updated POM
+was parsed as XML and the four profile IDs verified. No actual Java 25
+compilation, Maven, JUnit, historical run or independently accepted candidate
+is claimed. Task 7e.2 remains open until developer verification
+and the required historical characterization evidence are received.

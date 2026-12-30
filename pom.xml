@@ -244,6 +244,56 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>completeness-corpus</id>
+            <properties>
+                <zork.source.root></zork.source.root>
+                <zork.importer.revision></zork.importer.revision>
+                <zork.completeness.scope>zork1</zork.completeness.scope>
+                <zork.completeness.zork2.root></zork.completeness.zork2.root>
+                <zork.completeness.zork2.manifest></zork.completeness.zork2.manifest>
+                <zork.completeness.zork2.manifest.sha256></zork.completeness.zork2.manifest.sha256>
+                <zork.completeness.zork3.root></zork.completeness.zork3.root>
+                <zork.completeness.zork3.manifest></zork.completeness.zork3.manifest>
+                <zork.completeness.zork3.manifest.sha256></zork.completeness.zork3.manifest.sha256>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>completeness-corpus-characterization</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>test</goal>
+                                </goals>
+                                <configuration>
+                                    <includes>
+                                        <include>**/CompletenessCorpusIT.java</include>
+                                    </includes>
+                                    <failIfNoTests>true</failIfNoTests>
+                                    <systemPropertyVariables>
+                                        <zork.source.root>${zork.source.root}</zork.source.root>
+                                        <zork.importer.revision>${zork.importer.revision}</zork.importer.revision>
+                                        <zork.completeness.scope>${zork.completeness.scope}</zork.completeness.scope>
+                                        <zork.completeness.zork2.root>${zork.completeness.zork2.root}</zork.completeness.zork2.root>
+                                        <zork.completeness.zork2.manifest>${zork.completeness.zork2.manifest}</zork.completeness.zork2.manifest>
+                                        <zork.completeness.zork2.manifest.sha256>${zork.completeness.zork2.manifest.sha256}</zork.completeness.zork2.manifest.sha256>
+                                        <zork.completeness.zork3.root>${zork.completeness.zork3.root}</zork.completeness.zork3.root>
+                                        <zork.completeness.zork3.manifest>${zork.completeness.zork3.manifest}</zork.completeness.zork3.manifest>
+                                        <zork.completeness.zork3.manifest.sha256>${zork.completeness.zork3.manifest.sha256}</zork.completeness.zork3.manifest.sha256>
+                                        <zork.completeness.results.directory>${project.build.directory}/completeness-corpus-results</zork.completeness.results.directory>
+                                    </systemPropertyVariables>
+                                    <reportsDirectory>${project.build.directory}/completeness-corpus-reports</reportsDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
 </project>

@@ -24,6 +24,7 @@ import static com.acf.zork.parser.source.zil.completeness.ConstructDisposition.*
 import static com.acf.zork.parser.source.zil.completeness.CoverageObligationKind.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.acf.zork.parser.source.zil.completeness.PipelineReportAssertions.assertProjection;
+import static com.acf.zork.parser.source.zil.completeness.PipelineReportAssertions.assertOriginalOccurrences;
 
 /**
  * Ordinary, synthetic cross-stage acceptance tests. Expectations are stated
@@ -387,45 +388,6 @@ class CompletenessPipelineIntegrationTest {
                 }).toList();
         assertEquals(1, matching.size(), kind + ":" + role + ":" + fragment);
         assertEquals(expected, assertInstanceOf(ObligationOutcome.Classified.class, matching.getFirst()).disposition());
-    }
-
-    // Independent generic AST walk only for verifying original provenance;
-    // it neither classifies constructs nor derives expected inventory membership.
-    private static void assertOriginalOccurrences(SemanticAnalysisResult.Success input, CompletenessAssessment report) {
-        var spans = new HashSet<SourceProvenance>();
-        for (var doc : input.source().documents()) {
-            var expressions = doc.document().expressions();
-            for (int index = 0; index < expressions.size(); index++) {
-                var nodes = new ArrayDeque<SyntaxNode>();
-                nodes.push(expressions.get(index));
-                while (!nodes.isEmpty()) {
-                    var node = nodes.pop();
-                    spans.add(SourceProvenance.of(index, node));
-                    switch (node) {
-                        case CompoundNode compound -> nodes.addAll(compound.children());
-                        case PrefixNode prefix -> nodes.push(prefix.operand());
-                        case TypedNode typed -> nodes.push(typed.operand());
-                        case AtomNode ignored -> { }
-                    }
-                }
-            }
-        }
-        assertEquals(report.inventory().obligations().size(), new HashSet<>(report.inventory().obligations()).size());
-        for (var outcome : report.outcomes()) {
-            if (outcome.id().location() instanceof CoverageLocation.SourceOccurrenceLocation original) {
-                assertTrue(spans.contains(original.provenance()), outcome.id().toString());
-            }
-            for (var evidence : outcome.evidence()) {
-                assertEquals(input.identity(), evidence.identity());
-                assertSame(input.manifest(), evidence.manifest());
-                if (evidence.location() instanceof CoverageLocation.SourceOccurrenceLocation original) {
-                    assertTrue(spans.contains(original.provenance()), evidence.location().toString());
-                }
-                for (var diagnostic : evidence.diagnostics()) {
-                    assertTrue(input.diagnostics().stream().anyMatch(d -> d == diagnostic));
-                }
-            }
-        }
     }
 
 }
