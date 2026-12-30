@@ -8,9 +8,10 @@ reported tests respectively, zero failures/errors, 20 established skips).
 Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
-7e.1 synthetic integration verification is implemented, pending developer
-ordinary Maven verification. Historical characterization, reviewed baseline
-acceptance and parent closure remain pending. The restricted coverage
+7e.1 synthetic integration verification is developer verified and closed
+(5,482 tests, zero failures/errors, 20 established skips). Historical
+characterization, reviewed baseline acceptance and parent closure remain
+pending. The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -889,7 +890,13 @@ failures/errors, 20 established capability-based skips (5,462 passed)**.
 Production files, the POM, existing metadata manifests and reviewed
 Task 6 semantic baseline are unchanged; the baseline SHA-256 remains
 `601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`.
-7e.1 remains pending developer Maven verification; 7e.2 historical
-metadata characterization, 7e.3 reviewed baseline acceptance and
-7e.4 parent acceptance/closure remain separate pending gates.
+**Developer verification (2026-12-30):** the developer reported BUILD
+SUCCESS after implementation revision
+`bbcf4f2a0bb215e76c3a13afdbb0a828de6d9212`: **5,482 tests run, zero
+failures, zero errors, 20 established capability-based skips (5,462
+passed)**. These counts match the expected ordinary Maven regression
+exactly. The developer verification gate is satisfied; Task 7e.1 is
+accepted and closed. Task 7e.2 historical metadata characterization is
+next; 7e.3 reviewed baseline acceptance and 7e.4 parent acceptance/closure
+remain separate pending gates.
 No historical coverage or trilogy-wide compatibility is certified.
