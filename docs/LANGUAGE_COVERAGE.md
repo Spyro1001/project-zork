@@ -10,9 +10,9 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
 (5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization is developer verified;
-expanded all-three characterization, formal reviewed baseline acceptance and
-parent closure remain open. 7e.3a metadata review is favorable and awaits
-explicit developer baseline approval (§16). The restricted coverage
+expanded all-three characterization and parent closure remain open. The release 119 candidate review and developer
+approval are complete; a reviewed fingerprint record and strict verification
+profile are implemented, pending developer verification (§16). The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -1104,10 +1104,11 @@ this verification record.
 
 ## 16. Task 7e.3 — Reviewed baseline acceptance
 
-**Design and AC approved; 7e.3a metadata review completed, recommendation
-pending explicit developer baseline approval.** Scope: release 119 / serial
-880429 only. The candidate remains UNREVIEWED_CANDIDATE. Do not promote,
-regenerate or overwrite reviewed evidence as a consequence of this review.
+**Design and AC approved; 7e.3a metadata review completed and exact candidate
+explicitly developer-approved. 7e.3b promotion and 7e.3c verification tooling
+implemented; developer execution pending.** Scope: release 119 / serial
+880429 only. The original candidate index remains UNREVIEWED_CANDIDATE;
+reviewed acceptance is represented separately by the authenticated record.
 
 ### 16.1 Approved sequence and acceptance criteria
 
@@ -1127,15 +1128,15 @@ exports, evaluation capabilities or coverage-contract amendments.
 | AC-7e.3-03 | Reconcile unsupported classifications against coverage contract | Metadata review favorable |
 | AC-7e.3-04 | Verify occurrences, counts and locations | Metadata conservation and span bounds verified; developer 7e.2 original-syntax oracle previously passed |
 | AC-7e.3-05 | Independently justify assessment execution and language coverage conclusions | Metadata accounting reconciled; original prerequisite/exhaustiveness evidence from 7e.2 |
-| AC-7e.3-06 | Resolve unexpected findings before promotion | No metadata discrepancy found; developer review gate pending |
-| AC-7e.3-07 | Explicit developer approval before baseline promotion | Pending |
-| AC-7e.3-08 | Deterministic, version-controlled accepted baseline | Pending |
-| AC-7e.3-09 | Historical verification reproduces accepted assessment | Pending |
-| AC-7e.3-10 | Meaningful deviations fail verification | Pending |
-| AC-7e.3-11 | Verification does not modify accepted baseline | Pending |
-| AC-7e.3-12 | Unreviewed inventories cannot be accepted | Candidate remains unreviewed; promotion/verification tests pending |
+| AC-7e.3-06 | Resolve unexpected findings before promotion | No metadata discrepancy found; developer approved |
+| AC-7e.3-07 | Explicit developer approval before baseline promotion | Satisfied |
+| AC-7e.3-08 | Deterministic, version-controlled accepted baseline | Implemented: authenticated reviewed fingerprint record |
+| AC-7e.3-09 | Historical verification reproduces accepted assessment | Strict IT implemented; developer execution pending |
+| AC-7e.3-10 | Meaningful deviations fail verification | Strict fingerprint gate and synthetic tests implemented; execution pending |
+| AC-7e.3-11 | Verification does not modify accepted baseline | Read-only verifier and synthetic test implemented; execution pending |
+| AC-7e.3-12 | Unreviewed inventories cannot be accepted | Only reviewed scope admitted; synthetic tests implemented; execution pending |
 | AC-7e.3-13 | Ordinary regression succeeds with no unexplained skips | Prior 7e.2 run verified; post-promotion run pending |
-| AC-7e.3-14 | Record accepted scope, limitations and deferred inventories | Review recorded; final acceptance record pending |
+| AC-7e.3-14 | Record accepted scope, limitations and deferred inventories | Approval and verification procedure recorded; developer verification pending |
 
 ### 16.2 Candidate review and reconciliation (7e.3a)
 
@@ -1218,3 +1219,77 @@ promotion or production-code modification is authorized by this record.
 Release 119 is recommended for explicit developer approval of this exact
 candidate before 7e.3b. Release 63 and release 25 remain uncharacterized
 and unaccepted under the deferred manifest gates.
+
+### 16.3 Explicit approval and reviewed baseline promotion (7e.3b)
+
+The developer approved the exact candidate on 2026-12-30 after the metadata
+review in §16.2. The accepted record is
+`src/test/resources/zil/baseline/zork1-r119-880429-completeness.json`
+(schema v1, REVIEWED_ACCEPTED). Its independently pinned SHA-256 is
+`5a2cd2b1b9e6e8dfd736fc917a564ed776bec08b644a74bc96374b2dad2cbb1d`.
+It retains the original candidate index and report SHA-256 values, reviewed
+manifest digest, coverage profile, original importer revision, byte length,
+statuses and counts. The approved report is 20,534,952 bytes; the compact
+fingerprint record authenticates every byte without adding a redundant
+20 MB report or any source content to the repository. The original candidate
+report and index remain unchanged.
+
+### 16.4 Strict reviewed verification (7e.3c)
+
+The separate opt-in `completeness-verify` profile selects only
+`CompletenessBaselineIT`. The existing characterization profile remains
+unchanged and cannot promote a candidate. Verification accepts only the
+reviewed inventory, authenticates the committed record before reading it,
+loads the independently reviewed manifest, and reuses the existing
+verified-source, repeated metadata assessment and occurrence/projection
+assertion harness. No baseline digest override, candidate publication,
+update or source acquisition is provided.
+
+The canonical report includes an importer implementation revision that
+naturally changes with each tool commit. For comparison only,
+`CompletenessBaseline` projects the exact canonical tool object back to its
+reviewed revision, preserving every other byte. A missing, duplicate or
+mismatched canonical tool identity fails closed; an importer name, version,
+profile, source identity, evidence location, rationale, diagnostic, count,
+schema or ordering change remains significant. The actual run retains its
+real importer identity and raw report SHA-256; unchanged reviewed bytes are
+identified by the pinned report SHA-256. This is not a normalization of
+assessment evidence. Verification performs no filesystem writes to source,
+candidate or accepted resources; Maven writes only its normal build/test
+outputs.
+
+From a current checkout of the feature branch with Java 25 and the
+independently verified local source checkout, run the ordinary regression
+and the historical verification separately:
+
+```bash
+./mvnw clean verify
+./mvnw -Pcompleteness-verify verify \
+  -Dzork.source.root="<external release 119 checkout>" \
+  -Dzork.importer.revision="$(git rev-parse HEAD)"
+```
+
+Expected historical verification output (the actual report fingerprint and
+actual importer revision vary with the checked-out importer commit):
+
+```text
+Completeness corpus VERIFY: COMPLETE / PARTIAL; reviewed report SHA-256 799fcedefc63503581f3386e21bbee871c706d6d5eb396bc428a8ae777cedf86; actual report SHA-256 ...; importer revision ...
+```
+
+Eight ordinary synthetic tests cover the approved record and manifest,
+corruption/missing/oversized record rejection, repeated verification and
+read-only behavior, 40- and 64-character importer revision changes,
+meaningful report mutation, tool identity validation, rejection of inventory,
+manifest and incomplete accounting differences, and unreviewed scope
+rejection. The prior 5,488-test ordinary regression is developer verified;
+the expected ordinary count after this change is 5,496 (subject to actual
+developer execution), with the prior 20 established skips. The Java 25 standalone compatibility runner compiled the generic source
+tooling and new verification classes against the available Jackson 3.1.8
+libraries, and executed all eight new synthetic test methods with a
+standalone assertion shim (not the JUnit engine). All passed. It also
+verified the exact approved report bytes, a changed importer revision
+with identical remaining bytes, and rejection of altered metadata. The
+strict historical checkout test and ordinary Maven/JUnit regression remain
+pending developer verification. No additional language coverage, game content,
+production parser code or earlier baselines are modified. The II/III
+manifest/characterization gates remain open.
