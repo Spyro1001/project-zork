@@ -537,7 +537,17 @@ II and III. The mandatory AC-6f-14-II and AC-6f-14-III gates remain open
 and unchanged. No full ZIL language support, runtime equivalence or
 trilogy-wide certification is implied.
 
-Next activity: design review of the next remaining S-012 increment in
-[the requirements](requirements/F-012.md#s-012--build-a-deterministic-zil-source-parser).
+S-012 Task 8 parent architecture and all 28 parent acceptance criteria
+are developer-approved (2026-12-30). Task 8 distinguishes consumer-specific
+eligibility from Task 7 coverage, uses existing evidence without evaluation,
+retains independent integrity findings, fails closed and separates assessment
+from publication. [Approved parent architecture and criteria](EXPORT_ELIGIBILITY.md).
+Task 8a consumer eligibility and construct review contract and 28 supplemental
+criteria are proposed for developer review; Tasks 8b–8e are pending. No
+executable changes, new dependencies, baseline modification or fresh test
+execution claimed. Additional historical inventory gates remain open.
+
+Next activity: developer review of the [Task 8a contract](EXPORT_ELIGIBILITY.md#3-task-8a--proposed-consumer-eligibility-and-construct-review-contract)
+and proposed acceptance criteria before immutable model design.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
