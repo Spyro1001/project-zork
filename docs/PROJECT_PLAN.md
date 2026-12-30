@@ -554,14 +554,13 @@ in the dedicated review package. Four synthetic test classes add 182
 invocations; Java 25 direct compilation and temporary compatibility runner
 passed 5,678/5,678 ordinary source-tooling invocations, zero failures/skips
 on Linux. Offline Maven blocked before compilation by uncached Spring Boot
-4.2.1 parent POM; actual ordinary developer Maven verification is pending.
-No new dependency, upstream contract change, reviewed baseline modification
-or historical execution. [Model, criteria and verification](EXPORT_ELIGIBILITY.md#4-task-8b--immutable-review-and-eligibility-model).
-Task 8b remains open pending AC-8b-36. Tasks 8c–8e remain pending and
-additional historical inventory gates remain open.
+4.2.1 parent POM. The developer subsequently verified ordinary regression
+following implementation `2206ccac`: 5,678 tests, 5,658 passed, zero failures/errors,
+20 established skips. AC-8b-36 satisfied; all 36 criteria accepted and Task 8b
+closed. No new dependency, upstream contract change, reviewed baseline
+modification or historical execution. [Closure evidence](EXPORT_ELIGIBILITY.md#46-developer-regression-verification-and-closure-2026-12-30).
+Tasks 8c–8e and additional historical inventory gates remain open.
 
-Next activity: developer ordinary Java 25 Maven clean verify; expected
-5,678 tests, zero failures/errors and 20 established platform skips.
-Then close 8b after review and proceed to Task 8c design.
+Next activity: Task 8c — deterministic review finding aggregation design.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

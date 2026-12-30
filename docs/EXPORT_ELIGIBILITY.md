@@ -8,7 +8,7 @@ recommendations and AC-8a-01–AC-8a-28 developer-approved on 2026-12-30;
 ordinary developer Maven regression verified (5,496 tests, zero failures/errors,
 20 established skips). Task 8a is accepted and closed. Task 8b recommendations R1–R13 and
 AC-8b-01–AC-8b-36 are developer-approved and the immutable review/eligibility
-model is implemented, pending ordinary developer Maven verification.
+model is implemented and developer-verified; Task 8b is accepted and closed.
 Tasks 8c–8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
@@ -39,7 +39,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | Increment | Responsibility | Status |
 | --- | --- | --- |
 | 8a | Consumer eligibility and construct review contract | Developer verified and closed |
-| 8b | Immutable review and eligibility model | Implemented; pending developer verification |
+| 8b | Immutable review and eligibility model | Developer verified and closed |
 | 8c | Deterministic review finding aggregation | Pending |
 | 8d | Consumer eligibility evaluation and enforcement contract | Pending |
 | 8e | Integration, verification and parent acceptance | Pending |
@@ -300,8 +300,8 @@ subsequent implementation. Parent Task 8 remains open.
 
 **Status:** Developer approved the 13 recommendations and all 36 acceptance
 criteria on 2026-12-30. Implemented and assistant-side Java 25 verification
-complete; ordinary developer Maven regression and Task 8b acceptance remain
-pending. Implementation starts from pinned branch head
+complete; subsequent ordinary developer Maven regression and Task 8b
+acceptance are recorded in §4.6. Implementation starts from pinned branch head
 `293925c12d1e578532d07d9c42befc8dea853997`.
 
 ### 4.1 Approved design recommendations
@@ -387,7 +387,7 @@ No authoritative consumer or historical game-content artifact is implemented.
 ### 4.4 Approved Task 8b acceptance criteria and verification traceability
 
 Model-level criteria are implemented; final acceptance including AC-8b-36
-requires developer ordinary Maven verification. Test class abbreviations:
+was established by the developer ordinary Maven verification in §4.6. Test class abbreviations:
 P = ReviewPolicyTest; E = ReviewEvidenceTest; O = RequirementOutcomeTest;
 R = EligibilityResultTest. All fixtures are independently authored synthetic
 metadata, not historical game material or the registered 8d policy.
@@ -429,7 +429,7 @@ metadata, not historical game material or the registered 8d policy.
 | AC-8b-33 | Concurrent construction/access equivalent. | R concurrent independent construction and shared access |
 | AC-8b-34 | No discovery, policy evaluation, execution, publication, runtime coupling or dependencies. | New review package only; import/source audit; POM unchanged |
 | AC-8b-35 | Upstream contracts, baselines and deferred gates unchanged. | Pinned tree comparison and changed-path audit |
-| AC-8b-36 | Synthetic tests, ordinary Java 25 Maven regression, reconciled docs/evidence. | Assistant-side Java 25 compilation and compatibility run passed; developer Maven **pending** |
+| AC-8b-36 | Synthetic tests, ordinary Java 25 Maven regression, reconciled docs/evidence. | Assistant-side Java 25 compilation and compatibility run passed; developer Maven regression verified in §4.6 |
 
 ### 4.5 Assistant-side verification and developer handoff (2026-12-30)
 
@@ -461,3 +461,16 @@ branch; expected **5,678 reported, 5,658 passed, zero failures/errors,
 unchanged. AC-8b-36 remains open pending that evidence. No changes to
 upstream contracts, POM, manifest, reviewed historical baselines or
 additional inventory gates. Task 8b is implemented, not closed.
+
+### 4.6 Developer regression verification and closure (2026-12-30)
+
+The developer reported the successful ordinary regression following implementation
+commit `2206ccac6fdcc37d5070f430c3c4843ec15d2f8c`: **5,678 tests run, 5,658 passed,
+zero failures, zero errors and 20 established skips**. The reported counts
+exactly match the expected regression total (5,496 existing + 182 new).
+AC-8b-36 is satisfied; all 36 Task 8b criteria are accepted. Task 8b is
+closed. This records developer-reported verification; no new assistant-side
+Maven execution, executable change, dependency change, historical verification
+or baseline regeneration is claimed. Tasks 8c–8e, parent Task 8, S-012,
+F-012 and the additional historical inventory gates remain open.
+Next activity: Task 8c — deterministic review finding aggregation design.
