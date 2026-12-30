@@ -6,10 +6,9 @@ Status: Task 7 parent design approved; Tasks 7a and 7b closed following
 developer review and ordinary Maven verification (5,205 and 5,328
 reported tests respectively, zero failures/errors, 20 established skips).
 Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
-20 established skips). Task 7d design and acceptance criteria approved;
-assessment and canonical metadata reporting implemented and locally
-verified, pending developer ordinary Maven verification. Task 7e remains
-unimplemented. The restricted coverage contract remains version 1.0.0.
+20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
+20 established skips). Task 7e design and acceptance criteria are approved;
+implementation remains pending. The restricted coverage contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
 a compiler, interpreter, game-content extraction contract, claim of
@@ -782,15 +781,15 @@ reused after failure. Assessment and serialization are separate operations.
 
 The following grouped traceability records the recovered approved
 criteria and implementation evidence rather than substituting a new
-numbered acceptance contract. Final developer verification remains
-required.
+numbered acceptance contract. Final developer verification is recorded
+below.
 
 | Approved criteria | Evidence |
 | --- | --- |
 | AC-7d-01–05 | Dedicated source-tooling package; unchanged Task 7b models; separately supplied upstream and recognition results; no acquisition, reanalysis, behavioral evaluation or runtime dependency; stateless concurrent invocation test. |
 | AC-7d-06–17 | Independent nine-category population; positive empty proof; complete identity reconciliation; missing, unexpected and contradictory evidence tests; repeated edges and distinct provenance; unavailable versus unreferenced scope; seven assessment-owned CO-09 prerequisites. |
 | AC-7d-18–25 | Existing model's independent status matrix and invariants; supported, partial, undetermined, interrupted and fatal-conflict assessment tests; positive exhaustive proof; known gaps retained; diagnostic/coverage separation. |
-| AC-7d-26–40 | Independent schema v1, deterministic metadata, reconciled counters and provenance, encoded-byte boundary and reuse tests, deterministic work/obligation budgets, no dependency/profile/runtime/baseline change, ordinary regression; final developer Maven verification pending. |
+| AC-7d-26–40 | Independent schema v1, deterministic metadata, reconciled counters and provenance, encoded-byte boundary and reuse tests, deterministic work/obligation budgets, no dependency/profile/runtime/baseline change, ordinary regression; developer Maven verification accepted. |
 
 | New test group | Invocations |
 | --- | ---: |
@@ -803,13 +802,18 @@ the existing Jackson APIs. The standalone JUnit-compatible runner (not the
 actual JUnit engine) reported **48/48 new tests and 5,451/5,451 total
 invocations passed**, zero failures and zero compatibility-runner skips.
 Offline Maven clean verify was attempted and failed before compilation
-because the Spring Boot 4.2.1 parent POM is not cached. No actual Maven/
-JUnit or strict historical profile run is claimed. Expected developer
-ordinary Maven verification: **5,451 reported tests, zero failures/errors,
-20 established capability-based skips** (5,431 passed).
+because the Spring Boot 4.2.1 parent POM is not cached. No assistant-side
+Maven/JUnit or strict historical profile run is claimed.
 
-Task 7d is implemented pending developer ordinary Maven verification.
+**Developer verification (2026-12-29):** the developer reported ordinary
+Java 25 Maven BUILD SUCCESS after implementation revision
+`383367dab5a8004b02ded9995e20dc6b67090af9`: **5,451 tests run, zero
+failures, zero errors, 20 established capability-based skips (5,431
+passed)**. The reported counts match the expected regression exactly.
+The final developer ordinary Maven verification gate is satisfied;
+Task 7d is accepted and closed.
+
 The approved Task 7e integration, historical characterization, reviewed
 baseline acceptance and parent closure gates remain separate and
-unimplemented. The Task 6 semantic baseline, POM, existing upstream
+unimplemented. Task 7e.1 synthetic integration verification is next. The Task 6 semantic baseline, POM, existing upstream
 production implementations and historical metadata artifacts are unchanged.
