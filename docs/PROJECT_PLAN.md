@@ -544,13 +544,15 @@ retains independent integrity findings, fails closed and separates assessment
 from publication. [Approved parent architecture and criteria](EXPORT_ELIGIBILITY.md).
 Task 8a consumer eligibility and construct review contract, all eleven
 recommendations and 28 supplemental criteria are developer-approved on
-2026-12-30; AC-8a-28 is pending ordinary developer Maven regression
-verification. Tasks 8b–8e are pending. No
-executable changes, new dependencies, baseline modification or fresh test
-execution claimed. Additional historical inventory gates remain open.
+2026-12-30. Developer reported successful ordinary regression following
+approval commit `c4d72cd1`: 5,496 tests, 5,476 passed, zero failures/errors,
+20 established skips. AC-8a-28 satisfied; Task 8a accepted and closed.
+[Closure evidence](EXPORT_ELIGIBILITY.md#39-developer-regression-verification-and-closure-2026-12-30).
+Tasks 8b–8e remain pending. No executable changes, new dependencies, baseline
+modification or assistant-side test execution claimed. Additional historical
+inventory gates remain open.
 
-Next activity: ordinary developer Java 25 Maven regression verification of the
-[approved Task 8a documentation](EXPORT_ELIGIBILITY.md#38-developer-approval-2026-12-30),
-then 8a closure and immutable model design (8b).
+Next activity: design review of Task 8b — immutable review and eligibility
+model under the [approved Task 8a contract](EXPORT_ELIGIBILITY.md#3-task-8a--approved-consumer-eligibility-and-construct-review-contract).
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
