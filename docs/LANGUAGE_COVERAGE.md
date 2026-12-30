@@ -7,8 +7,11 @@ developer review and ordinary Maven verification (5,205 and 5,328
 reported tests respectively, zero failures/errors, 20 established skips).
 Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
-20 established skips). Task 7e design and acceptance criteria are approved;
-implementation remains pending. The restricted coverage contract remains version 1.0.0.
+20 established skips). Task 7e design and all 30 acceptance criteria are approved;
+7e.1 synthetic integration verification is implemented, pending developer
+ordinary Maven verification. Historical characterization, reviewed baseline
+acceptance and parent closure remain pending. The restricted coverage
+contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
 a compiler, interpreter, game-content extraction contract, claim of
@@ -814,6 +817,79 @@ The final developer ordinary Maven verification gate is satisfied;
 Task 7d is accepted and closed.
 
 The approved Task 7e integration, historical characterization, reviewed
-baseline acceptance and parent closure gates remain separate and
-unimplemented. Task 7e.1 synthetic integration verification is next. The Task 6 semantic baseline, POM, existing upstream
-production implementations and historical metadata artifacts are unchanged.
+baseline acceptance and parent closure gates remain separate. The Task 6
+semantic baseline, POM, existing upstream production implementations and
+historical metadata artifacts are unchanged.
+
+## 14. Task 7e.1 — Synthetic integration verification
+
+The developer approved the Task 7e design and all 30 acceptance criteria
+and authorized 7e.1 after the 7d verification. This increment adds
+ordinary, test-only acceptance coverage over the already implemented
+source-tooling pipeline. It requires no historical checkout, opt-in
+profile, dependency, new production facade or source reacquisition.
+All source fixtures are independently authored and exercise generic
+static tooling only; no game-content extraction or execution is tested.
+
+The existing contract (§§1–9) and approved 7c/7d implementation
+contracts govern the tests. The prior approval is documented, but the
+individual text of the 30 Task 7e criteria was not recoverable in this
+session. The following is evidence against the existing contract and
+7e.1 scope, not a replacement numbered acceptance contract or a claim
+that all 30 criteria have been individually reconciled.
+
+### 14.1 Integrated synthetic acceptance evidence
+
+| Test group | Invocations | Evidence |
+| --- | ---: | --- |
+| Independent contract examples, hand-counted multi-document fixture and reachable empty document | 15 | All nine categories, all five dispositions, duplicate edge conservation, distinct occurrence/role identities, established empty categories and document accounting, supported and review-required roles, quotation/suppression precedence, independent integrity diagnostics. |
+| Negative evidence, upstream failure and resource gates | 12 | Actual lexical, structural and dependency errors, missing semantic stage, semantic errors and resource exhaustion, changed source digest, mismatched manifest, omitted recognition evidence, fatal independent-inventory conflict, recognition/assessment/report bounds, retained justified findings, all five allowed status pairs. |
+| Reproducibility, metamorphic, immutable replay and stress | 4 | Byte-identical independent checkouts with differing manifest insertion order, whitespace and duplicate-occurrence relations, concurrent replay after source files are removed, deterministic 256-occurrence stress fixture. |
+| **New total** | **31** | Ordinary tests; no historical profile. |
+
+`CompletenessPipelineIntegrationTest` uses real source verification,
+include/structural resolution, semantic analysis, recognition, assessment
+and serialization. The independent mixed fixture expects 37 obligations
+across CO-01–CO-09 in counts 6, 7, 3, 6, 1, 3, 2, 2, 7:
+27 supported, 1 recognized unsupported, 3 unclassified, 3 out of scope,
+3 suppressed, no gaps or pending obligations. The assessment is
+COMPLETE / PARTIAL and the independent unresolved reference diagnostic
+is retained without changing its supported static role. The fixture
+oracle checks original spans, identity, retained evidence and the
+manifest/reachable/unreferenced partition. Two active directives to the
+same document give two dependency obligations but only one analyzed
+document population.
+
+`PipelineReportAssertions` independently checks the JSON projection
+against the immutable assessment, including complete ordered obligation
+identity, rationale and evidence addresses, canonical diagnostic
+code/stage/severity/span and references, coverage/import identities,
+manifest metadata, category proofs, and per-category, per-document and
+overall conservation of all classified/gap/pending counts. The mixed
+fixture also checks that synthetic identifier/literal markers and
+absolute checkout paths are not exported. No historical report is
+created or changed.
+
+### 14.2 Verification and next gate
+
+Base feature-branch revision
+`b278b9290595002b71dfce50a57df6403a73a513` (Task 7d developer
+verification closure); local reconstructed checkout tree matched the
+remote tree exactly. Java 25.0.1 clean direct compilation of all
+source-tooling production and test Java sources succeeded. The
+standalone JUnit-compatible runner (not actual JUnit/Maven) reported
+**31/31 new invocations and 5,482/5,482 ordinary invocations passed**,
+zero failures and zero compatibility-runner skips. Offline Maven
+`clean verify` was attempted; it stopped before compilation because
+the Spring Boot 4.2.1 parent POM is uncached. No assistant-side
+Maven/JUnit or strict historical run is claimed. The actual developer
+ordinary Maven expectation is **5,482 reported tests, zero
+failures/errors, 20 established capability-based skips (5,462 passed)**.
+
+Production files, the POM, existing metadata manifests and reviewed
+Task 6 semantic baseline are unchanged; the baseline SHA-256 remains
+`601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`.
+7e.1 remains pending developer Maven verification; 7e.2 historical
+metadata characterization, 7e.3 reviewed baseline acceptance and
+7e.4 parent acceptance/closure remain separate pending gates.
+No historical coverage or trilogy-wide compatibility is certified.
