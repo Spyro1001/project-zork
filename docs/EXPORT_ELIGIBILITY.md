@@ -6,8 +6,10 @@
 criteria AC-8-01–AC-8-28 developer-approved. Task 8a contract, all eleven
 recommendations and AC-8a-01–AC-8a-28 developer-approved on 2026-12-30;
 ordinary developer Maven regression verified (5,496 tests, zero failures/errors,
-20 established skips). Task 8a is accepted and closed. No executable
-implementation, assistant-side test execution or baseline change is claimed.
+20 established skips). Task 8a is accepted and closed. Task 8b recommendations R1–R13 and
+AC-8b-01–AC-8b-36 are developer-approved and the immutable review/eligibility
+model is implemented, pending ordinary developer Maven verification.
+Tasks 8c–8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
 
@@ -37,7 +39,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | Increment | Responsibility | Status |
 | --- | --- | --- |
 | 8a | Consumer eligibility and construct review contract | Developer verified and closed |
-| 8b | Immutable review and eligibility model | Pending |
+| 8b | Immutable review and eligibility model | Implemented; pending developer verification |
 | 8c | Deterministic review finding aggregation | Pending |
 | 8d | Consumer eligibility evaluation and enforcement contract | Pending |
 | 8e | Integration, verification and parent acceptance | Pending |
@@ -290,4 +292,172 @@ closed. This is developer-reported verification; no additional assistant-side
 Maven run, historical verification, executable change or baseline regeneration
 is claimed. Exact Java records/enums, public interfaces, diagnostic identifiers,
 accounting limits and test counts remain deferred to their respective increments.
-Task 8b is next for design review; parent Task 8 and Tasks 8b–8e remain open.
+This recorded checkpoint preceded Task 8b design approval; see §4 for the
+subsequent implementation. Parent Task 8 remains open.
+
+
+## 4. Task 8b — Immutable review and eligibility model
+
+**Status:** Developer approved the 13 recommendations and all 36 acceptance
+criteria on 2026-12-30. Implemented and assistant-side Java 25 verification
+complete; ordinary developer Maven regression and Task 8b acceptance remain
+pending. Implementation starts from pinned branch head
+`293925c12d1e578532d07d9c42befc8dea853997`.
+
+### 4.1 Approved design recommendations
+
+| ID | Recommendation |
+| --- | --- |
+| R1 | Four cohesive model groups: policy, evidence, review, eligibility. |
+| R2 | Reuse existing source, importer, coverage and provenance identities. |
+| R3 | Explicit immutable policy and independently declared requirements. |
+| R4 | Independent upstream assessment, language coverage, evaluation execution and eligibility statuses. |
+| R5 | Four distinct requirement dispositions, requiring evidence and justified exclusions. |
+| R6 | Keep review findings distinct from policy-relative effects. |
+| R7 | Retain independent construct, integrity, prerequisite and evidence-gap categories. |
+| R8 | Use typed sealed evidence anchors; do not fabricate missing locations. |
+| R9 | Enforce structural consistency, not policy evaluation, in constructors. |
+| R10 | Fail closed at the result-model boundary for obviously inconsistent positive decisions. |
+| R11 | Explicit pending requirements, review exhaustiveness and resource accounting. |
+| R12 | Canonical ordered immutable collections, stable identities and referential integrity. |
+| R13 | Java records/enums/sealed interfaces and composition; no rule engine, mutable public builder, framework or serialization dependency. |
+
+### 4.2 Implemented public model
+
+All new production types are under
+`com.acf.zork.parser.source.zil.review`, peer to the completeness and
+semantic packages. Twenty-seven Java files (including package documentation
+and package-private value helpers) introduce the following contracts.
+
+| Group | Types and structural contract |
+| --- | --- |
+| Policy | `ConsumerIdentity`, `PolicyIdentity`, `PolicyScope`, `RequirementId`, `RequirementCondition`, `EligibilityRequirement`, `ConsumerPolicy`: explicitly versioned, nonempty unique requirement population; typed stage, capability, integrity and identity/coverage prerequisite conditions; only the approved strict static-reference scope is represented. Capability-specific exclusions are explicitly declared using existing `ExclusionRule` values; mandatory prerequisites cannot be excluded. No policy is registered or executed. |
+| Evidence | `EvidenceSnapshot` composes optional original `ZilParseRequest`, `ToolIdentity`, `CoverageProfileIdentity`, `CoverageScope` and `Sha256Digest`; `EligibilityContext` distinguishes expected and observed population. The digest is supplied identity text, not a newly computed or verified hash. Incomplete or contradictory evidence can be retained without manufacturing identities. `EvidenceId` names anchors. |
+| Evidence anchors | Sealed `EvidenceAnchor` variants Construct, Integrity, Stage, Identity and Policy. Construct retains the exact obligation and optional original outcome, classification, provenance and exclusion. Integrity retains the original immutable semantic diagnostic and optional typed observation. Stage observation variants retain original prerequisite/category proofs, recognized immutable diagnostics, verification failures and unavailable-stage reasons. Identity preserves both claims and per-field structural comparison. Policy anchors retain policy/requirement/rule identity, not proof of applicability. Non-occurrence anchors expose absence and reason, never a synthetic span. |
+| Review | `ReviewFindingKind`, `FindingId`, `ReviewFinding`, `ReviewReport`: independently identifiable policy-neutral observations referencing typed evidence. Review execution and exhaustive finding accounting are separate. `UpstreamCoverage` retains both original assessment statuses, optional when no assessment exists. Findings at the same original location stay distinct. |
+| Eligibility | `EvaluationExecutionStatus`, `EligibilityStatus`, `RequirementDisposition`, `BlockingReason`, `RequirementOutcome`, `RequirementEffect`, `EligibilityResult`: explicit outcomes and rationales, many-to-many links without duplicated findings, required matching context and policy, retained block causes. |
+| Accounting | `ProcessingAccounting` and `RequirementAccounting` hold independent nonnegative observed evidence/requirement/work counts, optional exhausted limit, pending IDs and population-establishment claim. Expected requirement population is the policy's declared list, not a counter invented from discovered evidence. Actual traversal limits and evaluator accounting semantics remain 8c/8d responsibilities. |
+
+Review evidence is sorted by supplied reachable document discovery order,
+portable relative path, original offsets and occurrence coordinates,
+upstream stage precedence, existing obligation kind/role and stable evidence
+ID; findings use the primary evidence order and finding ID. Policies,
+outcomes, references, effects, exclusions and pending IDs have stable
+canonical ordering. All collection inputs are defensively snapshotted and
+duplicate internal identities rejected. ID generation and deduplication
+from actual observations are deferred to Task 8c, not implemented by
+constructors.
+
+### 4.3 Model safeguards and deliberate limits
+
+The result reconciles outcome IDs and pending IDs exactly against the
+independently declared policy; duplicate, unknown, overlapping, missing and
+dangling references are rejected. Effects retain known finding evidence in
+the associated requirement outcome, while findings themselves have no
+intrinsic blocking flag. The model supports a completed, blocked evaluation
+over complete language coverage, including independent reference or
+declaration integrity findings. It also supports missing policy/evidence,
+failed or incomplete processing, and retained partial findings without
+certifying a pending requirement. Absence of an assessment is distinct from
+a failed assessment.
+
+Supplied satisfaction requires positive non-policy evidence representation.
+Exclusion requires a rule declared on the applicable capability requirement
+and a matching original construct exclusion or category population proof;
+unrelated prerequisite proof and policy text alone are insufficient. The
+evaluator still must establish the evidence's truth and scoped sufficiency.
+Unsatisfied and undetermined dispositions distinguish established
+violations from missing/contradictory evidence and carry typed block reasons.
+
+A supplied positive decision is rejected unless review and evaluation are
+complete, review is exhaustive, the original upstream status is
+COMPLETE/COMPLETE, identities and declared policy match, a nonempty
+requirement population is reconciled, every outcome is satisfied or
+justifiably excluded, at least one requirement is satisfied, no block reason
+or resource exhaustion remains, and retained evidence is scope-matched. A
+missing or unsupported supplied obligation contradicts strict complete
+coverage. Blocked results retain reasons, including independent observed
+gaps on resource exhaustion. A consistent positive record is **not** proof
+of authorized evaluation. The actual fixed strict reference policy,
+independent population discovery and capability applicability, trusted
+evidence binding/digest construction, and rejection of forged, stale or
+mismatched decisions at consumer boundaries remain Task 8d obligations.
+No authoritative consumer or historical game-content artifact is implemented.
+
+### 4.4 Approved Task 8b acceptance criteria and verification traceability
+
+Model-level criteria are implemented; final acceptance including AC-8b-36
+requires developer ordinary Maven verification. Test class abbreviations:
+P = ReviewPolicyTest; E = ReviewEvidenceTest; O = RequirementOutcomeTest;
+R = EligibilityResultTest. All fixtures are independently authored synthetic
+metadata, not historical game material or the registered 8d policy.
+
+| ID | Approved acceptance criterion | Implementation/verification evidence |
+| --- | --- | --- |
+| AC-8b-01 | Consumer/policy identities explicit and immutable. | ConsumerIdentity, PolicyIdentity; P |
+| AC-8b-02 | Policy version and declared scope independent. | PolicyIdentity, PolicyScope, ConsumerPolicy; P |
+| AC-8b-03 | Stable unique requirement IDs. | RequirementId, ConsumerPolicy; P |
+| AC-8b-04 | Reject empty policies and duplicate requirements. | ConsumerPolicy; P |
+| AC-8b-05 | Reuse original source/importer/coverage/provenance types. | EvidenceSnapshot, EvidenceAnchor; P/E |
+| AC-8b-06 | Explicit snapshot identity/scope; no fabricated absent identities. | EvidenceSnapshot, EligibilityContext; P/E/R |
+| AC-8b-07 | Immutable independently identifiable findings. | ReviewFinding, FindingId; E |
+| AC-8b-08 | Preserve approved review category distinctions. | ReviewFindingKind; E enum cases |
+| AC-8b-09 | Retain upstream classifications/diagnostic identities. | Construct, Integrity, Stage anchors; E |
+| AC-8b-10 | Independent co-located findings distinct. | ReviewReport ordering and finding keys; E |
+| AC-8b-11 | Typed construct, integrity, stage, identity and policy anchors. | EvidenceAnchor; E |
+| AC-8b-12 | Explicit unavailable source location, no invented span. | EvidenceAnchor optional location/reason; E |
+| AC-8b-13 | Findings have no intrinsic policy-independent blocking decision. | ReviewFinding, RequirementEffect; E/R |
+| AC-8b-14 | One finding may affect many requirements without duplication. | RequirementEffect and linked result; R |
+| AC-8b-15 | Represent all four dispositions. | RequirementDisposition; O/R |
+| AC-8b-16 | Retain outcome ID, rationale and evidence. | RequirementOutcome; O |
+| AC-8b-17 | Satisfaction requires positive evidence representation. | RequirementOutcome and EligibilityResult; O/R |
+| AC-8b-18 | Not applicable requires declared rule and supporting evidence. | RequirementOutcome, EligibilityRequirement, EligibilityResult; O/R |
+| AC-8b-19 | Distinguish missing, contradictory and unsupported evidence. | BlockingReason, RequirementOutcome; O |
+| AC-8b-20 | Independent original execution/coverage axes. | UpstreamCoverage; R |
+| AC-8b-21 | Independent evaluation execution and eligibility. | EligibilityResult; R 96-case matrix |
+| AC-8b-22 | Reject eligible failed/incomplete evaluation. | EligibilityResult; R matrix |
+| AC-8b-23 | Reject eligible unsatisfied/undetermined requirements. | EligibilityResult; R matrix |
+| AC-8b-24 | Reject eligible unreconciled population/unavailable identities. | EligibilityResult; R matrix, missing/mismatched policy and evidence tests |
+| AC-8b-25 | Explicit pending requirements and incomplete processing. | RequirementAccounting; R |
+| AC-8b-26 | Distinguish complete and incomplete zero-finding results. | ReviewReport; E |
+| AC-8b-27 | Represent exhaustion and retain observed findings. | ProcessingAccounting, ReviewReport, EligibilityResult; E/R |
+| AC-8b-28 | Reject dangling finding/requirement/evidence links. | ReviewReport, EligibilityResult; E/R |
+| AC-8b-29 | Reject duplicate identities and contradictory accounting. | ReviewValues, ReviewReport, EligibilityResult; P/E/O/R |
+| AC-8b-30 | Defensive immutable collections. | List.copyOf/ordered immutable results; P/E/O/R |
+| AC-8b-31 | Canonical ordering independent of irrelevant insertion order. | ReviewValues and ReviewReport; P/E/O/R permutations |
+| AC-8b-32 | Equivalent values have equal hash/equality. | Records and canonical collection equality; P/E/R |
+| AC-8b-33 | Concurrent construction/access equivalent. | R concurrent independent construction and shared access |
+| AC-8b-34 | No discovery, policy evaluation, execution, publication, runtime coupling or dependencies. | New review package only; import/source audit; POM unchanged |
+| AC-8b-35 | Upstream contracts, baselines and deferred gates unchanged. | Pinned tree comparison and changed-path audit |
+| AC-8b-36 | Synthetic tests, ordinary Java 25 Maven regression, reconciled docs/evidence. | Assistant-side Java 25 compilation and compatibility run passed; developer Maven **pending** |
+
+### 4.5 Assistant-side verification and developer handoff (2026-12-30)
+
+Four new test classes and one fixture helper add **182 ordinary test
+invocations**: ReviewPolicyTest 21, ReviewEvidenceTest 33,
+RequirementOutcomeTest 14, EligibilityResultTest 114 (including the complete
+96-case status/disposition/identity/population matrix). A direct Java 25
+compiler build of all pinned source-tooling production and test classes
+succeeded using the previously available Jackson dependencies and temporary
+JUnit-compatible runner. The complete ordinary source-tooling compatibility
+suite executed **5,678/5,678 invocations with zero failures and zero skips**
+on Linux (5,496 existing + 182 new). The compatibility runner is not actual
+JUnit/Maven verification; neither the runner nor its dependencies were added
+to the repository. A first compatibility run encountered one missing
+workspace schema document; the exact pinned schema was restored and the
+final complete run passed. All 394 pre-existing source-tooling Java/test
+resource, schema and POM blobs used for verification matched the pinned
+branch Git object IDs. Package audit found no runtime/engine, Spring,
+filesystem/network, serialization or time/random-ID imports/calls.
+
+Offline ordinary Maven clean verify was attempted with Java 25 and Maven
+3.9.12, but failed before compilation because the unchanged Spring Boot
+4.2.1 parent POM was not cached and Maven Central access is unavailable.
+No actual assistant-side Maven/JUnit run, application packaging, historical
+verification, source acquisition or baseline regeneration is claimed.
+Developer should run ordinary Java 25 Maven clean verify on the feature
+branch; expected **5,678 reported, 5,658 passed, zero failures/errors,
+20 established platform-capability skips** if platform behavior is
+unchanged. AC-8b-36 remains open pending that evidence. No changes to
+upstream contracts, POM, manifest, reviewed historical baselines or
+additional inventory gates. Task 8b is implemented, not closed.

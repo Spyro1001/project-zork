@@ -548,11 +548,20 @@ recommendations and 28 supplemental criteria are developer-approved on
 approval commit `c4d72cd1`: 5,496 tests, 5,476 passed, zero failures/errors,
 20 established skips. AC-8a-28 satisfied; Task 8a accepted and closed.
 [Closure evidence](EXPORT_ELIGIBILITY.md#39-developer-regression-verification-and-closure-2026-12-30).
-Tasks 8b–8e remain pending. No executable changes, new dependencies, baseline
-modification or assistant-side test execution claimed. Additional historical
-inventory gates remain open.
+Task 8b design (13 recommendations and 36 acceptance criteria) is
+developer-approved and the immutable review/eligibility model implemented
+in the dedicated review package. Four synthetic test classes add 182
+invocations; Java 25 direct compilation and temporary compatibility runner
+passed 5,678/5,678 ordinary source-tooling invocations, zero failures/skips
+on Linux. Offline Maven blocked before compilation by uncached Spring Boot
+4.2.1 parent POM; actual ordinary developer Maven verification is pending.
+No new dependency, upstream contract change, reviewed baseline modification
+or historical execution. [Model, criteria and verification](EXPORT_ELIGIBILITY.md#4-task-8b--immutable-review-and-eligibility-model).
+Task 8b remains open pending AC-8b-36. Tasks 8c–8e remain pending and
+additional historical inventory gates remain open.
 
-Next activity: design review of Task 8b — immutable review and eligibility
-model under the [approved Task 8a contract](EXPORT_ELIGIBILITY.md#3-task-8a--approved-consumer-eligibility-and-construct-review-contract).
+Next activity: developer ordinary Java 25 Maven clean verify; expected
+5,678 tests, zero failures/errors and 20 established platform skips.
+Then close 8b after review and proceed to Task 8c design.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
