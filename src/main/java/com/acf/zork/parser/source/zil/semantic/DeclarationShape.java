@@ -39,10 +39,17 @@ final class DeclarationShape {
     }
 
     boolean isDirectQuote() {
+        return quotationShape() == SourceContextWalker.Quotation.DIRECT;
+    }
+
+    SourceContextWalker.Quotation quotationShape() {
         var children = effective();
-        return children.hasNext() && children.next() instanceof AtomNode atom
-                && atom.token().type() == TokenType.SYMBOL && atom.token().lexeme().equals("QUOTE")
-                && children.hasNext() && consumeLast(children);
+        if (!children.hasNext() || !(children.next() instanceof AtomNode atom)
+                || atom.token().type() != TokenType.SYMBOL || !atom.token().lexeme().equals("QUOTE")) {
+            return SourceContextWalker.Quotation.NONE;
+        }
+        return children.hasNext() && consumeLast(children)
+                ? SourceContextWalker.Quotation.DIRECT : SourceContextWalker.Quotation.UNSUPPORTED_SHAPE;
     }
 
     private static boolean consumeLast(Iterator<SyntaxNode> children) {

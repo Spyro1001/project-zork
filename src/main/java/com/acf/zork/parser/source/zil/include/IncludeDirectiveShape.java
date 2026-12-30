@@ -15,13 +15,18 @@ import static com.acf.zork.parser.source.zil.include.IncludeDiagnosticCode.*;
 /** Shared, non-evaluating grammar for claimed and discovered direct directives.
  * Four effective children suffice to distinguish all supported arities from
  * excessive arity, regardless of the number of suppressed original children. */
-final class IncludeDirectiveShape {
+public final class IncludeDirectiveShape {
     private final FormNode form;
     private final List<SyntaxNode> effective;
 
     IncludeDirectiveShape(FormNode form) {
         this.form = form;
         effective = form.children().stream().filter(node -> !suppressed(node)).limit(4).toList();
+    }
+
+    /** Uses the original effective-child rule; does not resolve a dependency. */
+    public static boolean isCandidate(FormNode form) {
+        return new IncludeDirectiveShape(form).isCandidate();
     }
 
     boolean isCandidate() {

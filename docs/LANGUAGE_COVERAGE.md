@@ -2,11 +2,13 @@
 
 **F-012 / S-012 / Task 7a — 2026-12-29**
 
-Status: Task 7 parent design approved; Task 7a closed following developer
-review and a successful ordinary Maven build (5,205 reported tests, zero
-failures/errors, 20 established skips). Task 7b design and acceptance
-criteria approved; immutable model implemented, pending developer Maven
-verification. Tasks 7c–7e are not implemented.
+Status: Task 7 parent design approved; Tasks 7a and 7b closed following
+developer review and ordinary Maven verification (5,205 and 5,328
+reported tests respectively, zero failures/errors, 20 established skips).
+Task 7c design and acceptance criteria approved; unsupported-construct
+recognition implemented and locally verified with the Java 25 compatibility
+runner, pending developer ordinary Maven verification. Tasks 7d–7e remain
+unimplemented. The restricted coverage contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
 a compiler, interpreter, game-content extraction contract, claim of
@@ -462,7 +464,7 @@ out of its supplied rationale/observations.
 | AC-7b-39 | No recognition, evaluation, reparsing or assessing algorithms. |
 | AC-7b-40 | No dependency, runtime or historical baseline changes. |
 | AC-7b-41 | Six independent synthetic model test classes, including parameterized and metamorphic cases; local Java 25 compatibility-runner verification below. |
-| AC-7b-42 | **Pending developer ordinary Maven clean verify.** |
+| AC-7b-42 | **Accepted:** developer reported ordinary Maven BUILD SUCCESS, 5,328 tests, zero failures/errors, 20 established skips on the Task 7b revision. |
 
 ### 11.3 Verification and checkpoint
 
@@ -491,5 +493,170 @@ cannot be resolved in this environment. No actual Maven/JUnit or historical
 profile run is claimed; the POM, prior production code and reviewed
 historical baseline are unchanged. Expected developer ordinary result:
 5,328 reported tests, zero failures/errors, the same 20 established
-capability-based skips (5,308 passed). Task 7b remains implemented,
-pending developer verification and acceptance under AC-7b-42.
+capability-based skips (5,308 passed), subsequently verified by the
+developer on 2026-12-29 after revision
+`fc15add64b43ceb302a0a05fb29087a2c8ce521f`. The developer reported BUILD
+SUCCESS with precisely these counts and elected to proceed to Task 7c.
+AC-7b-42 is satisfied; Task 7b is accepted and closed. The parent remains
+open.
+
+## 12. Task 7c — Unsupported construct recognition
+
+The developer approved the recognition recommendations, testing strategy
+and AC-7c-01 through AC-7c-20 on 2026-12-29 against the Task 7b revision
+`fc15add64b43ceb302a0a05fb29087a2c8ce521f`. This increment implements the
+read-only generic static-language recognition pass, not completeness
+assessment, compilation, game content extraction or behavioral evaluation.
+It implements the approved profile 1.0.0 without extending its supported
+grammar or changing the Task 6 baseline.
+
+### 12.1 Implementation and boundaries
+
+| Component | Responsibility |
+| --- | --- |
+| `UnsupportedConstructRecognizer` | Stateless facade accepting existing semantic-analysis or include-resolution results. Invocation-local recognition consumes original graph, syntax, semantic annotations and diagnostics; no reacquisition, lexing/parsing, binding, evaluation or engine dependency. |
+| `RecognitionResult` | Immutable profile/import/scope-bearing snapshot of occurrence-level `ObligationOutcome` and original diagnostics, in established discovery and source-local order with stable contractual ties. No category-exhaustiveness claim or aggregate coverage status. |
+| `RecognitionStatus` | Machine-readable recognition termination: COMPLETE, MISSING_EVIDENCE, or traversal, outcome or diagnostic-link limit exceeded; not the later assessment execution or language coverage status. |
+| `RecognitionLimits` | Nonnegative deterministic allowances for admitted source units and consulted annotations/diagnostics, output occurrences, and linked upstream diagnostic records. |
+| `SourceContextWalker` | Shared iterative Task 6 declaration context traversal. The original declaration pass now delegates to it; effective-child quotation, nesting, suppression and reader evaluation precedence are unchanged. The walker retains all descendants and identifies adjacent double-percent notation without evaluating it. |
+| `IncludeDirectiveShape.isCandidate(FormNode)` | Read-only entry point to the existing include candidate predicate, not a target mapper or resolver. |
+
+Use the actual Task 6 declaration, property, expression and reference
+annotations as positive evidence rather than maintain a duplicate table
+of declaration or property spellings. The profile identity is fixed to
+the approved initial contract; arbitrary test or future profile identities
+are not silently interpreted as 1.0.0. The role-dependent metamorphic
+test changes the actual applicable static evidence (a declared property
+default), rather than invent a second injectable coverage table.
+
+Recognition consumes separate obligations at the same location where
+justified. An accepted header can establish the top-level form role even
+when a separately identified identifier or property is unsupported.
+A review-required property is a recognized unsupported property
+classification; its operand grammar can be unclassified when the role is
+unknown. An independent operand expression category may be supported even
+then. Accepted expression classification is not evaluation. A supported
+reference role and exact representation remain supported when lookup is
+unresolved or ambiguous: the original integrity diagnostic remains
+independent. An unsupported reference representation is a distinct
+recognized gap. These are mappings of existing evidence, not new
+reference or property semantics.
+
+CO-01 records eligible top-level forms including explicitly unclassified
+unknown heads and established quotation exclusions. CO-08 accounts for
+residual top-level non-form expressions without an established active role
+and direct quoted/suppressed exclusions; it does not duplicate an unknown
+top-level form already accounted for under CO-01. Do not invent an active
+role for arbitrary nested forms whose parent context is not established.
+The complete syntax walk still discovers independently identifiable
+declaration, include, reader and typed occurrences within them.
+
+CO-02–CO-05 use accepted candidates, headers, symbol eligibility,
+properties, operand annotations and actual reference-analysis sites.
+The explicitly excluded routine parameters/body and initializer
+evaluation is retained independently from static header and reader
+obligations. CO-06 accounts for reader effects and typed representation;
+type and value evaluation are separately excluded. Percent/double
+percent remains a review requirement even beneath ordinary suppression
+or quotation; adjacent double-percent wrappers denote one reader
+operation, not two. Direct top-level quotation establishes the contracted
+inert context. Positive quoted-data annotation of a direct property
+operand supports its expression representation only; it never promotes
+a nested declaration or changes its conservative upstream context.
+Operand-local quotation/suppression effects for segment inspection are
+kept distinct from declaration context and never override percent review.
+Known variable-reader syntax in explicitly excluded behavioral bodies is
+retained without claiming value interpretation or a static reference
+binding. No spelling-only search through strings or comments occurs.
+
+CO-07 uses the original verified include occurrences, preserving repeated
+edges and walking each reachable original document once. Inert
+include-shaped forms are excluded from active dependency recognition.
+Manifest-only unreferenced documents are not analyzed as if they were
+reachable. An unavailable include graph or semantic model produces
+prerequisite evidence gaps, retaining available original diagnostics
+and missing target identities without inventing source spans or expression
+indices. If the semantic stage failed, available independent reader and
+accepted dependency observations are still recognized; no semantic
+candidate or role is fabricated from an unavailable model. CO-09
+prerequisite conservation and category-exhaustiveness proof remain
+responsibilities of Task 7d. Failure or incomplete recognition yields no
+final completeness claim.
+
+An outcome identity includes the contractual category, original occurrence
+location and stable obligation role (including lookup domain for reference
+sites). Distinct repeated occurrences and distinct applicable obligations
+at a shared span remain separate. Duplicate equivalent outcomes are
+rejected; the recognizer does not deduplicate by spelling. Original
+immutable evidence and contained upstream diagnostics are retained with
+their exact identities. The result snapshots and orders evidence without
+mutating original source models.
+
+Default limits are 4,194,304 traversal units, 524,288 outcomes and 262,144
+diagnostic links. Traversal charges each admitted document's UTF-16 span
+length plus one (even an empty document), each consulted upstream
+annotation/diagnostic and diagnostic candidate inspected for linking.
+Results have independent outcome and diagnostic-link bounds. Exhausting
+an allowance stops immediately, preserving earlier admitted outcomes
+and the complete original upstream diagnostic list. The interrupted
+status distinguishes an empty bounded result from successful empty
+recognition. No elapsed-time, locale, random or host-path dependence
+is added. These are proposed implementation defaults for developer
+review, not a new language support rule.
+
+### 12.2 Approved acceptance criteria and implementation evidence
+
+| ID | Criterion / evidence |
+| --- | --- |
+| AC-7c-01 | Dedicated recognition component in source-tooling completeness package. |
+| AC-7c-02 | Approved coverage 1.0.0, existing declarations, properties, expression/reference roles and shared reader/context policy; no duplicate supported-spelling inventory. |
+| AC-7c-03 | Original immutable Task 7b obligation IDs, evidence, outcomes, dispositions and exclusions reused. |
+| AC-7c-04 | Supported static observations and explicitly excluded evaluation do not create unsupported semantic claims; supported-role negative tests. |
+| AC-7c-05 | Known unsupported property, identifier, reference, reader and declaration contexts carry positive traceable evidence. |
+| AC-7c-06 | Unknown active top-level form and residual expression represented as UNCLASSIFIED; unavailable evidence represented separately. |
+| AC-7c-07 | Actual role, expression, declaration and reader contexts determine classifications. |
+| AC-7c-08 | Shared iterative walk inspects descendants even within suppression and quotation; independently identifiable nested gaps retained. |
+| AC-7c-09 | Unsupported parent cannot taint otherwise positively supported operand observations; independent classification tests. |
+| AC-7c-10 | Original document/span/index, import/profile identity, context, stable rule, rationale and upstream evidence retained. |
+| AC-7c-11 | Repeated source occurrences and repeated include edges tested; original document population walked once. |
+| AC-7c-12 | Obligation identity rejects duplicate equivalent findings while retaining independent obligations at the same span. |
+| AC-7c-13 | Stable scope, source-local result ordering, repeated and concurrent invocation tests. |
+| AC-7c-14 | Deterministic traversal, outcome and diagnostic-link limits with explicit status, exact boundary and retained-prefix tests. |
+| AC-7c-15 | Read-only inputs, reusable immutable original nodes/diagnostics and unmodifiable result snapshots. |
+| AC-7c-16 | No reparsing, source acquisition, compilation, interpretation or evaluation. |
+| AC-7c-17 | Generic static tooling only; no new dependencies, engine or simulation references. |
+| AC-7c-18 | No coverage aggregation, exhaustiveness claim, assessment construction or serialization; reserved for 7d. |
+| AC-7c-19 | 75 synthetic unit, parameterized, boundary and metamorphic tests; full local compatibility-runner regression. |
+| AC-7c-20 | **Pending developer ordinary Maven clean verify.** |
+
+### 12.3 Verification and checkpoint
+
+New production types: the recognizer, result, status, limits and shared
+context walker. The existing declaration document analyzer delegates to
+the shared walker; the original quotation rule and include candidate
+predicate are reused through their read-only interfaces. Remaining
+production changes are package documentation. No historical manifest,
+metadata baseline, POM, dependency, engine or runtime changes.
+
+| Test group | Invocations |
+| --- | ---: |
+| Recognition classifications and reader/context conservation | 48 |
+| Provenance, missing evidence, limits and model boundaries | 19 |
+| Metamorphic and concurrent recognition | 8 |
+| **New total** | **75** |
+
+Baseline source-tooling files and metadata fixtures were checked against
+the approved feature-branch Git blob IDs. Java 25.0.1 compiled newly
+changed static tooling and the existing source-tooling test sources. The
+standalone JUnit-compatible runner (not the actual JUnit engine) reported
+75/75 new tests and **5,403/5,403 total invocations passed**, zero failures
+and zero compatibility-runner skips. The initial full compatibility run
+required restoration of the verified schema fixture in the scratch
+checkout; the repeated run was clean. Offline Maven clean verify failed
+before compilation because the Spring Boot 4.2.1 parent POM remains
+uncached. No actual Maven/JUnit or strict historical profile run is
+claimed. Expected developer ordinary result: **5,403 reported tests,
+zero failures/errors, 20 established capability-based skips** (5,383
+passed). Task 7c is implemented pending AC-7c-20; 7d and 7e remain
+pending. Do not infer a complete language-coverage result from this
+recognition regression.
