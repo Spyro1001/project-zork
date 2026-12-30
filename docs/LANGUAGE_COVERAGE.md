@@ -9,9 +9,9 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
-(5,482 tests, zero failures/errors, 20 established skips). Historical characterization harness implementation is pending developer
-verification; historical execution, reviewed baseline acceptance and parent
-closure remain pending. The restricted coverage
+(5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization is developer verified;
+expanded all-three characterization, reviewed baseline acceptance and parent
+closure remain open. The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -1007,10 +1007,10 @@ isolation. The historical IT is not selected by an ordinary build.
 
 | Supplemental criteria | Implementation evidence / pending gate |
 | --- | --- |
-| AC-7e.2-01–04 | Independent per-inventory reports and consolidated index; mandatory Zork I path and explicit all-three path. Actual historical execution pending; II/III require independent manifests. |
-| AC-7e.2-05–08 | Existing profile and writer, independent projection and occurrence checks, conservation, independently repeated analysis. Historical verification pending. |
+| AC-7e.2-01–04 | Independent per-inventory reports and consolidated index; mandatory Zork I path and explicit all-three path. Release 119 execution verified; the supplemental all-three gate remains open because II/III require independent manifests. |
+| AC-7e.2-05–08 | Existing profile and writer, independent projection and occurrence checks, conservation, independently repeated analysis. Developer release 119 historical run and independent candidate metadata reconciliation passed. |
 | AC-7e.2-09–12 | Explicit source/tool/manifest prerequisites; opt-in integration profile; read-only reviewed evidence; unreviewed metadata index only. |
-| AC-7e.2-13 | Six new ordinary invocations; expected developer ordinary regression 5,488 tests, zero failures/errors, 20 established skips, pending actual Java 25 Maven run. |
+| AC-7e.2-13 | Six new ordinary invocations; expected developer ordinary regression 5,488 tests, zero failures/errors, 20 established skips, developer profile BUILD SUCCESS reported, but ordinary regression count not present in the supplied log excerpt. |
 
 The implementation environment did not have a Java 25 compiler or Maven
 available and direct Git checkout access failed certificate validation;
@@ -1019,5 +1019,83 @@ The available Java 21 compiler API parsed all five modified Java compilation
 units without syntax errors (parse-only, not type checking); the updated POM
 was parsed as XML and the four profile IDs verified. No actual Java 25
 compilation, Maven, JUnit, historical run or independently accepted candidate
-is claimed. Task 7e.2 remains open until developer verification
-and the required historical characterization evidence are received.
+is claimed by the assistant-side implementation verification. Developer-side
+historical evidence is recorded separately below.
+
+
+### 15.4 Developer historical characterization and candidate reconciliation
+
+On 2026-12-30 the developer reported BUILD SUCCESS for the opt-in
+`CompletenessCorpusIT` after implementation commit
+`96174c5d7ff1c97d978c507e6a34a264a4dc8aa9`:
+**one integration test run, zero failures, zero errors, zero skips**,
+3.261 s test elapsed. The reported statuses were COMPLETE / PARTIAL;
+the index remained UNREVIEWED_CANDIDATE with one inventory. The test's
+independent repeat, source verification and exhaustiveness gate passed.
+The provided excerpt does not include the ordinary regression test count;
+the expected 5,488 reported tests (20 established skips) is not asserted
+as a separately observed count.
+
+Both developer-supplied candidate files were inspected. The exact
+20,534,952-byte report SHA-256
+`799fcedefc63503581f3386e21bbee871c706d6d5eb396bc428a8ae777cedf86`
+matches the developer log and candidate index. The exact 835-byte index
+SHA-256 is
+`00c2fee3fe4b0d670f71900632aa706de17aefa686e3bfa011ae502be5614fc4`.
+The index identifies the signed-off manifest digest
+`63ee47da46ea536a66c32f599d50724a902b31267ef05db72287ef556e204e33`;
+the report identifies release 119, serial 880429, the approved source
+revision, implementation revision and coverage profile 1.0.0.
+
+| Metric | Candidate count |
+| --- | ---: |
+| Manifest / reachable documents | 10 / 10 |
+| Unreferenced / unavailable required documents | 0 / 0 |
+| Exhaustive categories | 9 / 9 |
+| Inventoried and classified obligations | 23,168 |
+| Supported | 15,173 |
+| Recognized unsupported | 1,167 |
+| Unclassified | 764 |
+| Out of scope | 5,763 |
+| Suppressed | 301 |
+| Evidence gaps / pending | 0 / 0 |
+| Upstream diagnostics | 245 |
+
+Independent reconciliation confirmed uniqueness of the 23,168 obligation
+identities, exact disposition totals, per-category and per-document
+conservation, exact index/report summary agreement, evidence presence on
+every obligation, 983 in-range diagnostic references covering all 245
+upstream diagnostics, and occurrence spans bounded by the corresponding
+manifest byte lengths. This metadata review does not independently prove
+the semantic correctness of all classifications.
+
+All 245 upstream warnings match the existing reviewed Task 6 semantic
+baseline (exact verified SHA-256
+`601e7adbe6ab233684fa5e1656bcb6b45e414341caebdeaac4780b2c09adea33`),
+including ordered code, severity, path, start/end offsets and starting
+line/column after normalizing SEMANTIC to STATIC_SEMANTIC. The counts are
+237 unsupported-property-form, 4 unsupported-declaration-context,
+2 duplicate-declaration and 2 ambiguous-reference warnings. Neither the
+Task 6 baseline nor any manifest was modified.
+
+The candidate contains 1,931 unsupported or unclassified obligations at
+1,693 distinct occurrence locations. All 237 review-required property
+shapes are located at exactly the same source occurrences as the 237
+recognized unsupported property roles (236 unclassified shapes and one
+recognized unsupported shape). These are separate role obligations, not
+additional unique underlying occurrences. Reader constructs account for
+925 recognized unsupported obligations; top-level forms (379), property
+shapes (236) and residual constructs (149) account for the 764 unclassified
+obligations. The 17,104 in-scope obligations include 15,173 supported
+(88.71% descriptive restricted-profile support, not language or runtime
+certification).
+
+**Gate status:** The approved mandatory release 119 historical
+characterization is verified. Supplemental AC-7e.2-01's requested
+all-three execution remains open pending independent manifests for II and
+III; AC-6f-14-II / III are unchanged. The ordinary regression count is
+not independently confirmed from the excerpt. The candidate is
+UNREVIEWED_CANDIDATE, not an accepted baseline; Task 7e.3 may review the
+bounded release 119 evidence without claiming completion of the other
+inventories. No implementation or baseline resource changes accompany
+this verification record.
