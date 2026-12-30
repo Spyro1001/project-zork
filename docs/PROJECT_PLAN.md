@@ -515,19 +515,29 @@ all 13 parent review criteria are accepted. Task 6 is closed for the
 restricted release 119 scope; the mandatory deferred inventory gates
 remain open. See [final acceptance](SEMANTIC_ANALYSIS.md#195-final-developer-verification-and-closure).
 
-S-012 Task 7 parent design and the eleven Task 7a recommendations and
-30 acceptance criteria are developer-approved. The documentation-only
-[language coverage contract](LANGUAGE_COVERAGE.md) defines the initial
-restricted static profile (1.0.0), five context-sensitive dispositions,
-nine coverage obligation categories, independent execution and coverage
-statuses, positive evidence/exhaustive accounting, deterministic
-aggregation and provenance. No evaluation, new production/test code,
-dependencies or historical baseline changes; no new build claimed.
-Task 6 acceptance and the mandatory deferred inventory gates remain
-unchanged. Task 7a documentation is implemented pending final developer
-review; 7b–7e remain pending.
+S-012 Task 7 is developer-accepted and closed for the restricted release 119
+scope (2026-12-30). The [language coverage contract](LANGUAGE_COVERAGE.md)
+defines profile 1.0.0, five context-sensitive dispositions, nine coverage
+obligation categories, independent execution and coverage statuses,
+positive evidence/exhaustive accounting, deterministic aggregation and
+provenance. Tasks 7a–7d and 7e.1–7e.4 are accepted within their recorded
+scopes. The mandatory release 119 characterization and reviewed-baseline
+verification are complete; the developer reported ordinary Maven BUILD
+SUCCESS with 5,496 tests, 5,476 passed, zero failures/errors and 20 established
+skips. The separate strict historical verification passed (one test,
+zero failures/errors/skips), with accepted assessment COMPLETE / PARTIAL.
+All eleven parent closure criteria are accepted. See
+[Task 7 parent closure](LANGUAGE_COVERAGE.md#17-task-7e4--parent-acceptance-and-closure-2026-12-30).
+No new production/test code, dependencies, manifests, baseline regeneration
+or fresh execution is claimed for this documentation-only closeout.
 
-Next activity: developer review of Task 7a documentation, then design
-review for Task 7b (immutable completeness model). Task 7, S-012 and F-012
-remain open.
+The supplemental all-three characterization obligation (AC-7e.2-01 expanded
+scope) remains open pending independently reviewed manifests and pins for
+II and III. The mandatory AC-6f-14-II and AC-6f-14-III gates remain open
+and unchanged. No full ZIL language support, runtime equivalence or
+trilogy-wide certification is implied.
+
+Next activity: design review of the next remaining S-012 increment in
+[the requirements](requirements/F-012.md#s-012--build-a-deterministic-zil-source-parser).
+S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

@@ -9,11 +9,14 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7d is developer verified and closed (5,451 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
-(5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization is developer verified;
-expanded all-three characterization and parent closure remain open. The release 119
-reviewed baseline is developer verified and Task 7e.3 is closed (5,496 ordinary
-Maven tests, zero failures/errors, 20 established skips; strict historical
-verification passed with one test and no skips, failures or errors; §16). The restricted coverage
+(5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization and reviewed baseline
+are developer verified (5,496 ordinary Maven tests, zero failures/errors,
+20 established skips; strict historical verification passed with one test
+and no skips, failures or errors; §16). The developer approved the eleven
+parent closure criteria on 2026-12-30; Tasks 7e.4, 7e and parent Task 7 are
+accepted and closed for the restricted release 119 scope (§17).
+Expanded all-three characterization remains a separately tracked deferred
+obligation pending independently reviewed manifests. The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -1325,6 +1328,90 @@ evidence. All fourteen approved AC are satisfied for release 119.
 release 119 / serial 880429. This is a reviewed metadata assessment
 acceptance, not a certification of complete language coverage. The
 additional inventory characterization and acceptance gates remain open.
-Task 7e.4 and the Task 7 parent acceptance review remain pending; no
-scope expansion, baseline mutation, production code change or new
-historical execution is implied by this documentation-only closure.
+Task 7e.4 was the remaining parent review gate at the end of 7e.3;
+its subsequent closure is recorded in §17. No scope expansion, baseline
+mutation, production code change or new historical execution is implied
+by this documentation-only closure.
+
+## 17. Task 7e.4 — Parent acceptance and closure (2026-12-30)
+
+The developer explicitly approved the consolidated parent acceptance review
+and documentation-only closure on 2026-12-30. The decision accepts the
+generic restricted static completeness-assessment mechanism, **not**
+complete ZIL language support. The historical scope is Zork I release 119,
+serial 880429, under the existing reviewed source manifest and coverage
+profile 1.0.0. Tasks 7a–7d, 7e.1, release 119 characterization (7e.2) and
+7e.3a–7e.3c are accepted within their recorded scopes.
+
+### 17.1 Approved parent closure criteria and evidence
+
+| Criterion | Requirement | Accepted evidence |
+| --- | --- | --- |
+| AC-7-P01 | Contract conformance | §§1–9 and accepted 7a–7d implementation and verification (§§10–13). |
+| AC-7-P02 | Explicit incompleteness | Recognition and independent obligation accounting (§§12–13); reviewed unsupported/unclassified metadata (§§15–16). |
+| AC-7-P03 | Independent completeness dimensions | Separate assessment execution and coverage statuses (§6); combined status verification (§§14–16). |
+| AC-7-P04 | Deterministic assessment | Canonical reporting, independent repeated synthetic/historical analysis and comparison contract (§§13–16). |
+| AC-7-P05 | Provenance preservation | Source/evidence identities and coverage/importer identity separation; verified inventory and authenticated report (§§11, 13, 15–16). |
+| AC-7-P06 | Synthetic integration | All 31 new integrated ordinary invocations and developer regression verified (§14). |
+| AC-7-P07 | Historical characterization | Pinned release 119 metadata candidate independently characterized and reviewed (§15). |
+| AC-7-P08 | Controlled baseline lifecycle | Candidate characterization, explicit developer review, authenticated promotion and read-only strict verification are separate (§§15–16). |
+| AC-7-P09 | Regression safety | Developer ordinary Maven BUILD SUCCESS and separate strict historical verification BUILD SUCCESS (§16.5). |
+| AC-7-P10 | Scope integrity | Additional inventory characterization and certification explicitly deferred; mandatory remaining obligations retained (§17.3). |
+| AC-7-P11 | Documentation and closure | This decision record, S-012 requirements and project-plan status reconciled. |
+
+All eleven parent closure criteria are developer-approved and accepted.
+The earlier approval of the 30 Task 7e design/acceptance criteria is
+retained without asserting an individual retrospective mapping of their
+unavailable text (see §14). The subsequent 13 supplemental characterization
+criteria retain the explicit all-three execution deferral described in §15;
+all fourteen reviewed-baseline criteria are satisfied for release 119 (§16.5).
+
+### 17.2 Final verification evidence and identity
+
+The ordinary developer Maven build reported BUILD SUCCESS: **5,496 tests,
+5,476 passed, zero failures, zero errors and 20 established skips**.
+The separate strict historical `CompletenessBaselineIT` reported BUILD
+SUCCESS: one test, zero failures/errors/skips, elapsed 3.243 seconds.
+The canonical reviewed outcome is **COMPLETE / PARTIAL**: assessment
+execution is complete and restricted language coverage is partial.
+Partial coverage is an explicit accepted finding, not a failure of the
+assessment mechanism or a claim of complete language support.
+
+| Identity | Value |
+| --- | --- |
+| Reviewed report SHA-256 | `799fcedefc63503581f3386e21bbee871c706d6d5eb396bc428a8ae777cedf86` |
+| Actual verification report SHA-256 | `7154b7035d0b40e8749506bbbc87e15df8b42312e664f3a5654fea203deb4d72` |
+| Verification importer revision | `3662245da05abfba9842b34211f8f6425e4d05cb` |
+
+As established in §16.5, strict verification succeeded by projecting only
+the canonical importer implementation revision; the remaining assessment
+metadata matched the reviewed fingerprint. The two raw report identities
+remain distinct. A repository comparison confirmed that the pre-closure
+feature-branch head `ac23c88c9671a8ab159a1f490e01c3cec8f52c3a`
+is one commit ahead of the verified importer revision and changes only
+`docs/LANGUAGE_COVERAGE.md` and `docs/requirements/F-012.md`.
+No additional implementation change or new test execution is attributed
+to either documentation closeout.
+
+### 17.3 Scope reconciliation and disposition
+
+The developer-approved closure applies to the mandatory release 119
+inventory only. The supplemental all-three execution obligation
+(AC-7e.2-01 expanded scope) remains **OPEN**, deferred until independent
+canonical manifests and reviewed pins for releases 63 and 25 are available.
+The additional inventories require independent characterization, review
+and accepted baseline verification; they have not been executed or
+certified here. The mandatory Task 6 gates AC-6f-14-II and AC-6f-14-III
+remain open and unchanged. Track these obligations under
+[S-012](requirements/F-012.md#s-012--build-a-deterministic-zil-source-parser);
+no trilogy-wide certification is implied.
+
+**Disposition:** Tasks 7e.4, 7e and parent Task 7 are accepted and closed
+within the approved restricted release 119 scope. Tasks 1–6 and all
+accepted Task 7 subordinate results remain unchanged. S-012, F-012 and
+the outstanding inventory obligations remain open. No new production or
+test code, dependencies, manifests, coverage-profile amendment, baseline
+regeneration or fresh Maven/historical run is required or claimed for
+this documentation-only closure. This acceptance does not establish
+executable translation correctness, runtime semantics, behavioral
+equivalence or game-content reconstruction.
