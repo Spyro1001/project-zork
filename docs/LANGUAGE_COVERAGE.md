@@ -1010,7 +1010,7 @@ isolation. The historical IT is not selected by an ordinary build.
 | AC-7e.2-01–04 | Independent per-inventory reports and consolidated index; mandatory Zork I path and explicit all-three path. Release 119 execution verified; the supplemental all-three gate remains open because II/III require independent manifests. |
 | AC-7e.2-05–08 | Existing profile and writer, independent projection and occurrence checks, conservation, independently repeated analysis. Developer release 119 historical run and independent candidate metadata reconciliation passed. |
 | AC-7e.2-09–12 | Explicit source/tool/manifest prerequisites; opt-in integration profile; read-only reviewed evidence; unreviewed metadata index only. |
-| AC-7e.2-13 | Six new ordinary invocations; expected developer ordinary regression 5,488 tests, zero failures/errors, 20 established skips, developer profile BUILD SUCCESS reported, but ordinary regression count not present in the supplied log excerpt. |
+| AC-7e.2-13 | Developer ordinary Maven BUILD SUCCESS reported: 5,488 tests, zero failures/errors, 20 established skips (5,468 passed). AC-7e.2-13 satisfied; six new ordinary invocations reconcile with the previous 5,482 tests. |
 
 The implementation environment did not have a Java 25 compiler or Maven
 available and direct Git checkout access failed certificate validation;
@@ -1032,9 +1032,10 @@ On 2026-12-30 the developer reported BUILD SUCCESS for the opt-in
 3.261 s test elapsed. The reported statuses were COMPLETE / PARTIAL;
 the index remained UNREVIEWED_CANDIDATE with one inventory. The test's
 independent repeat, source verification and exhaustiveness gate passed.
-The provided excerpt does not include the ordinary regression test count;
-the expected 5,488 reported tests (20 established skips) is not asserted
-as a separately observed count.
+The developer subsequently reported a separate ordinary Maven BUILD
+SUCCESS: **5,488 tests, zero failures, zero errors, 20 established skips
+(5,468 passed)**. This matches the expected six added ordinary invocations
+exactly and satisfies AC-7e.2-13.
 
 Both developer-supplied candidate files were inspected. The exact
 20,534,952-byte report SHA-256
@@ -1093,8 +1094,8 @@ certification).
 **Gate status:** The approved mandatory release 119 historical
 characterization is verified. Supplemental AC-7e.2-01's requested
 all-three execution remains open pending independent manifests for II and
-III; AC-6f-14-II / III are unchanged. The ordinary regression count is
-not independently confirmed from the excerpt. The candidate is
+III; AC-6f-14-II / III are unchanged. The ordinary Maven regression is developer verified and AC-7e.2-13 is
+satisfied. The candidate is
 UNREVIEWED_CANDIDATE, not an accepted baseline; Task 7e.3 may review the
 bounded release 119 evidence without claiming completion of the other
 inventories. No implementation or baseline resource changes accompany
