@@ -10,9 +10,10 @@ Task 7c is developer verified and closed (5,403 tests, zero failures/errors,
 20 established skips). Task 7e design and all 30 acceptance criteria are approved;
 7e.1 synthetic integration verification is developer verified and closed
 (5,482 tests, zero failures/errors, 20 established skips). The mandatory release 119 historical characterization is developer verified;
-expanded all-three characterization and parent closure remain open. The release 119 candidate review and developer
-approval are complete; a reviewed fingerprint record and strict verification
-profile are implemented, pending developer verification (§16). The restricted coverage
+expanded all-three characterization and parent closure remain open. The release 119
+reviewed baseline is developer verified and Task 7e.3 is closed (5,496 ordinary
+Maven tests, zero failures/errors, 20 established skips; strict historical
+verification passed with one test and no skips, failures or errors; §16). The restricted coverage
 contract remains version 1.0.0.
 The accepted Task 6 result is unchanged. This contract applies to generic
 static source analysis, including independently authored source. It is not
@@ -1105,8 +1106,8 @@ this verification record.
 ## 16. Task 7e.3 — Reviewed baseline acceptance
 
 **Design and AC approved; 7e.3a metadata review completed and exact candidate
-explicitly developer-approved. 7e.3b promotion and 7e.3c verification tooling
-implemented; developer execution pending.** Scope: release 119 / serial
+explicitly developer-approved. 7e.3b promotion and 7e.3c strict verification
+are developer verified; Task 7e.3 is closed.** Scope: release 119 / serial
 880429 only. The original candidate index remains UNREVIEWED_CANDIDATE;
 reviewed acceptance is represented separately by the authenticated record.
 
@@ -1130,13 +1131,13 @@ exports, evaluation capabilities or coverage-contract amendments.
 | AC-7e.3-05 | Independently justify assessment execution and language coverage conclusions | Metadata accounting reconciled; original prerequisite/exhaustiveness evidence from 7e.2 |
 | AC-7e.3-06 | Resolve unexpected findings before promotion | No metadata discrepancy found; developer approved |
 | AC-7e.3-07 | Explicit developer approval before baseline promotion | Satisfied |
-| AC-7e.3-08 | Deterministic, version-controlled accepted baseline | Implemented: authenticated reviewed fingerprint record |
-| AC-7e.3-09 | Historical verification reproduces accepted assessment | Strict IT implemented; developer execution pending |
-| AC-7e.3-10 | Meaningful deviations fail verification | Strict fingerprint gate and synthetic tests implemented; execution pending |
-| AC-7e.3-11 | Verification does not modify accepted baseline | Read-only verifier and synthetic test implemented; execution pending |
-| AC-7e.3-12 | Unreviewed inventories cannot be accepted | Only reviewed scope admitted; synthetic tests implemented; execution pending |
-| AC-7e.3-13 | Ordinary regression succeeds with no unexplained skips | Prior 7e.2 run verified; post-promotion run pending |
-| AC-7e.3-14 | Record accepted scope, limitations and deferred inventories | Approval and verification procedure recorded; developer verification pending |
+| AC-7e.3-08 | Deterministic, version-controlled accepted baseline | Satisfied: authenticated reviewed fingerprint record committed |
+| AC-7e.3-09 | Historical verification reproduces accepted assessment | Verified: strict historical comparison passed |
+| AC-7e.3-10 | Meaningful deviations fail verification | Verified: ordinary synthetic regression passed |
+| AC-7e.3-11 | Verification does not modify accepted baseline | Verified: read-only synthetic regression passed |
+| AC-7e.3-12 | Unreviewed inventories cannot be accepted | Verified: scope-rejection synthetic regression passed |
+| AC-7e.3-13 | Ordinary regression succeeds with no unexplained skips | Verified: 5,496 tests, zero failures/errors, 20 established skips |
+| AC-7e.3-14 | Record accepted scope, limitations and deferred inventories | Satisfied: developer verification and scoped closure recorded |
 
 ### 16.2 Candidate review and reconciliation (7e.3a)
 
@@ -1289,7 +1290,41 @@ libraries, and executed all eight new synthetic test methods with a
 standalone assertion shim (not the JUnit engine). All passed. It also
 verified the exact approved report bytes, a changed importer revision
 with identical remaining bytes, and rejection of altered metadata. The
-strict historical checkout test and ordinary Maven/JUnit regression remain
-pending developer verification. No additional language coverage, game content,
+strict historical checkout test and ordinary Maven/JUnit regression have
+subsequently been developer verified (see §16.5). No additional language coverage, game content,
 production parser code or earlier baselines are modified. The II/III
 manifest/characterization gates remain open.
+
+### 16.5 Developer verification and scoped closure — 2026-12-30
+
+The developer reported a successful ordinary Maven regression on the
+reviewed-baseline implementation, with **5,496 tests run, zero failures,
+zero errors and 20 established skips (5,476 passed)**. The eight newly
+added ordinary synthetic tests reconcile exactly with the prior 5,488-test
+baseline.
+
+The separate strict historical verification also reported BUILD SUCCESS
+at importer revision `3662245da05abfba9842b34211f8f6425e4d05cb`:
+one test (`CompletenessBaselineIT`), zero failures/errors/skips, elapsed
+3.243 seconds.
+
+```text
+Completeness corpus VERIFY: COMPLETE / PARTIAL; reviewed report SHA-256 799fcedefc63503581f3386e21bbee871c706d6d5eb396bc428a8ae777cedf86; actual report SHA-256 7154b7035d0b40e8749506bbbc87e15df8b42312e664f3a5654fea203deb4d72; importer revision 3662245da05abfba9842b34211f8f6425e4d05cb
+```
+
+The differing raw report fingerprint is expected because the actual
+importer identity is retained. The strict comparison succeeded with the
+reviewed fingerprint after projecting only the canonical importer
+implementation revision; the assessment metadata remained unchanged
+under that comparison. The developer's reported results satisfy the
+remaining AC-7e.3-09 through AC-7e.3-14, in conjunction with the prior
+review, authenticated promotion and ordinary synthetic verification
+evidence. All fourteen approved AC are satisfied for release 119.
+
+**Disposition:** 7e.3a, 7e.3b, 7e.3c and Task 7e.3 are closed for
+release 119 / serial 880429. This is a reviewed metadata assessment
+acceptance, not a certification of complete language coverage. The
+additional inventory characterization and acceptance gates remain open.
+Task 7e.4 and the Task 7 parent acceptance review remain pending; no
+scope expansion, baseline mutation, production code change or new
+historical execution is implied by this documentation-only closure.
