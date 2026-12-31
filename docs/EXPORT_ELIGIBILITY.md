@@ -13,7 +13,9 @@ Task 8c recommendations R1–R14 and AC-8c-01–40 are developer-approved;
 policy-neutral aggregation is implemented, assistant-side Java 25 compatibility
 verified and ordinary developer regression verified (5,721 tests, zero
 failures/errors, 20 established skips). Task 8c is accepted and closed.
-Tasks 8d–8e and parent Task 8 remain open.
+Task 8d R1–R16 and AC-8d-01–44 are developer-approved and implemented;
+assistant-side Java 25 compatibility regression verified, ordinary developer Maven
+regression and closure pending. Task 8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
 
@@ -45,7 +47,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | 8a | Consumer eligibility and construct review contract | Developer verified and closed |
 | 8b | Immutable review and eligibility model | Developer verified and closed |
 | 8c | Deterministic review finding aggregation | Developer verified and closed |
-| 8d | Consumer eligibility evaluation and enforcement contract | Pending |
+| 8d | Consumer eligibility evaluation and enforcement contract | Implemented; developer verification pending |
 | 8e | Integration, verification and parent acceptance | Pending |
 
 Tasks 9–11 are proposed sequential planning identifiers for deterministic
@@ -722,3 +724,186 @@ regeneration is claimed. Task 8d (consumer eligibility evaluation and
 enforcement contract) is next for design review. Tasks 8d–8e, parent Task 8,
 S-012 and F-012 remain open. Additional historical inventory gates remain
 deferred and unchanged.
+
+
+## 6. Task 8d — Eligibility evaluation and enforcement
+
+**Status:** Developer explicitly approved R1–R16 and AC-8d-01–44 on
+2026-12-30. Implemented against pinned feature-branch head
+`31995a91932e0fc60ddb652b652c11896e32fb18`; developer ordinary Maven
+regression and closure remain pending.
+
+### 6.1 Approved recommendations
+
+| ID | Recommendation |
+| --- | --- |
+| R1 | Dedicated stateless eligibility evaluator consuming policy-neutral aggregation. |
+| R2 | One fixed versioned strict static reference policy. |
+| R3 | Independently declared 20-slot requirement population. |
+| R4 | Evaluate typed evidence, not diagnostic severity or prose alone. |
+| R5 | Exact accepted prerequisite slots for each stage. |
+| R6 | Exhaustive category population and obligation reconciliation. |
+| R7 | Four dispositions and conservative category exclusion. |
+| R8 | Independent source, declaration and reference integrity. |
+| R9 | Independent requirement effects over original findings. |
+| R10 | Conjunctive, non-permissive fail-closed eligibility. |
+| R11 | Internal versioned computed evidence fingerprint, not a supplied claim. |
+| R12 | Separate public result record from trusted enforcement. |
+| R13 | Reject before entering protected consumer operation. |
+| R14 | Independent requirement, evidence traversal, effect and work allowances. |
+| R15 | Canonical, isolated and concurrent deterministic evaluation. |
+| R16 | Preserve static tooling, existing producer/baseline contracts and Task 9 boundary. |
+
+### 6.2 Implementation and trust boundary
+
+`StrictStaticReferencePolicy.POLICY` declares 20 named requirements for
+`static-reference / strict-static-eligibility / 1.0.0`:
+six REQ-STG, nine REQ-CAP, three REQ-INT and two REQ-PRE slots. The policy
+is a fixed immutable Java value; evaluator selection accepts only its exact
+identity. The seven original assessor-owned prerequisites are evaluated
+against six stage slots (the completeness stage requires recognition and
+assessment evidence). Capability accounting uses the exact category proof
+rule, original obligation identities, scope and corresponding typed
+outcomes; known empty categories satisfy the requirement. Individual
+exclusions require an approved producer role and declared rule; a nonempty
+exhaustively accounted category uniformly excluded by one rule may be
+NOT_APPLICABLE. Mixed supported and valid excluded obligations satisfy the
+category. Preconditions cannot be waived.
+
+`EligibilityEvaluator.evaluate(PolicyIdentity, ReviewAggregationInput)`
+calls the existing aggregator itself. An overload accepts an optional
+requested policy and explicit evaluation limits. The review remains
+policy-neutral and retains original assessment and coverage statuses.
+Stage and integrity evidence are independent, including typed unresolved
+and ambiguous reference observations. Requirement effects point to the
+original findings, and independent defects are not erased when another
+requirement blocks. The evaluator visits every requirement unless bounded
+termination intervenes; a completed blocked result is not an evaluation
+failure.
+
+`EvidenceSnapshotBinder.fingerprint(input)` prepares an internal
+version-one SHA-256 fingerprint from the canonical typed decision-metadata
+projection of the original producer review. The digest is length-delimited
+UTF-16 code units, domain-separated, and includes original source/importer/
+profile identities, manifest file identities and reachable partition,
+upstream status pair, typed obligations/dispositions and exclusions,
+exact prerequisite/category rule and context, semantic occurrence and
+decision-relevant classification identities, stage observations and typed
+integrity diagnostics. Caller identity-comparison anchors (which include
+the digest claim itself) are excluded; the claims are checked separately
+against the computed value. Diagnostic wording, rationale wording, source
+text and non-decision semantic payload values are not fingerprint
+predicates. This is an internal metadata fingerprint, not an artifact
+schema, proof of producer truth, byte-level authentication or legal
+permission. The caller must independently specify trusted expected input
+identities; constructing a matching digest from arbitrary fabricated
+producer records does not make those records trusted.
+
+`EligibilityGate.requireEligible(policy, current, decision)` performs
+deterministic re-evaluation using the fixed policy and trusted current
+immutable input, requiring equality of the entire freshly produced
+positive result, not merely its hash or status. The synthetic
+`execute(..., Supplier)` operation is entered only after that check; the
+consumer is responsible for using the same checked input. No token,
+cryptographic signing, permission or new runtime consumer is introduced.
+Task 9 will still own the actual downstream artifact contract/boundary.
+
+### 6.3 Accounting
+
+| Resource | Default |
+| --- | ---: |
+| Requirements visited | 1,024 |
+| Evidence traversal | 4,194,304 |
+| Requirement effects admitted | 4,194,304 |
+| Evaluation work | 4,194,304 |
+
+All allowances are independent, nonnegative and zero-capable. The existing
+aggregator has its own independent ceilings; its immutable report is
+retained even when the evaluation budget is zero. Evaluation charges
+fingerprint preparation, evidence visits, named requirements, effect
+admissions and logical work for outcome/link construction. On exhaustion
+the current requirement is not committed, prior outcomes/effects remain,
+the exact remaining policy IDs are pending and the result is blocked.
+`EFFECT_COUNT` distinguishes effect exhaustion from finding count;
+existing `ProcessingAccounting` retains visited requirements/evidence,
+logical work and the exhausted limit. Effect count is observable from
+retained result links. These are bounded logical allowances over already
+built immutable upstream metadata, not a wall-clock or hard JVM memory
+guarantee. Model construction/structural validation uses the existing
+bounded review populations and canonical ordering.
+
+### 6.4 Approved acceptance criteria and verification traceability
+
+I = EligibilityEvaluationIntegrationTest (17 independently authored
+synthetic test invocations); P = fixed policy; E = evaluator; B = binder;
+G = gate; L = evaluation budget and limits. AC-8d-44 remains open until
+developer ordinary Maven verification/closure.
+
+| ID | Approved criterion | Implementation / evidence |
+| --- | --- | --- |
+| AC-8d-01 | Implement explicitly versioned strict static reference policy. | P/I |
+| AC-8d-02 | Establish requirement population independently of observed findings. | P/I |
+| AC-8d-03 | Reject missing, unknown or incompatible policy identities. | E/G/I |
+| AC-8d-04 | Prevent caller-defined permissive policy authorization. | P/E/G |
+| AC-8d-05 | Reconcile evaluated and pending requirements against declared population. | E/L/I |
+| AC-8d-06 | Consume existing typed upstream evidence and aggregation. | E/I |
+| AC-8d-07 | Compute deterministic versioned decision-evidence fingerprint. | B/I |
+| AC-8d-08 | Verify supplied digest claims. | B/E/I |
+| AC-8d-09 | Preserve source, importer, profile and scope identities. | B/E |
+| AC-8d-10 | Reject missing, contradictory or mismatched identities. | E/I |
+| AC-8d-11 | Prevent unrelated positive evidence satisfying requirements. | E/I exact missing-stage slot |
+| AC-8d-12 | Preserve original evidence/provenance without fabricated spans. | E, original immutable review |
+| AC-8d-13 | Evaluate six stage requirements against exact prerequisite evidence. | E/I |
+| AC-8d-14 | Evaluate nine capabilities against independently established populations. | E/I |
+| AC-8d-15 | Distinguish established empty versus missing population. | E/I |
+| AC-8d-16 | Require positive evidence for SATISFIED. | E/I |
+| AC-8d-17 | Require established violation for UNSATISFIED. | E/I |
+| AC-8d-18 | Represent missing/contradictory evidence as UNDETERMINED. | E/I |
+| AC-8d-19 | Permit NOT_APPLICABLE only with declared rule and positive scope evidence. | P/E/I uniform exclusion |
+| AC-8d-20 | Prevent local exclusions suppressing unrelated obligations. | E/I reader precedence |
+| AC-8d-21 | Independently evaluate source integrity. | E |
+| AC-8d-22 | Independently evaluate duplicate declaration integrity. | E/I |
+| AC-8d-23 | Independently evaluate unresolved/ambiguous reference integrity. | E/I |
+| AC-8d-24 | Associate findings with affected requirements without duplication. | E/I |
+| AC-8d-25 | Preserve informational and non-blocking findings. | E/I |
+| AC-8d-26 | Preserve original assessment and coverage statuses. | E/I |
+| AC-8d-27 | Preserve evaluation execution independently of eligibility. | E/I |
+| AC-8d-28 | Require every applicable requirement/global prerequisite. | E/I |
+| AC-8d-29 | Block partial or undetermined coverage. | E/I |
+| AC-8d-30 | Block incomplete/failed evaluation without losing evidence. | E/L/I |
+| AC-8d-31 | Prevent vacuous eligibility or permissive overrides. | P/E/I |
+| AC-8d-32 | Explicit reusable enforcement gate. | G |
+| AC-8d-33 | Reject missing, blocked, failed/incomplete decisions. | G/I |
+| AC-8d-34 | Reject different consumer/policy/source/importer/profile/scope decisions. | G, exact current value re-evaluation |
+| AC-8d-35 | Reject stale/altered evidence and fabricated positive decisions. | G/I |
+| AC-8d-36 | Reject before protected consumer work. | G/I invocation counter |
+| AC-8d-37 | Independent requirement, traversal, effect and work limits. | L/I zero, below and exact |
+| AC-8d-38 | Retain outcomes, findings, pending requirements and exhaustion reason. | E/L/I |
+| AC-8d-39 | Immutable canonical decisions and effects. | E, original model |
+| AC-8d-40 | Repeat and semantically irrelevant permutation equivalence. | B/E/I |
+| AC-8d-41 | Isolated and concurrent equivalence. | E/I |
+| AC-8d-42 | Synthetic positive, negative, contradictory, forged, stale and resource cases. | I, prior model and aggregation regression |
+| AC-8d-43 | No external dependency, runtime coupling, publication, baseline or inventory-gate changes. | Changed-path and import audit |
+| AC-8d-44 | Ordinary Java 25 Maven regression and reconciled docs/evidence before closure. | Developer verification pending |
+
+### 6.5 Assistant-side verification and handoff
+
+Direct Java 25 compilation of ordinary source-tooling production code and
+test sources succeeded. The existing temporary JUnit-compatible harness
+and existing Jackson jars (not repository dependencies) ran **5,738/5,738
+invocations, zero failures and zero Linux skips** (5,721 existing plus
+17 new synthetic integration tests). No historical integration test was
+executed. The unchanged POM's offline Java 25 Maven 3.9.12 clean verify
+was attempted but failed before compilation because the Spring Boot 4.2.1
+parent POM is uncached. This is compatibility verification, not actual
+Maven/JUnit verification; no Maven build success or historical verification
+is claimed.
+
+Developer should run ordinary Java 25 Maven clean verify on the feature
+branch. Expected **5,738 reported, 5,718 passed, zero failures/errors,
+20 established platform-capability skips**, assuming unchanged platform
+behavior. Task 8d is implemented, not accepted or closed; AC-8d-44 remains
+pending. Task 8e, parent Task 8, S-012, F-012 and additional inventory gates
+remain open. No downstream authoritative artifact, game-content
+reconstruction, source acquisition or reviewed baseline regeneration is
+part of this increment.

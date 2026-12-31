@@ -12,5 +12,6 @@ public record ProcessingAccounting(long evidenceVisited, long requirementsVisite
                 "Processing counts cannot be negative");
         Objects.requireNonNull(exhaustedLimit, "exhaustedLimit");
     }
-    public enum Limit { EVIDENCE_TRAVERSAL, REQUIREMENT_COUNT, FINDING_COUNT, EVALUATION_WORK, EVIDENCE_COUNT }
+    public enum Limit { EVIDENCE_TRAVERSAL, REQUIREMENT_COUNT, FINDING_COUNT, EVALUATION_WORK, EVIDENCE_COUNT, EFFECT_COUNT }
 }
+
