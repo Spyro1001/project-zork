@@ -21,9 +21,25 @@ public record ReviewReport(EvidenceSnapshot observed, Optional<UpstreamCoverage>
         ReviewValues.require(accounting.exhaustedLimit().isEmpty()
                         || execution != EvaluationExecutionStatus.COMPLETE,
                 "Exhausted review cannot claim completed execution");
+        var order = evidenceOrder(observed);
+        evidence = ReviewValues.ordered(evidence, EvidenceAnchor::id, order);
+        var byEvidence = ReviewValues.index(evidence, EvidenceAnchor::id);
+        var evidenceRanks = new HashMap<EvidenceId, Integer>();
+        evidence.forEach(anchor -> evidenceRanks.put(anchor.id(), evidenceRanks.size()));
+        findings = List.copyOf(findings);
+        for (var finding : findings) {
+            ReviewValues.require(byEvidence.keySet().containsAll(finding.evidence()),
+                    "Finding contains an unknown evidence reference");
+        }
+        findings = ReviewValues.ordered(findings, ReviewFinding::id,
+                Comparator.comparingInt((ReviewFinding finding) -> evidenceRanks.get(finding.primaryEvidence()))
+                        .thenComparing(ReviewFinding::id));
+    }
+    /** Shared ordering for aggregation admission and canonical publication. */
+    static Comparator<EvidenceAnchor> evidenceOrder(EvidenceSnapshot observed) {
         var ranks = new HashMap<SourcePath, Integer>();
         observed.scope().ifPresent(scope -> scope.reachableDocuments().forEach(path -> ranks.put(path, ranks.size())));
-        var order = Comparator
+        return Comparator
                 .comparingInt((EvidenceAnchor anchor) -> anchor.sourcePath()
                         .map(path -> ranks.getOrDefault(path, Integer.MAX_VALUE - 1)).orElse(Integer.MAX_VALUE))
                 .thenComparing(anchor -> anchor.sourcePath().map(SourcePath::value).orElse(""))
@@ -42,17 +58,5 @@ public record ReviewReport(EvidenceSnapshot observed, Optional<UpstreamCoverage>
                 .thenComparing(anchor -> anchor instanceof EvidenceAnchor.Construct construct
                         ? construct.obligation().role() : "")
                 .thenComparing(EvidenceAnchor::id);
-        evidence = ReviewValues.ordered(evidence, EvidenceAnchor::id, order);
-        var byEvidence = ReviewValues.index(evidence, EvidenceAnchor::id);
-        var evidenceRanks = new HashMap<EvidenceId, Integer>();
-        evidence.forEach(anchor -> evidenceRanks.put(anchor.id(), evidenceRanks.size()));
-        findings = List.copyOf(findings);
-        for (var finding : findings) {
-            ReviewValues.require(byEvidence.keySet().containsAll(finding.evidence()),
-                    "Finding contains an unknown evidence reference");
-        }
-        findings = ReviewValues.ordered(findings, ReviewFinding::id,
-                Comparator.comparingInt((ReviewFinding finding) -> evidenceRanks.get(finding.primaryEvidence()))
-                        .thenComparing(ReviewFinding::id));
     }
 }

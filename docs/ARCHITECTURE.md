@@ -1372,3 +1372,29 @@ Phase 2 can build transport adapters, research UI, configurable perception, inte
 | Restore the world under both memory policies | Same initial environmental state; independently recorded agent conditions |
 | Run equivalent commands through different adapters | Equivalent game semantics under the same protocol |
 | Compare with reference transcripts | Fidelity deviations identified independently of deterministic replay |
+
+
+## 7. Static source-tooling review boundary
+
+Source verification, parsing, include resolution, static semantics and
+coverage assessment are offline static-analysis concerns, independent of
+simulation execution and content publication. The S-012 Task 8 contract
+keeps a policy-neutral review of observed evidence distinct from
+consumer-specific eligibility and downstream artifact production.
+
+| Boundary | Responsibility |
+| --- | --- |
+| Tasks 1–7 | Original typed source, stage, semantic and coverage evidence |
+| Task 8c (implemented) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
+| Task 8d (pending) | Apply explicit consumer requirements and match positive eligibility at the enforcement boundary |
+| Task 8e (pending) | Integration and acceptance evidence |
+| Task 9 (pending) | Artifact contracts, not implied by a review or coverage status |
+
+The invocation-local review service does not reparse, interpret expressions,
+choose branches, execute or expand macros, evaluate policy or emit artifacts.
+The original upstream status pair, review execution and exhaustiveness
+remain distinct. A coherent review (including one containing zero negative
+findings) is not positive eligibility or a grant to publish. Missing,
+contradictory and bounded observations remain traceable. See
+[the Task 8 contract and Task 8c implementation](EXPORT_ELIGIBILITY.md#5-task-8c--deterministic-review-finding-aggregation)
+for approved design, typed mappings, resource limits and verification status.

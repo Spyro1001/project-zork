@@ -559,8 +559,19 @@ following implementation `2206ccac`: 5,678 tests, 5,658 passed, zero failures/er
 20 established skips. AC-8b-36 satisfied; all 36 criteria accepted and Task 8b
 closed. No new dependency, upstream contract change, reviewed baseline
 modification or historical execution. [Closure evidence](EXPORT_ELIGIBILITY.md#46-developer-regression-verification-and-closure-2026-12-30).
-Tasks 8c–8e and additional historical inventory gates remain open.
+Task 8c design (14 recommendations and 40 acceptance criteria) is
+developer-approved, and deterministic policy-neutral aggregation is implemented.
+Six synthetic test classes add 43 invocations; direct Java 25 compilation
+and temporary compatibility regression passed 5,721/5,721 ordinary
+source-tooling invocations, zero failures/skips on Linux. Offline Maven
+blocked before compilation by the uncached unchanged Spring Boot 4.2.1
+parent POM. Developer verification remains required: expected 5,721 reported,
+5,701 passed, zero failures/errors, 20 established skips. [Implementation,
+limits, criteria and handoff](EXPORT_ELIGIBILITY.md#5-task-8c--deterministic-review-finding-aggregation).
+No eligibility evaluation, runtime execution, historical baseline changes
+or new dependencies. Tasks 8c–8e and additional historical inventory gates
+remain open.
 
-Next activity: Task 8c — deterministic review finding aggregation design.
+Next activity: Task 8c — ordinary developer Maven regression and acceptance.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

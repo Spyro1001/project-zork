@@ -9,7 +9,10 @@ ordinary developer Maven regression verified (5,496 tests, zero failures/errors,
 20 established skips). Task 8a is accepted and closed. Task 8b recommendations R1–R13 and
 AC-8b-01–AC-8b-36 are developer-approved and the immutable review/eligibility
 model is implemented and developer-verified; Task 8b is accepted and closed.
-Tasks 8c–8e and parent Task 8 remain open.
+Task 8c recommendations R1–R14 and AC-8c-01–40 are developer-approved;
+policy-neutral aggregation is implemented and assistant-side Java 25
+compatibility verified. Ordinary developer Maven regression and closure
+remain pending. Tasks 8d–8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
 
@@ -40,7 +43,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | --- | --- | --- |
 | 8a | Consumer eligibility and construct review contract | Developer verified and closed |
 | 8b | Immutable review and eligibility model | Developer verified and closed |
-| 8c | Deterministic review finding aggregation | Pending |
+| 8c | Deterministic review finding aggregation | Implemented; pending developer regression verification |
 | 8d | Consumer eligibility evaluation and enforcement contract | Pending |
 | 8e | Integration, verification and parent acceptance | Pending |
 
@@ -474,3 +477,233 @@ Maven execution, executable change, dependency change, historical verification
 or baseline regeneration is claimed. Tasks 8c–8e, parent Task 8, S-012,
 F-012 and the additional historical inventory gates remain open.
 Next activity: Task 8c — deterministic review finding aggregation design.
+
+## 5. Task 8c — Deterministic review finding aggregation
+
+**Status:** Developer approved R1–R14 and AC-8c-01–AC-8c-40 on 2026-12-30.
+Implemented starting from pinned branch head
+`fa4e97c99ccef8629f36d0f14aa60fe76e9d678a`. Ordinary developer Maven
+regression and final acceptance remain pending.
+
+### 5.1 Approved design recommendations
+
+| ID | Recommendation |
+| --- | --- |
+| R1 | Stateless invocation-local aggregation service. |
+| R2 | Consume existing typed upstream evidence exclusively. |
+| R3 | Explicit evidence-to-finding mappings; never infer effects of unsupported constructs. |
+| R4 | Deterministic evidence and finding identities using typed coordinates. |
+| R5 | Deduplicate equivalent observations, not locations; preserve independent and contradictory evidence. |
+| R6 | Retain exact upstream context and classification. |
+| R7 | Preserve positive evidence and justified exclusions as well as findings. |
+| R8 | Reconcile upstream inventories, outcomes and category population proofs explicitly. |
+| R9 | Retain missing and contradictory claims and original provenance without fabrication. |
+| R10 | Preserve independent assessment execution, language coverage, review execution and exhaustiveness. |
+| R11 | Independently bound traversal, retained evidence, retained findings and logical work. |
+| R12 | Reuse model canonical ordering and deterministic bounded traversal. |
+| R13 | No policy evaluation, runtime execution, artifact generation or generalized registry. |
+| R14 | Verify typed mappings, boundaries, repeatability, permutations, duplicates and concurrent invocations. |
+
+### 5.2 Implementation and explicit boundaries
+
+`ReviewFindingAggregator.aggregate(ReviewAggregationInput[, ReviewAggregationLimits])`
+returns the existing immutable `ReviewReport`. It is an invocation-local,
+policy-neutral service in the existing `review` package; only its private
+session accumulates observations. `ReviewAggregationInput` supplies explicit
+expected and observed identity claims, optional original assessment and
+recognition results and, for interrupted pipelines, optional original
+semantic/dependency results and source-verification failure. The assessment
+already contains the upstream lexical, structural, dependency and semantic
+diagnostic records and the exact stage/location obligations. Raw earlier
+results supplement these observations, not rerun their producers. Earlier
+stage success is not a substitute for the independent assessment population.
+
+The assessment supplies the canonical inventory and outcome lists, positive
+prerequisite outcomes, original upstream status pair and all category proofs.
+Each inventoried identity without an outcome remains explicit. An absent
+proof (including for a zero-count category) is not treated as a positive
+empty population. Recognition, if supplied, is compared against these
+observations and diagnostics; identical outcomes/diagnostics are deduplicated
+while contrary or missing observations remain visible. The assessor's
+seven independent prerequisite slots are not mistaken for recognition
+omissions. Typed direct failures and unavailable stages retain the original
+diagnostics, verification codes, stage status and missing-location reasons.
+A completed review may be non-exhaustive and may retain a failed or partial
+upstream result; it cannot claim a successful downstream decision.
+
+The expected/observed identity claims are compared field by field. Original
+producer identity, coverage profile and scope are checked against the
+observed claims. Incompatible producer evidence retains its actual identities
+rather than being relabeled; the digest is absent in that separate snapshot.
+The observed digest is still a supplied claim, **not** a computed or
+verified evidence hash. Task 8d establishes trusted binding and policy
+applicability. Review exhaustiveness means coherent supplied populations
+are reconciled, not independent proof of producer truth, authorization or
+runtime equivalence.
+
+| Typed observation | Review treatment |
+| --- | --- |
+| Recognized unsupported obligation | UNSUPPORTED_CAPABILITY, retaining original obligation and disposition. |
+| Unknown active obligation | UNCLASSIFIED_CONSTRUCT, including macro-shaped and conditional-shaped source when no specialized role is positively established. |
+| Reader-evaluation obligation/context | READER_EVALUATION; original context and exact obligation retained. |
+| Typed computed expression annotation | COMPUTED_EXPRESSION (review information, not a claim of evaluated value); its separately justified evaluation exclusion is retained. |
+| Supported ordinary outcome | Positive Construct anchor, no negative finding. |
+| Suppressed/out-of-scope responsibility | JUSTIFIED_EXCLUSION and original exclusion rule. |
+| Duplicate/unresolved/ambiguous semantic diagnostic code | Distinct Integrity anchor and finding; explicitly linked original construct evidence can supplement the finding without reclassification. |
+| Original lexical, syntax, include and other semantic diagnostic | Stage diagnostic anchor; error findings are upstream prerequisites, not automatically language gaps. Other warnings remain available as original evidence. |
+| Absent outcome or category evidence | Missing evidence or upstream prerequisite finding as applicable. |
+| Conflicting producer observations, scope or identity claims | Distinct contradiction, mismatch or missing-evidence finding; retain both available claims. |
+
+Task 7 does not establish a dedicated macro or conditional compilation role
+from an unknown active form. Consequently 8c intentionally does **not**
+manufacture MACRO_REVIEW or CONDITIONAL_COMPILATION classifications from
+symbol spelling (including names that look familiar). Both synthetic cases
+are explicitly tested as unclassified. The future presence of those enum
+categories does not imply that their specific upstream support exists.
+No extension of recognition, macro expansion, conditional execution,
+semantic value evaluation or historical source reconstruction is included.
+
+### 5.3 Identities, canonicalization and accounting
+
+`ReviewKeys` encodes length-delimited typed fields using explicitly encoded
+UTF-16 code units and Java SHA-256; evidence and finding namespaces are
+`e1:` and `f1:`. Source request, importer/profile, manifest byte identities,
+reachable partition, typed stage/obligation kind/role, original portable
+path, occurrence and span coordinates provide stable keys. The supplied
+evidence digest, diagnostic wording, JVM object identity, wall time and
+local absolute paths do not participate. An unrelated observation in the
+same source/scope does not rename an existing finding. Scope changes
+intentionally distinguish evidence populations. No new digest verification
+or export schema is provided.
+
+Equivalent assessment and recognition observations share one anchor and
+finding. When the same typed obligation has competing payloads, the
+producer variant is separately retained and a contradiction links the
+observations. Diagnostics use the full typed coordinate (including code,
+related span or include target/cycle payload where present). If diagnostics
+share an indistinguishable typed key but have different wording, the
+coordinate anchor and one stable DiagnosticAlternatives group retain all
+original payloads; wording determines only presentation order within this
+group, never variant identities or classification. The group does not claim
+that wording alone establishes a new independent occurrence. An identity
+collision at the aggregation boundary fails review execution rather than
+silently overwriting incompatible evidence.
+
+The existing `ReviewReport.evidenceOrder` comparator is shared for bounded
+batch preparation and report canonicalization; assessment inventory and
+outcomes already use canonical upstream ordering. Producer traversal
+precedence is expected/observed comparison, verification failure, assessment,
+recognition, dependency and semantic results, with missing-stage findings
+as applicable. Diagnostic and recognition batches reserve traversal/work
+allowances before sorting; if admission cannot be bounded, the unadmitted
+batch is not used and earlier retained evidence remains. Finalization uses
+the canonical review ordering, including deterministic stable ID tie-breakers.
+
+| Resource | Default | Accounting |
+| --- | ---: | --- |
+| Evidence traversal | 4,194,304 | Producer observations, obligation inventory visits, nested outcome evidence and attached diagnostic links; duplicate visits count. |
+| Unique retained evidence anchors | 1,048,576 | Independent anchor admission limit; retained diagnostic alternatives use one coordinate-level group with bounded visits/work for its payloads. |
+| Unique retained findings | 1,048,576 | Independent finding admission limit; references to an existing finding do not multiply it. |
+| Logical aggregation work | 4,194,304 | Charges traversal, bounded batch preparation, scope/key metadata, comparisons, links and canonical finalization allowances. Logical units, not byte-count or CPU-time measurements; upstream source-tooling limits remain in force. |
+
+Defaults derive from the existing recognition traversal and completeness
+obligation/work ceilings. All four allowances accept zero and reject
+negative values. `ProcessingAccounting.Limit.EVIDENCE_COUNT` distinguishes
+anchor storage exhaustion from traversal and finding exhaustion. On the
+first exhausted allowance the review is INCOMPLETE, non-exhaustive and
+retains its original upstream statuses and already admitted evidence/findings
+without dangling links. Exhaustion is represented in accounting and the
+report rationale (a separate synthetic resource finding is not required,
+especially when finding or anchor capacity is zero). Requirements visited
+is zero: requirement outcomes, their resource budgets and enforcement belong
+to 8d. This is a deterministic bounded static metadata operation over
+already constructed upstream values; not a source parser, runtime or
+hard wall-clock/byte-memory guarantee.
+
+The existing public model is otherwise reused; small additive changes
+include the shared comparator, the anchor-limit enum value, typed diagnostic
+alternatives and a contradiction reason on unavailable-stage observations.
+No upstream producer contracts, dependency, POM, historical reviewed
+baseline, inventory gate or downstream artifact changed.
+
+### 5.4 Approved Task 8c acceptance criteria and verification traceability
+
+Design/implementation tests use independently authored synthetic metalanguage
+fixtures and metadata; no historical acquisition or content execution. Test
+abbreviations: A = ReviewFindingAggregatorTest; I = ReviewIdentityTest;
+R = ReviewReconciliationTest; L = ReviewAggregationLimitsTest;
+D = ReviewAggregationDeterminismTest; P = ReviewAggregationIntegrationTest.
+AC-8c-40 remains open until ordinary developer Maven verification.
+
+| ID | Approved acceptance criterion | Implementation / verification |
+| --- | --- | --- |
+| AC-8c-01 | Consume existing typed upstream analysis results. | ReviewAggregationInput, A/P |
+| AC-8c-02 | Reuse immutable Task 8b model and existing source identities. | ReviewReport, EvidenceAnchor, I/P |
+| AC-8c-03 | Preserve original upstream assessment and coverage statuses. | UpstreamCoverage.from, A/P |
+| AC-8c-04 | No reparsing, construct rediscovery or expression evaluation. | Typed mapping, source/import audit, P |
+| AC-8c-05 | No consumer policy evaluation or eligibility determination. | ReviewReport-only API, requirementsVisited zero, A |
+| AC-8c-06 | Stateless invocation-local aggregation. | Private Session, D |
+| AC-8c-07 | Preserve recognized macro-related review obligations. | Existing upstream unknown-role boundary retained; potential macro remains unclassified, P |
+| AC-8c-08 | Preserve conditional compilation review obligations. | Existing upstream unknown-role boundary retained; potential conditional remains unclassified, P |
+| AC-8c-09 | Preserve computed-expression review obligations. | Typed expression annotation, P |
+| AC-8c-10 | Preserve reader-evaluation classifications and context precedence. | Reader-role mapping, A/P |
+| AC-8c-11 | Preserve unknown and unclassified applicable constructs. | UNCLASSIFIED_CONSTRUCT, A/P |
+| AC-8c-12 | Preserve independent duplicate-declaration findings. | Semantic diagnostic typed mapping, A/P |
+| AC-8c-13 | Preserve independent unresolved-reference findings. | Semantic diagnostic typed mapping, A/P |
+| AC-8c-14 | Preserve independent ambiguous-reference findings. | Semantic diagnostic typed mapping, A/P |
+| AC-8c-15 | Preserve prerequisite and upstream failure evidence. | Stage/construct anchors, A/P |
+| AC-8c-16 | Preserve original provenance without fabricating source locations. | Exact original anchors, A/P |
+| AC-8c-17 | Preserve justified exclusions and positive supporting evidence. | Construct/category anchors, A/P |
+| AC-8c-18 | Generate deterministic evidence identities from stable typed coordinates. | ReviewKeys, I/D |
+| AC-8c-19 | Generate deterministic finding identities independent of discovery order. | ReviewKeys, D |
+| AC-8c-20 | Deduplicate equivalent observations without losing supporting evidence. | Outcome deduplication and diagnostic group, R |
+| AC-8c-21 | Preserve distinct observations sharing a source location. | Typed identity, A/I |
+| AC-8c-22 | Preserve equivalent constructs at different locations. | Original coordinates, A |
+| AC-8c-23 | Detect contradictory observations without silent replacement. | Producer contradiction, retained anchors, R |
+| AC-8c-24 | Preserve missing and mismatched identity evidence. | Exact per-field comparisons, A/I |
+| AC-8c-25 | Reconcile observed evidence against established upstream populations. | Inventory/outcome/category reconciliation, A/R/P |
+| AC-8c-26 | Distinguish established empty populations from missing population evidence. | Category proof or explicit absence, A/P |
+| AC-8c-27 | Produce no dangling finding-to-evidence references. | Atomic anchor/finding admission, model validation, L/P |
+| AC-8c-28 | Preserve independent aggregation execution and review exhaustiveness. | Independent execution/exhaustiveness, A/P |
+| AC-8c-29 | Distinguish exhaustive zero-finding reports from incomplete zero-finding reports. | A/L/P |
+| AC-8c-30 | Enforce independent traversal, evidence, finding and work limits. | ReviewAggregationLimits, L |
+| AC-8c-31 | Account for duplicate observations even when deduplicated. | R |
+| AC-8c-32 | Preserve valid observed findings on resource exhaustion. | Bounded partial admission, L |
+| AC-8c-33 | Identify exhausted limits and prevent false exhaustiveness. | ProcessingAccounting, L |
+| AC-8c-34 | Produce canonically ordered immutable reports. | ReviewReport canonical ordering, A/D/R |
+| AC-8c-35 | Produce equivalent results for repeated and semantically equivalent permuted inputs, including bounded processing. | D/L/R |
+| AC-8c-36 | Produce equivalent results across isolated and concurrent invocations. | D |
+| AC-8c-37 | Preserve existing finding identities when unrelated evidence is added. | I/D/R |
+| AC-8c-38 | Establish correctness through independent synthetic fixtures, boundary and metamorphic tests. | A/I/R/L/D/P |
+| AC-8c-39 | No external dependencies, runtime coupling, historical baseline changes or additional inventory gates. | Changed-path and source/import audit |
+| AC-8c-40 | Pass ordinary Java 25 Maven regression and reconcile documentation and acceptance evidence before closure. | Assistant-side Java 25 compilation/compatibility verified; developer Maven pending |
+
+### 5.5 Assistant-side verification and developer handoff
+
+Six new ordinary test classes and one synthetic fixture helper add **43
+test invocations**: A 16, I 3, R 8, L 6, D 4, P 6. The tests include the
+five disposition cases, all three independent integrity code mappings,
+four independent limit axes at zero, one, below/exact/above the required
+allowance, and repeated/concurrent permutations under complete and bounded
+processing. Synthetic pipeline cases cover complete coverage with
+integrity defects, unknown macro/conditional shapes, reader precedence,
+computed evidence, an empty source, interrupted dependency resolution and
+recognition without assessment.
+
+Direct compilation with Java 25 of the pinned ordinary source-tooling
+production and test suite succeeded. The temporary JUnit-compatible
+runner and existing Jackson jars (not repository dependencies or changes)
+executed **5,721/5,721 invocations, zero failures and zero skips** on Linux
+(5,678 existing + 43 new). This is compatibility verification, **not**
+actual Maven/JUnit verification. The unchanged POM's offline Java 25 Maven
+3.9.12 clean verify failed before compilation because Spring Boot 4.2.1's
+parent POM is uncached and Maven Central is unavailable in this environment.
+No assistant-side actual Maven build success, historical verification,
+game-content export or baseline regeneration is claimed.
+
+Run ordinary Java 25 Maven clean verify on the feature branch. Expected
+**5,721 reported, 5,701 passed, zero failures/errors, 20 established
+platform-capability skips** if platform behavior is unchanged.
+AC-8c-40 remains open. Task 8c is implemented, not closed; Task 8d design,
+Task 8e and parent Task 8, S-012, F-012 remain open. The additional historical
+inventory gates remain deferred and unchanged.

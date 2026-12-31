@@ -9,6 +9,7 @@ import com.acf.zork.parser.source.zil.completeness.*;
 import com.acf.zork.parser.source.zil.include.IncludeDiagnostic;
 import com.acf.zork.parser.source.zil.semantic.SemanticDiagnostic;
 import com.acf.zork.parser.source.zil.verification.SourceVerificationFailure;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -142,7 +143,8 @@ public sealed interface EvidenceAnchor permits EvidenceAnchor.Construct, Evidenc
     /** Typed stage observations preserve upstream positive proofs, findings and
      * unavailable stages without forcing all cases into a single nullable record. */
     sealed interface StageObservation permits StageObservation.Proof, StageObservation.Population,
-            StageObservation.DiagnosticFinding, StageObservation.VerificationFailure, StageObservation.Unavailable {
+            StageObservation.DiagnosticFinding, StageObservation.DiagnosticAlternatives,
+            StageObservation.VerificationFailure, StageObservation.Unavailable {
         AnalysisStage stage();
         Optional<SourcePath> sourcePath();
         default Optional<SourceSpan> span() { return Optional.empty(); }
@@ -173,6 +175,25 @@ public sealed interface EvidenceAnchor permits EvidenceAnchor.Construct, Evidenc
             @Override public Optional<SourceSpan> span() { return Optional.of(diagnostic.span()); }
         }
 
+        /** Different original diagnostic payloads with exactly the same
+         * upstream typed coordinates. Wording is retained, not an identity
+         * discriminator. No assertion that any wording is more authoritative. */
+        record DiagnosticAlternatives(List<SourceDiagnostic> diagnostics) implements StageObservation {
+            public DiagnosticAlternatives {
+                diagnostics = List.copyOf(diagnostics);
+                ReviewValues.require(diagnostics.size() >= 2
+                                && diagnostics.stream().distinct().count() == diagnostics.size(),
+                        "Diagnostic alternatives require distinct original observations");
+                String key = ReviewKeys.diagnostic(diagnostics.getFirst());
+                ReviewValues.require(diagnostics.stream().allMatch(d -> ReviewKeys.diagnostic(d).equals(key)),
+                        "Diagnostic alternatives must identify the same typed observation");
+                diagnostics = diagnostics.stream().sorted(java.util.Comparator.comparing(SourceDiagnostic::message)).toList();
+            }
+            @Override public AnalysisStage stage() { return diagnosticStage(diagnostics.getFirst()); }
+            @Override public Optional<SourcePath> sourcePath() { return Optional.of(diagnostics.getFirst().span().sourcePath()); }
+            @Override public Optional<SourceSpan> span() { return Optional.of(diagnostics.getFirst().span()); }
+        }
+
         record VerificationFailure(SourceVerificationFailure failure) implements StageObservation {
             public VerificationFailure { Objects.requireNonNull(failure, "failure"); }
             @Override public AnalysisStage stage() { return AnalysisStage.SOURCE_IDENTITY; }
@@ -187,7 +208,8 @@ public sealed interface EvidenceAnchor permits EvidenceAnchor.Construct, Evidenc
                 Objects.requireNonNull(reason, "reason");
                 ReviewValues.require(reason == BlockingReason.MISSING_EVIDENCE
                                 || reason == BlockingReason.FAILED_STAGE || reason == BlockingReason.INCOMPLETE_STAGE
-                                || reason == BlockingReason.RESOURCE_EXHAUSTION,
+                                || reason == BlockingReason.RESOURCE_EXHAUSTION
+                                || reason == BlockingReason.CONTRADICTORY_EVIDENCE,
                         "Unavailable stage requires an appropriate reason");
                 ReviewValues.nonblank(rationale, "rationale");
             }
