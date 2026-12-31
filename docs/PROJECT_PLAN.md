@@ -565,13 +565,14 @@ Six synthetic test classes add 43 invocations; direct Java 25 compilation
 and temporary compatibility regression passed 5,721/5,721 ordinary
 source-tooling invocations, zero failures/skips on Linux. Offline Maven
 blocked before compilation by the uncached unchanged Spring Boot 4.2.1
-parent POM. Developer verification remains required: expected 5,721 reported,
-5,701 passed, zero failures/errors, 20 established skips. [Implementation,
-limits, criteria and handoff](EXPORT_ELIGIBILITY.md#5-task-8c--deterministic-review-finding-aggregation).
+parent POM. Developer subsequently verified ordinary regression following
+implementation `cad3a523`: 5,721 tests, 5,701 passed, zero failures/errors,
+20 established skips. AC-8c-40 satisfied; all 40 criteria accepted and Task 8c
+closed. [Closure evidence](EXPORT_ELIGIBILITY.md#56-developer-regression-verification-and-closure-2026-12-30).
 No eligibility evaluation, runtime execution, historical baseline changes
-or new dependencies. Tasks 8c–8e and additional historical inventory gates
-remain open.
+or new dependencies. Tasks 8d–8e remain open; additional historical
+inventory gates remain deferred.
 
-Next activity: Task 8c — ordinary developer Maven regression and acceptance.
+Next activity: Task 8d — consumer eligibility evaluation and enforcement design review.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

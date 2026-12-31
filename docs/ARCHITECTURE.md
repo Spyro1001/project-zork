@@ -1385,7 +1385,7 @@ consumer-specific eligibility and downstream artifact production.
 | Boundary | Responsibility |
 | --- | --- |
 | Tasks 1–7 | Original typed source, stage, semantic and coverage evidence |
-| Task 8c (implemented) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
+| Task 8c (developer verified and closed) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
 | Task 8d (pending) | Apply explicit consumer requirements and match positive eligibility at the enforcement boundary |
 | Task 8e (pending) | Integration and acceptance evidence |
 | Task 9 (pending) | Artifact contracts, not implied by a review or coverage status |
