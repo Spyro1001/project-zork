@@ -569,10 +569,19 @@ parent POM. Developer subsequently verified ordinary regression following
 implementation `cad3a523`: 5,721 tests, 5,701 passed, zero failures/errors,
 20 established skips. AC-8c-40 satisfied; all 40 criteria accepted and Task 8c
 closed. [Closure evidence](EXPORT_ELIGIBILITY.md#56-developer-regression-verification-and-closure-2026-12-30).
-No eligibility evaluation, runtime execution, historical baseline changes
-or new dependencies. Tasks 8d–8e remain open; additional historical
-inventory gates remain deferred.
+Task 8d implemented fixed-policy eligibility evaluation, decision-evidence
+binding and a re-evaluating enforcement gate. Developer ordinary Java 25
+Maven regression after `8089405d`: 5,738 tests, 5,718 passed, zero
+failures/errors, 20 established skips; Task 8d closed.
+Task 8e R1–R18 and AC-8e-01–40 approved on 2027-01-01.
+The five test-only public-API acceptance suites add 34 invocations; targeted
+Java 21 compilation and temporary compatibility runner passed 34/34
+(no actual Java 25 Maven or whole-suite execution claimed). Production,
+historical baselines and deferred inventory gates remain unchanged.
+[Task 8e design and handoff](EXPORT_ELIGIBILITY.md#7-task-8e--integration-verification-and-parent-acceptance).
 
-Next activity: Task 8d — consumer eligibility evaluation and enforcement design review.
+Next activity: Task 8e.2 — developer ordinary Java 25 Maven clean verify
+(expected 5,772 reported, 5,752 passed, 20 established skips, zero
+failures/errors), followed by explicit parent acceptance review.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

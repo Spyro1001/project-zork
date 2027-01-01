@@ -16,7 +16,11 @@ failures/errors, 20 established skips). Task 8c is accepted and closed.
 Task 8d R1–R16 and AC-8d-01–44 are developer-approved and implemented;
 assistant-side Java 25 compatibility regression and ordinary developer Maven
 regression verified (5,738 tests, zero failures/errors, 20 established skips).
-Task 8d is accepted and closed. Task 8e and parent Task 8 remain open.
+Task 8d is accepted and closed. Task 8e R1–R18 and AC-8e-01–40 are
+developer-approved on 2027-01-01. Task 8e.1 synthetic integration acceptance
+tests are implemented and passed a temporary Java 21 compatibility runner;
+actual Java 25 Maven verification and parent acceptance remain pending.
+Task 8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
 
@@ -49,7 +53,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | 8b | Immutable review and eligibility model | Developer verified and closed |
 | 8c | Deterministic review finding aggregation | Developer verified and closed |
 | 8d | Consumer eligibility evaluation and enforcement contract | Developer verified and closed |
-| 8e | Integration, verification and parent acceptance | Pending |
+| 8e | Integration, verification and parent acceptance | Design approved; 8e.1 implemented, pending developer verification |
 
 Tasks 9–11 are proposed sequential planning identifiers for deterministic
 metadata artifacts/graph-input contracts, end-to-end verification and
@@ -920,3 +924,184 @@ dependency, historical verification, reviewed baseline or additional inventory
 gate changed. Task 8e — integration, verification and parent acceptance — is
 next for design review. Parent Task 8, S-012 and F-012 remain open. Additional
 historical inventory gates remain deferred and unchanged.
+
+
+## 7. Task 8e — Integration, verification and parent acceptance
+
+**Status:** Developer approved R1–R18 and AC-8e-01–40 on 2027-01-01.
+Design review is anchored at `f4646299e393324d967c1fb7069157192bc3600a`,
+one documentation-only commit beyond developer-verified 8d implementation
+`8089405d12fbbd8d2d7c4711a96f09c744ddde8b`. The ordinary regression
+baseline is 5,738 reported, 5,718 passed, zero failures/errors and 20
+established platform-capability skips.
+
+### 7.1 Approved recommendations
+
+| ID | Recommendation |
+| --- | --- |
+| R1 | Test and documentation increment by default; explicitly reconcile any production defect before changing implementation. |
+| R2 | Exercise existing public APIs from a dedicated acceptance package; no new production facade or private implementation access. |
+| R3 | Independently authored synthetic fixtures and independently specified outcomes; reuse accepted infrastructure without self-derived oracles. |
+| R4 | Actual verified source through dependency, semantic, completeness, review, eligibility and enforcement, including multi-document references. |
+| R5 | Independently establish expected source, importer, coverage and scope identities. |
+| R6 | Verify independent status dimensions; no composite validity flag. |
+| R7 | Independently establish exact 20-requirement population, evaluated/pending partition and supporting evidence. |
+| R8 | Preserve recognition contract; no inferred macro/conditional semantics or extended obligations. |
+| R9 | Preserve independent source, declaration and reference defects when other conditions block. |
+| R10 | Distinguish positively established empty populations, justified exclusions, absence and contradiction. |
+| R11 | Independently reconstructed equivalent inputs and decision-relevant perturbations verify fingerprint binding. |
+| R12 | Exercise positive, blocked, missing, stale, mismatched, incomplete and fabricated decisions. |
+| R13 | Instrument protected synthetic operations to establish zero work before rejection. |
+| R14 | Independently verify upstream, aggregation and evaluation exhaustion, retained evidence, rejection and recovery; no raised limits. |
+| R15 | Verify repeatability, isolation, concurrency and irrelevant permutation equivalence. |
+| R16 | Preserve reviewed baselines with repository integrity audit; no regeneration or promotion. |
+| R17 | Reconcile individually all 28 parent criteria; identify limitations rather than weaken them. |
+| R18 | Require actual Java 25 Maven regression and explicit developer acceptance before closing 8e and Task 8; later tasks and deferred gates remain open. |
+
+### 7.2 Approved acceptance criteria and implementation evidence
+
+The five acceptance test classes below use only public source-tooling
+contracts, independently authored static-metalanguage samples, and
+test-local helper `EligibilityAcceptanceSource`. P = EligibilityPipelineAcceptanceTest,
+V = EligibilityEvidenceAcceptanceTest, G = EligibilityEnforcementAcceptanceTest,
+L = EligibilityResourceAcceptanceTest, D = EligibilityDeterminismAcceptanceTest.
+References indicate the proposed/implemented evidence, not final developer
+acceptance. All test criteria remain subject to ordinary developer regression
+and final reconciliation.
+
+| ID | Approved acceptance criterion | Evidence |
+| --- | --- | --- |
+| AC-8e-01 | Exercise existing public APIs without dependence on private implementation state. | P/V/G/L/D |
+| AC-8e-02 | Independently authored synthetic fixtures, no historical checkout or network dependence. | helper, P/V/G/L/D |
+| AC-8e-03 | Independently establish expected policy requirements, statuses, evidence relationships and consumer effects. | helper, P/V/G |
+| AC-8e-04 | Verified multi-document source through verification, dependency, semantic, recognition, assessment, review, evaluation and enforcement. | P |
+| AC-8e-05 | Independently establish expected source, importer, coverage and scope identities versus observed claims. | helper, P/G |
+| AC-8e-06 | Preserve original assessment execution and language coverage status. | P/V |
+| AC-8e-07 | Distinguish review execution/exhaustiveness and evaluation execution/eligibility. | P/V/L |
+| AC-8e-08 | Exact 20 requirement identities (six stage, nine capability, three integrity, two prerequisites). | helper, P |
+| AC-8e-09 | Evaluated and pending requirement IDs exactly and disjointly partition established policy. | helper, P/V/L |
+| AC-8e-10 | Established empty versus missing/unproved population; no vacuous success. | P/V |
+| AC-8e-11 | Retain unknown/unsupported classifications, evidence, occurrence identity and blocking effects. | V |
+| AC-8e-12 | Potential macro and conditional roles remain unclassified absent established specialized roles; no invented semantics. | V |
+| AC-8e-13 | Retain computed and reader-evaluation classifications, scope and context precedence without evaluation. | V, existing aggregation integration |
+| AC-8e-14 | Justified exclusions limited to applicable obligations; unrelated constructs not suppressed. | V |
+| AC-8e-15 | Independent source, duplicate, unresolved and ambiguous integrity findings remain traceable despite combined blockers. | P/V |
+| AC-8e-16 | Reconcile evidence, findings, outcomes and effects without dangling links, accidental duplication or fabricated provenance. | helper, P/V/L |
+| AC-8e-17 | Complete language coverage requires all additional positive applicable requirements/prerequisites. | P/V |
+| AC-8e-18 | Partial or undetermined language coverage never eligible under strict reference policy. | P/V/L |
+| AC-8e-19 | Actual verification, lexical, structural, dependency and semantic failures cannot establish eligibility; original evidence retained. | P |
+| AC-8e-20 | Missing, contradictory or incompatible evidence blocks without unsupported positive requirements. | V/G |
+| AC-8e-21 | Missing/unknown/incompatible policy cannot authorize; no permissive override. | G, existing evaluator |
+| AC-8e-22 | Independently reconstructed equivalent trusted input yields equivalent fingerprint and decision. | D |
+| AC-8e-23 | Decision-relevant evidence changes invalidate prior positive decision applicability. | G |
+| AC-8e-24 | Equal incorrect digest claims rejected; equality alone no authorization. | G |
+| AC-8e-25 | Reject incompatible consumer, policy, source, importer, profile, manifest or scope. | G |
+| AC-8e-26 | Missing, blocked, failed, incomplete, stale and fabricated decisions rejected before synthetic operation. | G/V/L |
+| AC-8e-27 | Matching current positive decision permits one protected operation and expected return value. | P/G/D |
+| AC-8e-28 | Independent invocation and side-effect instrumentation demonstrates zero consumer work on rejection. | helper, P/V/G/L/D |
+| AC-8e-29 | Representative upstream exhaustion distinguished and never eligible. | L |
+| AC-8e-30 | Independently enforce aggregation traversal, anchor, finding and work allowances; prevent false exhaustiveness. | L |
+| AC-8e-31 | Independently enforce evaluation requirement, traversal, effect and work allowances at zero/exact/insufficient boundaries. | L |
+| AC-8e-32 | Retain admitted evidence/findings, committed outcomes, pending requirements and exhaustion reason without authorizing consumer work. | L/G, existing model |
+| AC-8e-33 | Subsequent unrestricted valid invocations recover independently. | L/G |
+| AC-8e-34 | Repeated/independently reconstructed pipelines yield equivalent ordered evidence, findings, outcomes, accounting and decision. | D |
+| AC-8e-35 | Irrelevant permutation and checkout relocation preserve canonical decision metadata and fingerprint. | D |
+| AC-8e-36 | Isolated/concurrent invocations equivalent without mutable leakage. | D |
+| AC-8e-37 | No new dependency, runtime coupling, artifact production, execution, policy scripting, upstream amendment or unauthorized baseline change. | Changed-path and import audit; final audit pending |
+| AC-8e-38 | Ordinary Java 25 Maven clean verify succeeds with zero failures/errors and no unexpected skips or unexplained regression reduction. | Pending developer run |
+| AC-8e-39 | Individually reconcile all 28 parent criteria and disposition all integration criteria. | §7.4 traceability plan; final review pending |
+| AC-8e-40 | Reconcile technical docs, requirements, plan, limitations, gates and developer verification before explicit closure. | Pending final review and approval |
+
+### 7.3 Task 8e.1 test implementation and verification handoff
+
+The independently declared fixture population includes an explicit reachable
+root and dependency, unused manifest member, independently computed SHA-256
+source file entries, and expected import/profile/scope identities prepared
+separately from observed producer results. The actual public pipeline is
+exercised without execution or artifact production. The gate's protected
+operation returns only a synthetic value and records invocation and local
+side-effect counts.
+
+| Test class | Ordinary invocations |
+| --- | ---: |
+| EligibilityPipelineAcceptanceTest | 9 |
+| EligibilityEvidenceAcceptanceTest | 6 |
+| EligibilityEnforcementAcceptanceTest | 6 |
+| EligibilityResourceAcceptanceTest | 9 |
+| EligibilityDeterminismAcceptanceTest | 4 |
+| Total | 34 |
+
+The available environment has Java 21 runtime with the compiler module, not
+the required Java 25 Maven toolchain. Direct compiler-module compilation
+with Java 21 source/target succeeded for the existing static source-tooling
+production subset (excluding the two Jackson-dependent codecs/writers) and
+the new acceptance tests. A temporary test-only JUnit-compatible reflective
+runner executed all **34/34 new invocations**, zero failures/skips.
+This is targeted compatibility verification, **not** actual Java 25,
+JUnit, Maven or whole-suite regression execution. The temporary harness
+is not part of the branch.
+
+Custom aggregation allowances are exercised through the public aggregator;
+the evaluator and gate own fresh default-limit aggregation and do not
+accept a caller-supplied review as authority. The integration therefore
+checks bounded aggregation separately and verifies gate rejection against
+bounded evaluation results including a normally eligible current input.
+No artificial production injection seam was introduced; a structurally
+valid failed decision record and an actual failed completeness assessment
+exercise different negative paths. No claim that a real evaluation failure
+was induced is made. Repeated, independently constructed and concurrently
+mixed inputs check observable accounting as well as decisions.
+
+Expected ordinary developer run: **5,772 reported, 5,752 passed, zero
+failures/errors, 20 established skips** if the prior baseline and platform
+behavior are unchanged. The expected count is 5,738 existing plus 34 new.
+The assistant-side runner did not execute the existing 5,738 tests.
+No production Java, POM, reviewed baseline, source manifest, historical
+integration profile, or deferred inventory gate is modified.
+
+### 7.4 Parent traceability plan and remaining gates
+
+| Parent criterion | Task 8e evidence IDs (suffixes) |
+| --- | --- |
+| AC-8-01 | 01–05 |
+| AC-8-02 | 06–07, 17–18 |
+| AC-8-03 | 08, 21 |
+| AC-8-04 | 09–10, 17 |
+| AC-8-05 | 19–20 |
+| AC-8-06 | 20 |
+| AC-8-07 | 11, 18 |
+| AC-8-08 | 11–12 |
+| AC-8-09 | 12 |
+| AC-8-10 | 12 |
+| AC-8-11 | 13 |
+| AC-8-12 | 13–14 |
+| AC-8-13 | 15 |
+| AC-8-14 | 15 |
+| AC-8-15 | 16–17 |
+| AC-8-16 | 14–16 |
+| AC-8-17 | 19, 29–33 |
+| AC-8-18 | 05, 22–25 |
+| AC-8-19 | 16, 19 |
+| AC-8-20 | 22, 34, 36 |
+| AC-8-21 | 34–35 |
+| AC-8-22 | 29–33 |
+| AC-8-23 | 33–36 |
+| AC-8-24 | 37 |
+| AC-8-25 | 37 |
+| AC-8-26 | 01–36 |
+| AC-8-27 | 38 |
+| AC-8-28 | 39–40 |
+
+8e.1 — synthetic verification — implemented, pending ordinary developer
+verification. 8e.2 — regression and scope audit — pending developer
+Java 25 Maven results and final changed-path audit. 8e.3 — parent
+acceptance and closure — pending explicit developer approval. No parent
+criteria are newly declared accepted by this handoff.
+
+The release 119 reviewed semantic and completeness baselines remain
+unchanged; COMPLETE / PARTIAL remains the reviewed historical completeness
+outcome. AC-6f-14-II, AC-6f-14-III and expanded AC-7e.2-01 remain mandatory
+deferred obligations. Fresh read-only release 119 strict verification is
+optional for this test-only increment absent upstream change; no new
+historical execution or certification is claimed. Task 9 owns the actual
+downstream artifact boundary. Tasks 9–11, S-012 and F-012 remain open.
