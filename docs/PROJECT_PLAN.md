@@ -580,8 +580,14 @@ Java 21 compilation and temporary compatibility runner passed 34/34
 historical baselines and deferred inventory gates remain unchanged.
 [Task 8e design and handoff](EXPORT_ELIGIBILITY.md#7-task-8e--integration-verification-and-parent-acceptance).
 
-Next activity: Task 8e.2 — developer ordinary Java 25 Maven clean verify
-(expected 5,772 reported, 5,752 passed, 20 established skips, zero
-failures/errors), followed by explicit parent acceptance review.
+Developer reported ordinary Maven BUILD SUCCESS after implementation
+`5f6d1007`: 5,772 tests, 5,752 passed, zero failures/errors, 20 established
+skips. The repository changed-path/import and Git tree audit confirmed
+unchanged production and historical baseline evidence. AC-8e-37–38
+satisfied; Task 8e.1 and 8e.2 are closed.
+[Regression and scope evidence](EXPORT_ELIGIBILITY.md#75-task-8e2--developer-regression-and-scope-verification-2027-01-01).
+
+Next activity: Task 8e.3 — consolidated parent acceptance review and explicit
+developer closure approval.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.

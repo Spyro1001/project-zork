@@ -18,8 +18,9 @@ assistant-side Java 25 compatibility regression and ordinary developer Maven
 regression verified (5,738 tests, zero failures/errors, 20 established skips).
 Task 8d is accepted and closed. Task 8e R1–R18 and AC-8e-01–40 are
 developer-approved on 2027-01-01. Task 8e.1 synthetic integration acceptance
-tests are implemented and passed a temporary Java 21 compatibility runner;
-actual Java 25 Maven verification and parent acceptance remain pending.
+tests are implemented and developer-verified. Task 8e.2 regression and scope
+verification is complete (5,772 reported, 5,752 passed, zero failures/errors,
+20 established skips); parent acceptance remains pending.
 Task 8e and parent Task 8 remain open.
 
 ## 1. Approved parent architecture
@@ -53,7 +54,7 @@ game-content export or reconstruction, runtime semantics or execution.
 | 8b | Immutable review and eligibility model | Developer verified and closed |
 | 8c | Deterministic review finding aggregation | Developer verified and closed |
 | 8d | Consumer eligibility evaluation and enforcement contract | Developer verified and closed |
-| 8e | Integration, verification and parent acceptance | Design approved; 8e.1 implemented, pending developer verification |
+| 8e | Integration, verification and parent acceptance | 8e.1–8e.2 closed; 8e.3 parent acceptance pending |
 
 Tasks 9–11 are proposed sequential planning identifiers for deterministic
 metadata artifacts/graph-input contracts, end-to-end verification and
@@ -1007,8 +1008,8 @@ and final reconciliation.
 | AC-8e-34 | Repeated/independently reconstructed pipelines yield equivalent ordered evidence, findings, outcomes, accounting and decision. | D |
 | AC-8e-35 | Irrelevant permutation and checkout relocation preserve canonical decision metadata and fingerprint. | D |
 | AC-8e-36 | Isolated/concurrent invocations equivalent without mutable leakage. | D |
-| AC-8e-37 | No new dependency, runtime coupling, artifact production, execution, policy scripting, upstream amendment or unauthorized baseline change. | Changed-path and import audit; final audit pending |
-| AC-8e-38 | Ordinary Java 25 Maven clean verify succeeds with zero failures/errors and no unexpected skips or unexplained regression reduction. | Pending developer run |
+| AC-8e-37 | No new dependency, runtime coupling, artifact production, execution, policy scripting, upstream amendment or unauthorized baseline change. | Changed-path and import audit; satisfied in §7.5 |
+| AC-8e-38 | Ordinary Java 25 Maven clean verify succeeds with zero failures/errors and no unexpected skips or unexplained regression reduction. | Developer regression verified in §7.5 |
 | AC-8e-39 | Individually reconcile all 28 parent criteria and disposition all integration criteria. | §7.4 traceability plan; final review pending |
 | AC-8e-40 | Reconcile technical docs, requirements, plan, limitations, gates and developer verification before explicit closure. | Pending final review and approval |
 
@@ -1092,11 +1093,10 @@ integration profile, or deferred inventory gate is modified.
 | AC-8-27 | 38 |
 | AC-8-28 | 39–40 |
 
-8e.1 — synthetic verification — implemented, pending ordinary developer
-verification. 8e.2 — regression and scope audit — pending developer
-Java 25 Maven results and final changed-path audit. 8e.3 — parent
-acceptance and closure — pending explicit developer approval. No parent
-criteria are newly declared accepted by this handoff.
+At the original implementation handoff, 8e.1 and 8e.2 were pending developer
+verification. Both increments are now closed at the verified scope; see §7.5.
+8e.3 — parent acceptance and closure — remains pending explicit developer
+approval. Parent criteria are not yet declared accepted.
 
 The release 119 reviewed semantic and completeness baselines remain
 unchanged; COMPLETE / PARTIAL remains the reviewed historical completeness
@@ -1105,3 +1105,67 @@ deferred obligations. Fresh read-only release 119 strict verification is
 optional for this test-only increment absent upstream change; no new
 historical execution or certification is claimed. Task 9 owns the actual
 downstream artifact boundary. Tasks 9–11, S-012 and F-012 remain open.
+
+
+### 7.5 Task 8e.2 — Developer regression and scope verification (2027-01-01)
+
+The developer reported ordinary Maven BUILD SUCCESS after the Task 8e.1
+implementation handoff at `5f6d10075565ef5f1adaeb33c462dd6ae8772097`:
+
+| Measure | Task 8d baseline | Task 8e.1 verified result |
+| --- | ---: | ---: |
+| Reported invocations | 5,738 | 5,772 |
+| Passed | 5,718 | 5,752 |
+| Failures | 0 | 0 |
+| Errors | 0 | 0 |
+| Established skips | 20 | 20 |
+
+The increase of 34 exactly matches the independently enumerated new
+ordinary acceptance invocations. These are developer-reported ordinary
+regression results; no fresh assistant-side Maven run or independently
+captured build log is claimed.
+
+The repository branch HEAD was independently checked at the implementation
+revision above. Comparing it to the developer-verified Task 8d implementation
+`8089405d12fbbd8d2d7c4711a96f09c744ddde8b` establishes exactly two intervening
+commits, zero behind, and ten changed file paths: six newly added test-only
+Java files (five test classes and one helper), and four documentation files.
+No existing test, production Java, dependency, Maven profile, historical
+source manifest, or reviewed baseline file changed. The six test-only
+Java imports were checked: existing public source-tooling contracts,
+JDK APIs, and existing JUnit APIs only; no simulation, runtime, publication
+or additional external dependency coupling.
+
+A separate recursive Git tree comparison against the previously verified
+Task 7 importer revision `3662245da05abfba9842b34211f8f6425e4d05cb`
+confirmed that all 175 pre-existing `src/main/` blobs were unchanged.
+All 63 selected protected blobs (the existing test-resource tree,
+historical baseline test harness package, provenance document, source
+manifest schema and POM) retained their exact Git object identities.
+The three specific reviewed release 119 evidence blobs were:
+
+| Repository-relative resource | Git blob SHA-1 |
+| --- | --- |
+| `src/test/resources/zil/manifest/zork1-r119-880429.json` | `93bfa32e3a744e46c963e164419ecb8b734ab65c` |
+| `src/test/resources/zil/baseline/zork1-r119-880429-semantic.json` | `e23dc976a4a7ea6fd21606fe6df034d12720f99f` |
+| `src/test/resources/zil/baseline/zork1-r119-880429-completeness.json` | `23592ca7166c8e101a62da0368c11e18f3b4348c` |
+
+These repository blob identities are not the independent historical
+report SHA-256 fingerprints, which remain separately recorded in Task 7.
+This audit establishes unchanged repository evidence, not a new historical
+verification execution or expanded language support claim. The release
+119 reviewed COMPLETE / PARTIAL outcome is preserved. The approved
+test-only scope does not require another strict corpus execution absent
+upstream change. No such run or new historical certification is claimed.
+
+AC-6f-14-II, AC-6f-14-III and expanded AC-7e.2-01 remain open and deferred
+in F-012/S-012 and the accepted Task 7 documentation. No historical
+inventory has been broadened, promoted, regenerated or waived.
+
+**Disposition:** AC-8e-37 and AC-8e-38 are satisfied for the approved
+test-only scope. Developer verification completes 8e.1; the regression
+and changed-path/baseline audit complete 8e.2. Both are closed.
+The consolidated individual reconciliation of AC-8e-01–40 and AC-8-01–28
+(AC-8e-39–40) and explicit developer approval remain the 8e.3 gate.
+Task 8, S-012 and F-012 remain open; Tasks 9–11 remain pending.
+This is a documentation-only closeout, not an implementation change.
