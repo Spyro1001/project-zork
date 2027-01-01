@@ -1387,7 +1387,7 @@ consumer-specific eligibility and downstream artifact production.
 | Tasks 1–7 | Original typed source, stage, semantic and coverage evidence |
 | Task 8c (developer verified and closed) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
 | Task 8d (developer verified and closed) | Apply explicit consumer requirements and match positive eligibility at the enforcement boundary |
-| Task 8e (8e.1–8e.2 verified and closed; 8e.3 pending) | Integration and acceptance evidence |
+| Task 8e (developer accepted and closed) | Integration and acceptance evidence |
 | Task 9 (pending) | Artifact contracts, not implied by a review or coverage status |
 
 The invocation-local review service does not reparse, interpret expressions,
@@ -1404,4 +1404,5 @@ input and requires equality of the full matching positive result before
 entering the protected operation; neither a public record nor the internal
 decision-evidence fingerprint alone authorizes it. Task 8e tests the boundary
 using synthetic inputs only; actual downstream artifact enforcement remains
-Task 9's responsibility. See [integration acceptance](EXPORT_ELIGIBILITY.md#7-task-8e--integration-verification-and-parent-acceptance).
+Task 9's responsibility. Task 8 is developer accepted and closed; see
+[final parent acceptance](EXPORT_ELIGIBILITY.md#76-task-8e3--developer-approved-parent-acceptance-and-closure-2027-01-01).

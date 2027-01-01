@@ -587,7 +587,15 @@ unchanged production and historical baseline evidence. AC-8e-37–38
 satisfied; Task 8e.1 and 8e.2 are closed.
 [Regression and scope evidence](EXPORT_ELIGIBILITY.md#75-task-8e2--developer-regression-and-scope-verification-2027-01-01).
 
-Next activity: Task 8e.3 — consolidated parent acceptance review and explicit
-developer closure approval.
+Developer repeated the ordinary regression after documentation-only
+`8b776f21`: BUILD SUCCESS, 5,772 reported, 5,752 passed, zero failures/errors,
+20 established skips. The developer explicitly approved the consolidated
+40 integration and 28 parent criteria on 2027-01-01. Task 8e.3, Task 8e
+and parent Task 8 are accepted and closed. Historical inventory gates
+remain open/deferred; no new historical verification is claimed.
+[Final parent acceptance](EXPORT_ELIGIBILITY.md#76-task-8e3--developer-approved-parent-acceptance-and-closure-2027-01-01).
+
+Next activity: Task 9 — deterministic metadata artifacts and graph-input
+contracts design review.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
