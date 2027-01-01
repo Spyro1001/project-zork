@@ -1388,7 +1388,7 @@ consumer-specific eligibility and downstream artifact production.
 | Task 8c (developer verified and closed) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
 | Task 8d (developer verified and closed) | Apply explicit consumer requirements and match positive eligibility at the enforcement boundary |
 | Task 8e (developer accepted and closed) | Integration and acceptance evidence |
-| Task 9 (pending) | Artifact contracts, not implied by a review or coverage status |
+| Task 9 (parent and 9a contract approved; 9b next) | Distinct inventory, diagnostic and gated static graph-input contracts, not implied by review or coverage status |
 
 The invocation-local review service does not reparse, interpret expressions,
 choose branches, execute or expand macros, evaluate policy or emit artifacts.
@@ -1406,3 +1406,22 @@ decision-evidence fingerprint alone authorizes it. Task 8e tests the boundary
 using synthetic inputs only; actual downstream artifact enforcement remains
 Task 9's responsibility. Task 8 is developer accepted and closed; see
 [final parent acceptance](EXPORT_ELIGIBILITY.md#76-task-8e3--developer-approved-parent-acceptance-and-closure-2027-01-01).
+
+## 8. Static metadata artifact boundary
+
+The developer approved the Task 9 parent architecture (18 recommendations,
+40 AC) and Task 9a artifact language/consumer contracts (16 recommendations,
+36 AC) on 2027-01-01. [Approved contracts](METADATA_ARTIFACTS.md).
+Non-authoritative inventory and diagnostic projections may describe incomplete
+or failed processing without inventing population counts, locations, identities
+or eligibility. The initial static-reference graph-input contract is a typed
+directed multigraph over independently authored synthetic material, requiring
+a matching positive re-evaluated decision over the same immutable producer
+inputs and independent graph validation. No historical game-content export,
+runtime graph, execution or publication is authorized. Source-manifest,
+decision-evidence and canonical artifact fingerprints remain distinct. The
+common versioned envelope retains origins; diagnostic artifacts can describe
+contradictory observations while graph inputs require one coherent origin.
+Task 9b immutable models are next for design review; no implementation or
+new build is claimed. Tasks 10–11 and the deferred historical inventory gates
+remain pending/open.

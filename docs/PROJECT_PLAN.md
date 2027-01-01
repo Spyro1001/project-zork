@@ -595,7 +595,17 @@ and parent Task 8 are accepted and closed. Historical inventory gates
 remain open/deferred; no new historical verification is claimed.
 [Final parent acceptance](EXPORT_ELIGIBILITY.md#76-task-8e3--developer-approved-parent-acceptance-and-closure-2027-01-01).
 
-Next activity: Task 9 — deterministic metadata artifacts and graph-input
-contracts design review.
+Task 9 parent architecture and all 40 parent AC, followed by Task 9a's 16
+recommendations and 36 supplemental AC, are developer-approved on 2027-01-01.
+The [artifact contract](METADATA_ARTIFACTS.md) defines separate metadata
+inventory, diagnostics report and gated synthetic static-reference graph-input
+contracts, a versioned envelope and provenance/origin semantics. Task 9a is
+recorded in documentation only; no production/test code, dependency or
+historical baseline changes and no fresh regression execution. The developer-
+verified Task 8 baseline remains 5,772 reported, 5,752 passed, zero
+failures/errors and 20 established skips. Additional historical inventory
+gates remain mandatory and deferred.
+
+Next activity: Task 9b — immutable artifact models and invariants design review.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
