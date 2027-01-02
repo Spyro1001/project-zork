@@ -367,3 +367,207 @@ increment. AC-6f-14-II, AC-6f-14-III and expanded AC-7e.2-01 remain mandatory,
 open and deferred pending independently reviewed manifests and pins. The
 reviewed release 119 COMPLETE / PARTIAL outcome and existing provenance,
 upstream verification, semantic and completeness contracts remain unchanged.
+
+
+## 3. Task 9b — Immutable artifact models and invariants
+
+Developer approved R1–R18 and AC-9b-01–44 on 2027-01-01. This increment
+implements passive Java 25 model values in `com.acf.zork.parser.source.zil.export`
+and independently authored synthetic model tests. It does not implement
+projection from producer results, graph authorization, JSON encoding/decoding,
+or publication. No change to an upstream producer or dependency is needed.
+
+### 3.1 Approved recommendations and implementation decisions
+
+| ID | Recommendation |
+| --- | --- |
+| R1 | Use a sealed artifact hierarchy with independently validated aggregates. |
+| R2 | Use immutable records and validated aggregate factories. |
+| R3 | Reuse safe upstream classification and identity values, not source-bearing producer objects. |
+| R4 | Make version and kind explicit in the common envelope. |
+| R5 | Represent optional origin claims and sealed location variants. |
+| R6 | Use separate strongly typed, deterministic, domain-separated identity families. |
+| R7 | Fingerprint exact build option values independently of the future codec. |
+| R8 | Use a sealed established/partial/unavailable population count. |
+| R9 | Use typed population facets and overflow-safe conservation. |
+| R10 | Separate diagnostic occurrences, review evidence, findings, decisions, outcomes and effects. |
+| R11 | Derive deterministic diagnostic occurrence IDs, including multiplicity. |
+| R12 | Use closed graph node and relationship types with original occurrence identity. |
+| R13 | Use typed graph supporting observations and resolve every support link. |
+| R14 | Check graph identities, endpoints, cardinalities, population and dependency topology independently. |
+| R15 | Preserve meaningful discovery/source order and canonicalize unordered populations. |
+| R16 | Enforce model resource ceilings, independent of codec byte and producer budgets. |
+| R17 | Distinguish model consistency from evidence truth, producer trust or authorization. |
+| R18 | Leave projection, enforcement, codecs, runtime integration and historical material out of scope. |
+
+The sealed `Artifact` permits precisely `MetadataInventoryArtifact`,
+`DiagnosticsReportArtifact` and `StaticGraphInputArtifact`. Their private
+constructors are reached through checked `of` factories, optionally accepting
+a stricter `ArtifactModelLimits`. All list fields are snapshots; duplicates
+are rejected, not silently normalized away. Canonical order uses exact
+case-sensitive identifiers and original document discovery/occurrence
+coordinates; unordered origins, manifest members and reference links are
+sorted. Meaningful proof and discovery sequences stay in supplied order.
+Value equality and hash codes include the immutable payload.
+
+### 3.2 Identity and model boundaries
+
+For version 1, `ArtifactKeys` streams SHA-256 over a length-framed
+domain string and typed fields. Every field uses a 32-bit big-endian count
+of Java UTF-16 code units followed by the original big-endian code units.
+Numeric fields use canonical base-10 strings; optional values use explicit
+present/absent fields; sequences use explicit cardinalities. No JSON,
+platform encoding, locale, Java object hash, UUID, or timestamp participates.
+Build option maps use the existing exact case-sensitive key order and raw
+Java string code units (including any isolated surrogate in the original
+options); only the resulting digest is retained. Projected text must be
+well-formed UTF-16, with no malformed surrogate pairs. This is the identity
+framing contract, not the artifact byte codec. Independently tested
+fingerprint domains include `artifact-build-options-v1`,
+`artifact-origin-v1`, `artifact-diagnostic-v1`,
+`artifact-graph-node-v1`, `artifact-graph-relationship-v1` and
+`artifact-graph-observation-v1`. IDs use respectively the typed SHA-256
+digest or `o1:`, `d1:`, `g1n:`, `g1r:`, `g1o:` and lowercase
+hex. All supplied derived IDs are checked. The manifest identity, decision
+evidence digest and future canonical artifact fingerprint remain separate.
+
+`ArtifactOrigin` retains availability explicitly, while `ArtifactScope`
+can retain an independently claimed manifest identity inconsistent with the
+origin. Established scope must partition exact manifest members with the
+entry first, no unavailable required paths and disjoint available populations.
+Fully identified is a structural predicate, not verification. Locators are
+span, document or unavailable, preserving original UTF-16 coordinates.
+Inventory uses sealed counts and closed facets, with exact independently
+specified totals and established partitions. Coverage categories conserve
+the supplied total when all categories are established. Stage observations
+and resource accounting remain separate from counts.
+
+Diagnostic IDs combine original typed occurrence fields (including
+related span, include target/cycle where applicable) with a contiguous
+zero-based multiplicity ordinal. The model preserves distinct occurrences;
+reconciliation of repeated carriage of the same original diagnostic is
+assigned to the projector. Review evidence retains original IDs and typed
+anchors/proofs, not original source-bearing observations or messages.
+Findings have primary and additional evidence; outcomes retain their
+policy-relative requirements; effects link an outcome and finding.
+A positive reported decision requires structurally coherent complete
+execution, coverage, accounting, identity, evidence and outcome claims.
+This does not re-evaluate the policy, attest truth or certify applicability.
+
+Graph values require one fully identified coherent origin and a matching
+reported strict-reference eligibility claim. Graph IDs use typed occurrence
+coordinates, owner where applicable, classifications and endpoints. Each
+node/relationship must resolve to matching support and origin; unrelated
+support cannot remain. Symbol introductions retain ordinary/review-required
+classification; resolved targets must be ordinary. The independent totals
+must reconcile with node and relationship kinds: documents + declarations
++ symbols + references; includes + declarations + symbols + twice
+references. Declarations and includes occupy distinct document-local
+top-level expression indexes with consistent source offset ordering.
+The document dependency graph is checked for rooted reachability, cycles,
+and depth-first first-discovery order, preserving parallel occurrences.
+No runtime state or source spelling is retained.
+
+### 3.3 Model construction budgets
+
+| Limit | Hard maximum |
+| --- | ---: |
+| Origins | 1,024 |
+| Manifest entries per origin | 10,000 |
+| Graph nodes | 262,144 |
+| Graph relationships | 524,288 |
+| Logical model records | 4,194,304 |
+| Logical links | 4,194,304 |
+| UTF-16 code units per string | 65,536 |
+| Aggregate string code units | 134,217,728 |
+| Logical work units | 67,108,864 |
+
+Smaller nonnegative allowances are supported; no caller can increase
+the hard maxima. Budget accounting is local to an invocation and uses
+subtraction-before-addition to avoid overflow. Work is a deterministic
+logical estimate (records, links, charged visits and sort reservations
+based on input size), not a JVM instruction/heap or elapsed-time limit.
+Value constructors enforce hard per-value limits; aggregate factories enforce
+their requested cumulative budgets. Limit failure is an `ArtifactLimitException`
+with a typed limit, without a partial return. Separate projection and wire
+resource controls are still required.
+
+### 3.4 Approved acceptance criteria and implementation evidence
+
+The criteria below are scoped to model construction; producer truth, actual
+producer authorization and canonical bytes remain separate increments.
+
+| ID | Approved criterion | Model evidence |
+| --- | --- | --- |
+| AC-9b-01 | Exactly the three version-1 artifact kinds. | ArtifactModelTest |
+| AC-9b-02 | Reject inconsistent kind, schema or payload. | ArtifactModelTest |
+| AC-9b-03 | All model values are deeply immutable. | All four model suites |
+| AC-9b-04 | Defensively snapshot collections and expose immutable values. | ArtifactModelTest, StaticGraphInputArtifactTest |
+| AC-9b-05 | Structural equality and matching hash codes. | All four model suites |
+| AC-9b-06 | No retained source-bearing AST, prose or arbitrary producer objects. | Closed model types; source review |
+| AC-9b-07 | Explicit availability of origin identity claims. | ArtifactModelTest |
+| AC-9b-08 | Derive origin IDs independently of source, policy and artifact fingerprints. | ArtifactKeys, ArtifactModelTest |
+| AC-9b-09 | Separate noninterchangeable ID types. | ArtifactModelTest |
+| AC-9b-10 | Versioned unambiguous field, optional and sequence framing. | ArtifactKeys, ArtifactModelTest |
+| AC-9b-11 | Exact build option fingerprint independent of map order. | ArtifactModelTest independent vector |
+| AC-9b-12 | All referenced origins resolve. | MetadataInventoryArtifactTest, DiagnosticsReportArtifactTest, graph validation |
+| AC-9b-13 | Three provenance variants preserve original coordinates. | ArtifactModelTest |
+| AC-9b-14 | Reject duplicates and inconsistent derived identities. | All four model suites |
+| AC-9b-15 | Established, partial and unavailable counts remain distinct. | MetadataInventoryArtifactTest |
+| AC-9b-16 | Reject negative counts and incompatible facets. | MetadataInventoryArtifactTest |
+| AC-9b-17 | Unavailable counts cannot invent a numeric count. | MetadataInventoryArtifactTest |
+| AC-9b-18 | Established partitions conserve independently supplied totals. | MetadataInventoryArtifactTest |
+| AC-9b-19 | Overflow-safe model arithmetic. | MetadataInventoryArtifactTest, StaticGraphInputArtifactTest |
+| AC-9b-20 | Incomplete observations cannot assert exhaustive populations without supporting model evidence. | MetadataInventoryArtifactTest |
+| AC-9b-21 | Retain original typed diagnostic stage/code/severity/location. | ArtifactDiagnostic, DiagnosticsReportArtifactTest |
+| AC-9b-22 | Distinguish independently occurring projected diagnostics. | DiagnosticsReportArtifactTest |
+| AC-9b-23 | Preserve upstream evidence and finding IDs. | DiagnosticsReportArtifactTest |
+| AC-9b-24 | Validate evidence and primary finding links. | DiagnosticsReportArtifactTest |
+| AC-9b-25 | Preserve and reconcile requirement accounting. | DiagnosticsReportArtifactTest |
+| AC-9b-26 | Validate requirement effect links. | DiagnosticsReportArtifactTest |
+| AC-9b-27 | Preserve contradictory observations without conflating origins. | DiagnosticsReportArtifactTest |
+| AC-9b-28 | Reject contradictory reported positive decisions. | DiagnosticsReportArtifactTest |
+| AC-9b-29 | Require exactly one fully identified coherent graph origin. | StaticGraphInputArtifactTest |
+| AC-9b-30 | Four graph node and five relationship types. | GraphNode, GraphRelationship, StaticGraphInputArtifactTest |
+| AC-9b-31 | Deterministic unique graph IDs. | StaticGraphInputArtifactTest |
+| AC-9b-32 | Existing and permitted typed graph endpoints. | StaticGraphInputArtifactTest |
+| AC-9b-33 | Graph ownership and cardinality. | StaticGraphInputArtifactTest |
+| AC-9b-34 | Domain compatibility and eligible resolved targets. | StaticGraphInputArtifactTest, graph validation |
+| AC-9b-35 | Preserve parallel relationship occurrences. | StaticGraphInputArtifactTest |
+| AC-9b-36 | Require matching typed graph support. | StaticGraphInputArtifactTest |
+| AC-9b-37 | Conserve supplied graph population summaries. | StaticGraphInputArtifactTest |
+| AC-9b-38 | Rooted dependency DAG and first-discovery order. | StaticGraphInputArtifactTest |
+| AC-9b-39 | Deterministic order, independent of unordered input permutation. | All four model suites |
+| AC-9b-40 | Explicit bounded populations, strings, links and logical work. | ArtifactModelLimitsTest |
+| AC-9b-41 | Reject invalid/exhausted construction without partial publication. | ArtifactModelLimitsTest |
+| AC-9b-42 | Synthetic positive, negative, conservation, immutability, determinism and boundary tests. | Five test suites |
+| AC-9b-43 | No projection, gate, codec, runtime, dependency or historical-content changes. | Scoped implementation diff |
+| AC-9b-44 | Successful ordinary Java 25 Maven clean verify with no unexpected failure, error, skip or reduction in existing tests. | Pending developer Maven/JUnit verification |
+
+The evidence above is implementation traceability, not final developer
+acceptance of model criteria. AC-9b-44 is open; Task 9b is implemented
+pending developer verification, not closed. Parent Task 9, S-012 and F-012
+remain open. AC-6f-14-II, AC-6f-14-III and expanded AC-7e.2-01 remain
+mandatory and deferred, with no new historical inventory runs.
+
+### 3.5 Verification evidence (assistant execution)
+
+The exact upstream parser source/test inputs and supplementary manifest schema
+were verified against the feature branch before compiling with Java 25.
+The production static parser plus new model classes compiled successfully.
+Five JUnit-style synthetic test classes add 77 methods
+(`ArtifactModelTest` 14, `MetadataInventoryArtifactTest` 17,
+`DiagnosticsReportArtifactTest` 20, `StaticGraphInputArtifactTest` 20,
+`ArtifactModelLimitsTest` 6). All 77 passed the available temporary
+compatibility runner. The wider static-parser compatibility regression
+reported 5,849 invocations, zero failed/skipped in this environment.
+The temporary runner is not Maven/JUnit and does not certify JAR packaging,
+actual JUnit discovery or the developer's platform-specific skips.
+No strict historical integration suites were run. Ordinary Java 25
+`mvn -o clean verify` was attempted but stopped before compilation:
+the Spring Boot 4.2.1 parent POM is not cached and Maven Central is unavailable
+in this environment. No dependency or build configuration was changed to
+work around it. Latest actual developer baseline remains 5,772 reported,
+5,752 passed, zero failures/errors and 20 previously established skips.
+Expected developer count with 77 additions is 5,849 reported, but only the
+actual developer run can establish AC-9b-44 and close this increment.

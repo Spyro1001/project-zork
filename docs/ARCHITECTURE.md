@@ -1388,7 +1388,7 @@ consumer-specific eligibility and downstream artifact production.
 | Task 8c (developer verified and closed) | Deterministically aggregate and reconcile evidence; retain independent findings, original provenance, status and resource accounting |
 | Task 8d (developer verified and closed) | Apply explicit consumer requirements and match positive eligibility at the enforcement boundary |
 | Task 8e (developer accepted and closed) | Integration and acceptance evidence |
-| Task 9 (parent and 9a contract approved; 9b next) | Distinct inventory, diagnostic and gated static graph-input contracts, not implied by review or coverage status |
+| Task 9 (parent and 9a contract approved; 9b implemented pending verification) | Distinct inventory, diagnostic and gated static graph-input contracts, not implied by review or coverage status |
 
 The invocation-local review service does not reparse, interpret expressions,
 choose branches, execute or expand macros, evaluate policy or emit artifacts.
@@ -1422,6 +1422,9 @@ runtime graph, execution or publication is authorized. Source-manifest,
 decision-evidence and canonical artifact fingerprints remain distinct. The
 common versioned envelope retains origins; diagnostic artifacts can describe
 contradictory observations while graph inputs require one coherent origin.
-Task 9b immutable models are next for design review; no implementation or
-new build is claimed. Tasks 10–11 and the deferred historical inventory gates
-remain pending/open.
+Task 9b approved R1–R18 and AC-9b-01–44; immutable models implemented
+in the export package, pending developer verification. [Model contract and
+evidence](METADATA_ARTIFACTS.md#3-task-9b--immutable-artifact-models-and-invariants).
+The model cannot authorize producer output. No projection, producer gate,
+codec, runtime change or historical-content export is included. Tasks 10–11
+and the deferred historical inventory gates remain pending/open.

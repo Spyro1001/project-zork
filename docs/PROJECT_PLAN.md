@@ -606,6 +606,11 @@ verified Task 8 baseline remains 5,772 reported, 5,752 passed, zero
 failures/errors and 20 established skips. Additional historical inventory
 gates remain mandatory and deferred.
 
-Next activity: Task 9b — immutable artifact models and invariants design review.
+Task 9b design R1–R18 and AC-9b-01–44 are developer-approved; the three
+immutable model aggregates, identities, typed evidence and population values,
+static graph invariants and model limits are implemented with synthetic tests.
+[Model implementation and evidence](METADATA_ARTIFACTS.md#3-task-9b--immutable-artifact-models-and-invariants).
+Next activity: developer ordinary Java 25 Maven clean verify and Task 9b
+acceptance before Task 9c design review.
 S-012 and F-012 remain open.
 M1 remains open until its implementation checks pass.
